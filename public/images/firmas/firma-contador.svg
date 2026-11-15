@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 90" width="240" height="90" fill="none">
+    <!-- Sello profesional sutil de fondo (efecto timbre contable) -->
+    <g opacity="0.32" stroke="#1e40af" stroke-width="1.2">
+        <circle cx="60" cy="46" r="28" stroke-dasharray="3 2" />
+        <circle cx="60" cy="46" r="23" />
+        <text x="60" y="38" font-size="5.5" font-family="sans-serif" font-weight="bold" fill="#1e40af" text-anchor="middle" letter-spacing="1">COL. AUDITORES</text>
+        <text x="60" y="48" font-size="6.5" font-family="sans-serif" font-weight="900" fill="#1e40af" text-anchor="middle">CAUB</text>
+        <text x="60" y="58" font-size="5" font-family="sans-serif" font-weight="bold" fill="#1e40af" text-anchor="middle" letter-spacing="0.5">BOLIVIA</text>
+    </g>
+
+    <!-- Firma manuscrita en tinta azul / rúbrica contable -->
+    <g stroke="#1e3a8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.94">
+        <!-- Rúbrica inicial 'C' grande con bucle angular -->
+        <path d="M 92 26 C 68 22, 42 34, 46 54 C 50 68, 72 64, 88 56 C 104 48, 122 36, 134 38 C 142 40, 138 58, 148 54 C 158 50, 168 38, 182 42" />
+        <!-- Garabato rápido de profesional contable -->
+        <path d="M 120 44 C 126 50, 132 46, 138 48 C 144 50, 150 44, 158 46 C 166 48, 174 42, 184 46" />
+        <!-- Doble subrayado enérgico con corte transversal -->
+        <path d="M 50 68 C 85 66, 135 64, 198 62" stroke-width="2.4" />
+        <path d="M 65 74 C 98 72, 148 70, 206 68" stroke-width="1.6" />
+        <path d="M 170 34 C 178 48, 186 64, 192 78" stroke-width="2" />
+    </g>
+</svg>

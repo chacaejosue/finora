@@ -69,8 +69,26 @@
                 <!-- Encabezado Oficial -->
                 <div class="border-b border-slate-200 pb-6 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div>
-                        <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400">FINORA S.R.L.</div>
-                        <div class="text-xs text-slate-500">NIT: 10283749021 • Camiri - Bolivia</div>
+                        <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400">{{ config('finora.empresa_nombre') }}</div>
+                        <div class="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap mt-0.5">
+                            <span class="font-semibold">NIT:</span>
+                            <div class="relative inline-flex items-center group">
+                                <input 
+                                    type="text" 
+                                    id="headerNitInput" 
+                                    value="{{ config('finora.empresa_nit', '1234567890') }}"
+                                    maxlength="13" 
+                                    inputmode="numeric"
+                                    autocomplete="off"
+                                    placeholder="1234567890"
+                                    title="NIT Bolivia: 7 a 13 dígitos numéricos según normativa del SIN. Clic para editar."
+                                    class="input-nit-bolivia font-mono font-bold text-slate-800 bg-slate-100 hover:bg-slate-200/70 focus:bg-white px-2 py-0.5 rounded-lg border border-slate-300 focus:border-finora-blue focus:ring-1 focus:ring-finora-blue outline-none transition-all text-xs w-32 tracking-wider print:border-none print:p-0 print:bg-transparent print:w-auto print:font-semibold print:text-slate-500"
+                                />
+                                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-finora-blue ml-0.5 cursor-pointer print:hidden" onclick="document.getElementById('headerNitInput').focus()" title="Editar NIT en el reporte">edit</span>
+                            </div>
+                            <span id="headerNitBadge" class="hidden text-[10px] font-bold px-1.5 py-0.2 rounded border print:hidden"></span>
+                            <span>• {{ config('finora.empresa_ciudad') }}</span>
+                        </div>
                         <h2 class="text-2xl font-heading font-extrabold text-finora-navy mt-2">
                             BALANCE DE APERTURA
                         </h2>
@@ -195,17 +213,54 @@
                     <span class="font-bold text-slate-700">Glosa General:</span> {{ $asientoApertura->glosa }}
                 </div>
 
-                <!-- Firmas Legales -->
-                <div class="pt-12 border-t border-slate-200 grid grid-cols-2 gap-8 text-center">
-                    <div>
-                        <div class="border-b border-slate-400 w-48 mx-auto mb-2"></div>
-                        <div class="text-xs font-bold text-finora-navy">Lic. Carlos Morales</div>
-                        <div class="text-[10px] text-slate-400">Contador General (Mat. CAUB 4821)</div>
+                <!-- Firmas Oficiales (Asesor Contable y Propietaria) -->
+                <div class="pt-8 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-8 text-center">
+                    <!-- 1. Firma Profesional Contable -->
+                    <div class="flex flex-col items-center">
+                        <div class="relative h-16 w-52 flex items-end justify-center mb-1">
+                            <img src="{{ asset('images/firmas/firma-contador.svg') }}" alt="Firma Asesor Contable" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                        </div>
+                        <div class="border-b border-slate-400 w-52 mb-2"></div>
+                        <div class="w-full max-w-[240px]">
+                            <input 
+                                type="text" 
+                                class="input-firma-contador-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
+                                value="Lic. Carlos Morales"
+                                placeholder="Nombre del Contador"
+                                title="Clic para editar el nombre del Contador"
+                            />
+                            <input 
+                                type="text" 
+                                class="input-firma-contador-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
+                                value="Asesor Contable Externo (Mat. CAUB 4821)"
+                                placeholder="Cargo y Matrícula"
+                                title="Clic para editar el cargo o matrícula"
+                            />
+                        </div>
                     </div>
-                    <div>
-                        <div class="border-b border-slate-400 w-48 mx-auto mb-2"></div>
-                        <div class="text-xs font-bold text-finora-navy">Ing. Roberto Suárez</div>
-                        <div class="text-[10px] text-slate-400">Representante Legal • FINORA</div>
+
+                    <!-- 2. Firma Propietaria / Consultora Natura -->
+                    <div class="flex flex-col items-center">
+                        <div class="relative h-16 w-52 flex items-end justify-center mb-1">
+                            <img src="{{ asset('images/firmas/firma-maria.svg') }}" alt="Firma Lic. María" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                        </div>
+                        <div class="border-b border-slate-400 w-52 mb-2"></div>
+                        <div class="w-full max-w-[240px]">
+                            <input 
+                                type="text" 
+                                class="input-firma-propietaria-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
+                                value="Lic. María"
+                                placeholder="Nombre de la Propietaria"
+                                title="Clic para editar el nombre de la Propietaria"
+                            />
+                            <input 
+                                type="text" 
+                                class="input-firma-propietaria-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
+                                value="Propietaria • Consultora Natura"
+                                placeholder="Cargo del titular"
+                                title="Clic para editar el cargo"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -260,14 +315,35 @@
                 @csrf
 
                 <!-- Datos Generales -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Fecha de Inicio de Actividades <span class="text-rose-500">*</span></label>
-                        <input type="date" name="fecha" value="{{ now()->startOfYear()->toDateString() }}" required class="w-full text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Fecha de Inicio <span class="text-rose-500">*</span></label>
+                        <input type="date" name="fecha" value="{{ now()->startOfYear()->toDateString() }}" required class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-slate-700">NIT Empresa (SIN) <span class="text-rose-500">*</span></label>
+                            <span id="modalNitBadge" class="text-[9px] font-extrabold px-1.5 py-0.2 rounded"></span>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="modalNitInput" 
+                            name="empresa_nit" 
+                            value="{{ config('finora.empresa_nit', '1234567890') }}" 
+                            maxlength="13" 
+                            inputmode="numeric" 
+                            autocomplete="off"
+                            placeholder="Ej. 1234567890" 
+                            class="input-nit-bolivia w-full text-xs font-mono font-bold px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue tracking-wider"
+                        />
+                        <div class="text-[10px] text-slate-400 mt-1 flex items-center justify-between">
+                            <span>7 a 13 dígitos numéricos</span>
+                            <span id="modalNitCount" class="font-mono text-[9px] text-slate-400">10/13</span>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Glosa del Comprobante <span class="text-rose-500">*</span></label>
-                        <input type="text" name="glosa" value="Balance de Apertura e Inicio de Actividades Comerciales" required class="w-full text-xs font-medium px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
+                        <input type="text" name="glosa" value="Balance de Apertura e Inicio de Actividades Comerciales" required class="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
                     </div>
                 </div>
 
@@ -398,6 +474,128 @@
 
     <script>
         let indicePartida = 2;
+
+        // ==========================================
+        // CONTROL Y VALIDACIÓN DE NIT BOLIVIA (SIN)
+        // Normativa Servicio de Impuestos Nacionales:
+        // - Solo numérico (0-9)
+        // - Longitud habitual: 7 a 13 dígitos
+        // ==========================================
+        const DEFAULT_NIT = '{{ config('finora.empresa_nit', '1234567890') }}';
+
+        function initNitBolivia() {
+            const savedNit = localStorage.getItem('finora_empresa_nit') || DEFAULT_NIT;
+            syncNitValues(savedNit);
+
+            document.querySelectorAll('.input-nit-bolivia').forEach(input => {
+                // 1. Filtrar caracteres alfanuméricos al escribir o cambiar
+                input.addEventListener('input', function() {
+                    let clean = this.value.replace(/\D/g, '');
+                    if (clean.length > 13) {
+                        clean = clean.slice(0, 13);
+                    }
+                    this.value = clean;
+                    localStorage.setItem('finora_empresa_nit', clean);
+                    syncNitValues(clean, this);
+                });
+
+                // 2. Prevenir teclear letras, espacios o signos directamente
+                input.addEventListener('keydown', function(e) {
+                    const allowedKeys = ['Backspace', 'Tab', 'Enter', 'Delete', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+                    if (allowedKeys.includes(e.key) || e.ctrlKey || e.metaKey) {
+                        return;
+                    }
+                    if (!/^[0-9]$/.test(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+
+                // 3. Prevenir pegar texto con caracteres inválidos
+                input.addEventListener('paste', function(e) {
+                    e.preventDefault();
+                    const pasted = (e.clipboardData || window.clipboardData).getData('text');
+                    const clean = pasted.replace(/\D/g, '').slice(0, 13);
+                    this.value = clean;
+                    localStorage.setItem('finora_empresa_nit', clean);
+                    syncNitValues(clean, this);
+                });
+            });
+        }
+
+        function syncNitValues(valor, origen = null) {
+            document.querySelectorAll('.input-nit-bolivia').forEach(input => {
+                if (input !== origen && input.value !== valor) {
+                    input.value = valor;
+                }
+            });
+
+            const len = valor.length;
+            const esValido = len >= 7 && len <= 13;
+
+            // Feedback en cabecera del reporte oficial
+            const headerBadge = document.getElementById('headerNitBadge');
+            if (headerBadge) {
+                if (len === 0) {
+                    headerBadge.className = 'text-[10px] font-bold px-1.5 py-0.2 rounded bg-rose-50 text-rose-700 border border-rose-200 print:hidden';
+                    headerBadge.innerText = 'Requerido';
+                    headerBadge.classList.remove('hidden');
+                } else if (!esValido) {
+                    headerBadge.className = 'text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200 print:hidden';
+                    headerBadge.innerText = `${len}/13 (mín. 7)`;
+                    headerBadge.classList.remove('hidden');
+                } else {
+                    headerBadge.className = 'text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 print:hidden';
+                    headerBadge.innerText = 'NIT Válido';
+                    headerBadge.classList.remove('hidden');
+                }
+            }
+
+            // Feedback en formulario modal
+            const modalBadge = document.getElementById('modalNitBadge');
+            const modalCount = document.getElementById('modalNitCount');
+            if (modalBadge) {
+                if (esValido) {
+                    modalBadge.className = 'text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800';
+                    modalBadge.innerText = 'Válido';
+                } else if (len === 0) {
+                    modalBadge.className = 'text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-rose-100 text-rose-800';
+                    modalBadge.innerText = 'Requerido';
+                } else {
+                    modalBadge.className = 'text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800';
+                    modalBadge.innerText = 'Incompleto';
+                }
+            }
+            if (modalCount) {
+                modalCount.innerText = `${len}/13 dígitos`;
+            }
+        }
+
+        function initFirmasOficiales() {
+            const firmas = [
+                { selector: '.input-firma-contador-nombre', storage: 'finora_firma_contador_nombre', defaultVal: 'Lic. Carlos Morales' },
+                { selector: '.input-firma-contador-cargo', storage: 'finora_firma_contador_cargo', defaultVal: 'Asesor Contable Externo (Mat. CAUB 4821)' },
+                { selector: '.input-firma-propietaria-nombre', storage: 'finora_firma_propietaria_nombre', defaultVal: 'Lic. María' },
+                { selector: '.input-firma-propietaria-cargo', storage: 'finora_firma_propietaria_cargo', defaultVal: 'Propietaria • Consultora Natura' },
+            ];
+
+            firmas.forEach(f => {
+                const saved = localStorage.getItem(f.storage) || f.defaultVal;
+                document.querySelectorAll(f.selector).forEach(el => {
+                    el.value = saved;
+                    el.addEventListener('input', function() {
+                        localStorage.setItem(f.storage, this.value);
+                        document.querySelectorAll(f.selector).forEach(other => {
+                            if (other !== this) other.value = this.value;
+                        });
+                    });
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initNitBolivia();
+            initFirmasOficiales();
+        });
 
         function agregarFilaAdicional() {
             const tpl = document.getElementById('tplFilaAdicional').innerHTML;

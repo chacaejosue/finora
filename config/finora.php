@@ -1,6 +1,20 @@
 <?php
 
 return [
+    /*
+    |--------------------------------------------------------------------------
+    | Datos de la Empresa
+    |--------------------------------------------------------------------------
+    | Nombre comercial, NIT y ciudad que aparecen en reportes contables.
+    | Configurables por variable de entorno para distintos clientes/demos.
+    |
+    | Formato NIT Bolivia: 7-13 dígitos numéricos.
+    |
+    */
+    'empresa_nombre' => env('FINORA_EMPRESA_NOMBRE', 'Natura Cosméticos Bolivia'),
+    'empresa_nit'    => env('FINORA_EMPRESA_NIT', '1234567890'),
+    'empresa_ciudad' => env('FINORA_EMPRESA_CIUDAD', 'Camiri - Bolivia'),
+
     'currency_code' => 'BOB',
     'currency_symbol' => 'Bs',
     'exchange_rate_url' => env('FINORA_EXCHANGE_RATE_URL', 'https://www.bcb.gob.bo/librerias/indicadores/otras/ultimo.php'),
