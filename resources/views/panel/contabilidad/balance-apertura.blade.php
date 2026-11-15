@@ -228,173 +228,173 @@
             </div>
         @endif
 
-        @php
-            $cuentaCaja = $cuentasActivo->firstWhere('codigo', '1.1.1.01');
-            $cuentaBancos = $cuentasActivo->firstWhere('codigo', '1.1.1.02');
-            $cuentasActivoRestantes = $cuentasActivo->reject(fn($c) => in_array($c->codigo, ['1.1.1.01', '1.1.1.02']));
-        @endphp
-
-        <!-- MODAL FORMULARIO DE REGISTRO / MODIFICACIÓN DE BALANCE DE APERTURA -->
-        <div id="modalApertura" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-            <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
-                <div class="p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shadow-xs">
-                            <span class="material-symbols-outlined text-xl">flag</span>
-                        </div>
-                        <div>
-                            <h3 class="font-heading font-extrabold text-base text-finora-navy">Registro de Balance de Apertura</h3>
-                            <p class="text-[11px] text-slate-500">Norma Contable N.° 1 • El Capital Social se determina como: Activos - Pasivos</p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="document.getElementById('modalApertura').classList.add('hidden')" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
-                        <span class="material-symbols-outlined">close</span>
-                    </button>
-                </div>
-
-                <form action="{{ route('contabilidad.balance-apertura.store') }}" method="POST" class="p-6 space-y-6">
-                    @csrf
-
-                    <!-- Datos Generales -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Fecha de Inicio de Actividades <span class="text-rose-500">*</span></label>
-                            <input type="date" name="fecha" value="{{ now()->startOfYear()->toDateString() }}" required class="w-full text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Glosa del Comprobante <span class="text-rose-500">*</span></label>
-                            <input type="text" name="glosa" value="Balance de Apertura e Inicio de Actividades Comerciales" required class="w-full text-xs font-medium px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
-                        </div>
-                    </div>
-
-                    <!-- 1. Aportes Frecuentes en Dinero (Disponibilidad Inicial) -->
-                    <div>
-                        <div class="flex items-center justify-between mb-2.5">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-finora-navy">1. Disponibilidad Inicial (Caja y Bancos)</span>
-                            <span class="text-[11px] text-slate-400">Aportes en efectivo o depósitos</span>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <!-- Caja Moneda Nacional -->
-                            <div class="bg-emerald-50/50 border border-emerald-200/80 rounded-2xl p-4 shadow-xs">
-                                <div class="flex items-center gap-2.5 mb-2">
-                                    <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-                                        <span class="material-symbols-outlined text-lg">payments</span>
-                                    </div>
-                                    <div>
-                                        <div class="text-xs font-bold text-slate-800">Caja Moneda Nacional</div>
-                                        <div class="text-[10px] text-slate-500 font-mono">1.1.1.01 • Efectivo físico</div>
-                                    </div>
-                                </div>
-                                <input type="hidden" name="partidas[0][cuenta_contable_id]" value="{{ $cuentaCaja?->id }}"/>
-                                <div class="relative mt-2">
-                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Bs</span>
-                                    <input type="number" step="0.01" min="0" name="partidas[0][monto]" value="0.00" oninput="calcularCapitalSocial()" class="input-monto-activo w-full text-sm font-mono font-bold text-slate-800 pl-9 pr-3 py-2 rounded-xl bg-white border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"/>
-                                </div>
-                            </div>
-
-                            <!-- Bancos Moneda Nacional -->
-                            <div class="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-4 shadow-xs">
-                                <div class="flex items-center gap-2.5 mb-2">
-                                    <div class="w-8 h-8 rounded-xl bg-blue-100 text-finora-blue flex items-center justify-center font-bold">
-                                        <span class="material-symbols-outlined text-lg">account_balance</span>
-                                    </div>
-                                    <div>
-                                        <div class="text-xs font-bold text-slate-800">Bancos Moneda Nacional</div>
-                                        <div class="text-[10px] text-slate-500 font-mono">1.1.1.02 • Cuentas bancarias</div>
-                                    </div>
-                                </div>
-                                <input type="hidden" name="partidas[1][cuenta_contable_id]" value="{{ $cuentaBancos?->id }}"/>
-                                <div class="relative mt-2">
-                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Bs</span>
-                                    <input type="number" step="0.01" min="0" name="partidas[1][monto]" value="0.00" oninput="calcularCapitalSocial()" class="input-monto-activo w-full text-sm font-mono font-bold text-slate-800 pl-9 pr-3 py-2 rounded-xl bg-white border border-blue-300 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2. Partidas Adicionales Dinámicas (Inventarios, Muebles o Deudas) -->
-                    <div class="pt-2 border-t border-slate-100">
-                        <div class="flex items-center justify-between mb-3">
-                            <div>
-                                <div class="text-xs font-bold text-slate-700">2. Otras Partidas Iniciales (Opcional)</div>
-                                <div class="text-[10px] text-slate-400">Si se aporta mercadería inicial, muebles, vehículos u obligaciones.</div>
-                            </div>
-                            <button type="button" onclick="agregarFilaAdicional()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">
-                                <span class="material-symbols-outlined text-sm">add_circle</span>
-                                <span>Agregar Partida</span>
-                            </button>
-                        </div>
-
-                        <div id="contenedorPartidasAdicionales" class="space-y-2">
-                            <!-- Las filas dinámicas se insertan aquí vía JavaScript -->
-                        </div>
-                    </div>
-
-                    <!-- 3. Resumen Matemático y Capital Social en Tiempo Real -->
-                    <div class="bg-gradient-to-r from-slate-50 to-blue-50/40 p-4 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div class="text-xs space-y-1.5 w-full sm:w-auto">
-                            <div class="flex items-center gap-2">
-                                <span class="text-slate-500 font-medium">Total Activos:</span>
-                                <span id="lblTotalActivos" class="font-mono font-bold text-finora-blue">Bs 0.00</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-slate-500 font-medium">Total Pasivos:</span>
-                                <span id="lblTotalPasivos" class="font-mono font-bold text-rose-600">Bs 0.00</span>
-                            </div>
-                        </div>
-                        <div class="text-right w-full sm:w-auto bg-white px-5 py-3 rounded-2xl border border-slate-200/80 shadow-xs">
-                            <div class="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">Capital Social Computado (3.1.1.01)</div>
-                            <div id="lblCapitalSocial" class="text-xl font-heading font-extrabold text-emerald-700">Bs 0.00</div>
-                        </div>
-                    </div>
-
-                    <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
-                        <button type="button" onclick="document.getElementById('modalApertura').classList.add('hidden')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
-                            Cancelar
-                        </button>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-md transition-all cursor-pointer">
-                            Guardar y Asentar Comprobante de Apertura
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Plantilla HTML oculta para nuevas filas adicionales -->
-        <template id="tplFilaAdicional">
-            <div class="fila-adicional flex items-center gap-2 bg-slate-50/80 p-2.5 rounded-xl border border-slate-200">
-                <div class="flex-1 min-w-[200px]">
-                    <select name="partidas[__INDEX__][cuenta_contable_id]" onchange="calcularCapitalSocial()" class="select-cuenta-adicional w-full text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-finora-blue bg-white">
-                        <optgroup label="Activos Iniciales (Bienes e Inventarios)">
-                            @foreach($cuentasActivoRestantes as $cta)
-                                <option value="{{ $cta->id }}" data-tipo="ACTIVO">
-                                    {{ $cta->codigo }} - {{ $cta->nombre }}
-                                </option>
-                            @endforeach
-                        </optgroup>
-                        <optgroup label="Pasivos Iniciales (Deudas / Obligaciones)">
-                            @foreach($cuentasPasivo as $cta)
-                                <option value="{{ $cta->id }}" data-tipo="PASIVO">
-                                    {{ $cta->codigo }} - {{ $cta->nombre }}
-                                </option>
-                            @endforeach
-                        </optgroup>
-                    </select>
-                </div>
-                <div class="w-36 relative">
-                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">Bs</span>
-                    <input type="number" step="0.01" min="0" name="partidas[__INDEX__][monto]" value="0.00" oninput="calcularCapitalSocial()" class="input-monto-adicional w-full text-xs font-mono font-bold text-slate-800 pl-8 pr-2 py-1.5 rounded-lg bg-white border border-slate-200 focus:outline-none focus:border-finora-blue text-right"/>
-                </div>
-                <button type="button" onclick="eliminarFilaAdicional(this)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer" title="Quitar partida">
-                    <span class="material-symbols-outlined text-base">delete</span>
-                </button>
-            </div>
-        </template>
-
     </main>
 
     @include('partials.panel-footer')
+
+    @php
+        $cuentaCaja = $cuentasActivo->firstWhere('codigo', '1.1.1.01');
+        $cuentaBancos = $cuentasActivo->firstWhere('codigo', '1.1.1.02');
+        $cuentasActivoRestantes = $cuentasActivo->reject(fn($c) => in_array($c->codigo, ['1.1.1.01', '1.1.1.02']));
+    @endphp
+
+    <!-- MODAL FORMULARIO DE REGISTRO / MODIFICACIÓN DE BALANCE DE APERTURA (NIVEL RAÍZ CON Z-INDEX 9999) -->
+    <div id="modalApertura" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto flex items-start sm:items-center justify-center hidden" style="z-index: 9999;">
+        <div class="bg-white rounded-3xl max-w-2xl w-full my-auto shadow-2xl border border-slate-200 overflow-hidden relative">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shadow-xs shrink-0">
+                        <span class="material-symbols-outlined text-xl">flag</span>
+                    </div>
+                    <div>
+                        <h3 class="font-heading font-extrabold text-base text-finora-navy">Registro de Balance de Apertura</h3>
+                        <p class="text-[11px] text-slate-500">Norma Contable N.° 1 • El Capital Social se determina como: Activos - Pasivos</p>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('modalApertura').classList.add('hidden')" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <form action="{{ route('contabilidad.balance-apertura.store') }}" method="POST" class="p-5 sm:p-6 space-y-5">
+                @csrf
+
+                <!-- Datos Generales -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Fecha de Inicio de Actividades <span class="text-rose-500">*</span></label>
+                        <input type="date" name="fecha" value="{{ now()->startOfYear()->toDateString() }}" required class="w-full text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Glosa del Comprobante <span class="text-rose-500">*</span></label>
+                        <input type="text" name="glosa" value="Balance de Apertura e Inicio de Actividades Comerciales" required class="w-full text-xs font-medium px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
+                    </div>
+                </div>
+
+                <!-- 1. Aportes Frecuentes en Dinero (Disponibilidad Inicial) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-finora-navy">1. Disponibilidad Inicial (Caja y Bancos)</span>
+                        <span class="text-[11px] text-slate-400">Aportes en efectivo o depósitos</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Caja Moneda Nacional -->
+                        <div class="bg-emerald-50/50 border border-emerald-200/80 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center gap-2.5 mb-2">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                                    <span class="material-symbols-outlined text-lg">payments</span>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">Caja Moneda Nacional</div>
+                                    <div class="text-[10px] text-slate-500 font-mono">1.1.1.01 • Efectivo físico</div>
+                                </div>
+                            </div>
+                            <input type="hidden" name="partidas[0][cuenta_contable_id]" value="{{ $cuentaCaja?->id }}"/>
+                            <div class="relative mt-2">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Bs</span>
+                                <input type="number" step="0.01" min="0" name="partidas[0][monto]" value="0.00" oninput="calcularCapitalSocial()" class="input-monto-activo w-full text-sm font-mono font-bold text-slate-800 pl-9 pr-3 py-2 rounded-xl bg-white border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"/>
+                            </div>
+                        </div>
+
+                        <!-- Bancos Moneda Nacional -->
+                        <div class="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center gap-2.5 mb-2">
+                                <div class="w-8 h-8 rounded-xl bg-blue-100 text-finora-blue flex items-center justify-center font-bold">
+                                    <span class="material-symbols-outlined text-lg">account_balance</span>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">Bancos Moneda Nacional</div>
+                                    <div class="text-[10px] text-slate-500 font-mono">1.1.1.02 • Cuentas bancarias</div>
+                                </div>
+                            </div>
+                            <input type="hidden" name="partidas[1][cuenta_contable_id]" value="{{ $cuentaBancos?->id }}"/>
+                            <div class="relative mt-2">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Bs</span>
+                                <input type="number" step="0.01" min="0" name="partidas[1][monto]" value="0.00" oninput="calcularCapitalSocial()" class="input-monto-activo w-full text-sm font-mono font-bold text-slate-800 pl-9 pr-3 py-2 rounded-xl bg-white border border-blue-300 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Partidas Adicionales Dinámicas (Inventarios, Muebles o Deudas) -->
+                <div class="pt-2 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <div class="text-xs font-bold text-slate-700">2. Otras Partidas Iniciales (Opcional)</div>
+                            <div class="text-[10px] text-slate-400">Si se aporta mercadería inicial, muebles, vehículos u obligaciones.</div>
+                        </div>
+                        <button type="button" onclick="agregarFilaAdicional()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">
+                            <span class="material-symbols-outlined text-sm">add_circle</span>
+                            <span>Agregar Partida</span>
+                        </button>
+                    </div>
+
+                    <div id="contenedorPartidasAdicionales" class="space-y-2">
+                        <!-- Las filas dinámicas se insertan aquí vía JavaScript -->
+                    </div>
+                </div>
+
+                <!-- 3. Resumen Matemático y Capital Social en Tiempo Real -->
+                <div class="bg-gradient-to-r from-slate-50 to-blue-50/40 p-4 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-xs space-y-1.5 w-full sm:w-auto">
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-500 font-medium">Total Activos:</span>
+                            <span id="lblTotalActivos" class="font-mono font-bold text-finora-blue">Bs 0.00</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-500 font-medium">Total Pasivos:</span>
+                            <span id="lblTotalPasivos" class="font-mono font-bold text-rose-600">Bs 0.00</span>
+                        </div>
+                    </div>
+                    <div class="text-right w-full sm:w-auto bg-white px-5 py-3 rounded-2xl border border-slate-200/80 shadow-xs">
+                        <div class="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">Capital Social Computado (3.1.1.01)</div>
+                        <div id="lblCapitalSocial" class="text-xl font-heading font-extrabold text-emerald-700">Bs 0.00</div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="document.getElementById('modalApertura').classList.add('hidden')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-md transition-all cursor-pointer">
+                        Guardar y Asentar Comprobante de Apertura
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Plantilla HTML oculta para nuevas filas adicionales -->
+    <template id="tplFilaAdicional">
+        <div class="fila-adicional flex items-center gap-2 bg-slate-50/80 p-2.5 rounded-xl border border-slate-200">
+            <div class="flex-1 min-w-[200px]">
+                <select name="partidas[__INDEX__][cuenta_contable_id]" onchange="calcularCapitalSocial()" class="select-cuenta-adicional w-full text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-finora-blue bg-white">
+                    <optgroup label="Activos Iniciales (Bienes e Inventarios)">
+                        @foreach($cuentasActivoRestantes as $cta)
+                            <option value="{{ $cta->id }}" data-tipo="ACTIVO">
+                                {{ $cta->codigo }} - {{ $cta->nombre }}
+                            </option>
+                        @endforeach
+                    </optgroup>
+                    <optgroup label="Pasivos Iniciales (Deudas / Obligaciones)">
+                        @foreach($cuentasPasivo as $cta)
+                            <option value="{{ $cta->id }}" data-tipo="PASIVO">
+                                {{ $cta->codigo }} - {{ $cta->nombre }}
+                            </option>
+                        @endforeach
+                    </optgroup>
+                </select>
+            </div>
+            <div class="w-36 relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">Bs</span>
+                <input type="number" step="0.01" min="0" name="partidas[__INDEX__][monto]" value="0.00" oninput="calcularCapitalSocial()" class="input-monto-adicional w-full text-xs font-mono font-bold text-slate-800 pl-8 pr-2 py-1.5 rounded-lg bg-white border border-slate-200 focus:outline-none focus:border-finora-blue text-right"/>
+            </div>
+            <button type="button" onclick="eliminarFilaAdicional(this)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer" title="Quitar partida">
+                <span class="material-symbols-outlined text-base">delete</span>
+            </button>
+        </div>
+    </template>
 
     <script>
         let indicePartida = 2;
