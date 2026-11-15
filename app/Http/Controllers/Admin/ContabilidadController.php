@@ -236,6 +236,14 @@ class ContabilidadController extends Controller
         }
 
         try {
+            // Si ya existe un comprobante de apertura previo, se revierte para no duplicar el capital
+            $asientoPrevio = Asiento::where('tipo_comprobante', 'APE')
+                ->where('estado', 'APROBADO')
+                ->first();
+            if ($asientoPrevio) {
+                $this->contabilidad->revertirAsiento($asientoPrevio, 'Reemplazo por nuevo Balance de Apertura', auth()->id());
+            }
+
             $this->contabilidad->registrarBalanceApertura([
                 'fecha' => $validated['fecha'],
                 'glosa' => $validated['glosa'],
@@ -543,32 +551,32 @@ class ContabilidadController extends Controller
 
         // --- BALANCE GENERAL ---
         // Activo Corriente
-        $disponible = max(0, $obtenerSaldo('1.1.1', 'DEUDORA'));
-        $exigible = max(0, $obtenerSaldo('1.1.2', 'DEUDORA'));
-        $realizable = max(0, $obtenerSaldo('1.1.3', 'DEUDORA'));
-        $anticipados = max(0, $obtenerSaldo('1.1.4', 'DEUDORA'));
+        $disponible = $obtenerSaldo('1.1.1', 'DEUDORA');
+        $exigible = $obtenerSaldo('1.1.2', 'DEUDORA');
+        $realizable = $obtenerSaldo('1.1.3', 'DEUDORA');
+        $anticipados = $obtenerSaldo('1.1.4', 'DEUDORA');
         $totalActivoCorriente = $disponible + $exigible + $realizable + $anticipados;
 
         // Activo No Corriente
-        $bienesUso = max(0, $obtenerSaldo('1.2.1', 'DEUDORA'));
-        $deprecAcum = max(0, $obtenerSaldo('1.2.2', 'ACREEDORA'));
-        $totalActivoNoCorriente = max(0, $bienesUso - $deprecAcum);
+        $bienesUso = $obtenerSaldo('1.2.1', 'DEUDORA');
+        $deprecAcum = $obtenerSaldo('1.2.2', 'ACREEDORA');
+        $totalActivoNoCorriente = $bienesUso - $deprecAcum;
         $totalActivos = $totalActivoCorriente + $totalActivoNoCorriente;
 
         // Pasivo Corriente
-        $cxpProveedores = max(0, $obtenerSaldo('2.1.1', 'ACREEDORA'));
-        $fiscales = max(0, $obtenerSaldo('2.1.2', 'ACREEDORA'));
-        $laborales = max(0, $obtenerSaldo('2.1.3', 'ACREEDORA'));
+        $cxpProveedores = $obtenerSaldo('2.1.1', 'ACREEDORA');
+        $fiscales = $obtenerSaldo('2.1.2', 'ACREEDORA');
+        $laborales = $obtenerSaldo('2.1.3', 'ACREEDORA');
         $totalPasivoCorriente = $cxpProveedores + $fiscales + $laborales;
 
         // Pasivo No Corriente
-        $prestamosLp = max(0, $obtenerSaldo('2.2.1', 'ACREEDORA'));
+        $prestamosLp = $obtenerSaldo('2.2.1', 'ACREEDORA');
         $totalPasivoNoCorriente = $prestamosLp;
         $totalPasivos = $totalPasivoCorriente + $totalPasivoNoCorriente;
 
         // Patrimonio
-        $capitalSocial = max(0, $obtenerSaldo('3.1.1.01', 'ACREEDORA'));
-        $reservas = max(0, $obtenerSaldo('3.1.1.03', 'ACREEDORA'));
+        $capitalSocial = $obtenerSaldo('3.1.1.01', 'ACREEDORA');
+        $reservas = $obtenerSaldo('3.1.1.03', 'ACREEDORA');
         $resultadosAcum = $obtenerSaldo('3.2.1.01', 'ACREEDORA');
         $resultadoDelEjercicio = $utilidadNetaAntesImpuestos; // Se integra dinámicamente
 
