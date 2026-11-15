@@ -77,7 +77,7 @@
                 <!-- Encabezado Oficial -->
                 <div class="border-b border-slate-200 pb-6 mb-8 text-center">
                     <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400">FINORA S.R.L.</div>
-                    <div class="text-xs text-slate-500">Santa Cruz de la Sierra, Bolivia</div>
+                    <div class="text-xs text-slate-500">Camiri - Bolivia</div>
                     <h2 class="text-2xl font-heading font-extrabold text-finora-navy mt-1">
                         ESTADO DE RESULTADOS
                     </h2>
@@ -221,7 +221,7 @@
                 <!-- Encabezado Oficial -->
                 <div class="border-b border-slate-200 pb-6 mb-8 text-center">
                     <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400">FINORA S.R.L.</div>
-                    <div class="text-xs text-slate-500">Santa Cruz de la Sierra, Bolivia</div>
+                    <div class="text-xs text-slate-500">Camiri - Bolivia</div>
                     <h2 class="text-2xl font-heading font-extrabold text-finora-navy mt-1">
                         BALANCE GENERAL
                     </h2>

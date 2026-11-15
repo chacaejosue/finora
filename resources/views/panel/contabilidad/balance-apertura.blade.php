@@ -70,7 +70,7 @@
                 <div class="border-b border-slate-200 pb-6 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div>
                         <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400">FINORA S.R.L.</div>
-                        <div class="text-xs text-slate-500">NIT: 10283749021 • Santa Cruz de la Sierra, Bolivia</div>
+                        <div class="text-xs text-slate-500">NIT: 10283749021 • Camiri - Bolivia</div>
                         <h2 class="text-2xl font-heading font-extrabold text-finora-navy mt-2">
                             BALANCE DE APERTURA
                         </h2>
