@@ -62,11 +62,11 @@ class ContabilidadService
                 'descripcion' => 'Genera asiento de ingreso por venta al contado aplicando 87% valor neto, 13% Débito Fiscal IVA y 3% Impuesto a las Transacciones.',
                 'tipo_comprobante' => 'ING',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.1.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso a caja por venta al contado'],
-                    ['cuenta_codigo' => '6.1.1.01', 'lado' => 'DEBE', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones (3%)'],
-                    ['cuenta_codigo' => '4.1.1.01', 'lado' => 'HABER', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ventas de mercaderías netas (87%)'],
-                    ['cuenta_codigo' => '2.1.2.01', 'lado' => 'HABER', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Débito Fiscal IVA (13%)'],
-                    ['cuenta_codigo' => '2.1.2.02', 'lado' => 'HABER', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones por pagar (3%)'],
+                    ['cuenta_codigo' => '1.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso a caja por venta al contado'],
+                    ['cuenta_codigo' => '6.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones (3%)'],
+                    ['cuenta_codigo' => '4.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ventas de mercaderías netas (87%)'],
+                    ['cuenta_codigo' => '2.1.2.01.01', 'lado' => 'HABER', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Débito Fiscal IVA (13%)'],
+                    ['cuenta_codigo' => '2.1.2.02.01', 'lado' => 'HABER', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones por pagar (3%)'],
                 ],
             ],
             [
@@ -75,11 +75,11 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de traspaso reconociendo la cuenta por cobrar, devengando 87% venta, 13% Débito Fiscal y 3% IT.',
                 'tipo_comprobante' => 'TRS',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.2.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Cuentas por cobrar comerciales cliente'],
-                    ['cuenta_codigo' => '6.1.1.01', 'lado' => 'DEBE', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones (3%)'],
-                    ['cuenta_codigo' => '4.1.1.01', 'lado' => 'HABER', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ventas de mercaderías netas (87%)'],
-                    ['cuenta_codigo' => '2.1.2.01', 'lado' => 'HABER', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Débito Fiscal IVA (13%)'],
-                    ['cuenta_codigo' => '2.1.2.02', 'lado' => 'HABER', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones por pagar (3%)'],
+                    ['cuenta_codigo' => '1.1.2.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Cuentas por cobrar comerciales cliente'],
+                    ['cuenta_codigo' => '6.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones (3%)'],
+                    ['cuenta_codigo' => '4.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ventas de mercaderías netas (87%)'],
+                    ['cuenta_codigo' => '2.1.2.01.01', 'lado' => 'HABER', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Débito Fiscal IVA (13%)'],
+                    ['cuenta_codigo' => '2.1.2.02.01', 'lado' => 'HABER', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones por pagar (3%)'],
                 ],
             ],
             [
@@ -88,8 +88,8 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de traspaso registrando el costo de ventas y descargando el almacén al Costo Promedio Ponderado.',
                 'tipo_comprobante' => 'TRS',
                 'detalles' => [
-                    ['cuenta_codigo' => '5.1.1.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Costo de mercaderías vendidas'],
-                    ['cuenta_codigo' => '1.1.3.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Salida de almacén valuada al CPP'],
+                    ['cuenta_codigo' => '5.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Costo de mercaderías vendidas'],
+                    ['cuenta_codigo' => '1.1.3.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Salida de almacén valuada al CPP'],
                 ],
             ],
             [
@@ -98,9 +98,9 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de egreso ingresando el 87% a inventarios y el 13% a Crédito Fiscal IVA contra desembolso de Caja/Bancos.',
                 'tipo_comprobante' => 'EGR',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.3.01', 'lado' => 'DEBE', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de mercaderías al almacén (87% neto)'],
-                    ['cuenta_codigo' => '1.1.2.03', 'lado' => 'DEBE', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Crédito Fiscal IVA (13%) s/ factura proveedor'],
-                    ['cuenta_codigo' => '1.1.1.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Desembolso de efectivo por compra al contado'],
+                    ['cuenta_codigo' => '1.1.3.01.01', 'lado' => 'DEBE', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de mercaderías al almacén (87% neto)'],
+                    ['cuenta_codigo' => '1.1.2.03.01', 'lado' => 'DEBE', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Crédito Fiscal IVA (13%) s/ factura proveedor'],
+                    ['cuenta_codigo' => '1.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Desembolso de efectivo por compra al contado'],
                 ],
             ],
             [
@@ -109,9 +109,9 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de traspaso ingresando el 87% a inventarios y el 13% a Crédito Fiscal IVA contra pasivo a proveedores.',
                 'tipo_comprobante' => 'TRS',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.3.01', 'lado' => 'DEBE', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de mercaderías al almacén (87% neto)'],
-                    ['cuenta_codigo' => '1.1.2.03', 'lado' => 'DEBE', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Crédito Fiscal IVA (13%) s/ factura proveedor'],
-                    ['cuenta_codigo' => '2.1.1.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Obligación con proveedor a crédito'],
+                    ['cuenta_codigo' => '1.1.3.01.01', 'lado' => 'DEBE', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de mercaderías al almacén (87% neto)'],
+                    ['cuenta_codigo' => '1.1.2.03.01', 'lado' => 'DEBE', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Crédito Fiscal IVA (13%) s/ factura proveedor'],
+                    ['cuenta_codigo' => '2.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Obligación con proveedor a crédito'],
                 ],
             ],
             [
@@ -120,8 +120,8 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de ingreso cancelando la cuenta por cobrar contra entrada efectiva de fondos a Caja/Bancos.',
                 'tipo_comprobante' => 'ING',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.1.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de fondos por cobranza'],
-                    ['cuenta_codigo' => '1.1.2.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Cancelación de cuenta por cobrar del cliente'],
+                    ['cuenta_codigo' => '1.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de fondos por cobranza'],
+                    ['cuenta_codigo' => '1.1.2.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Cancelación de cuenta por cobrar del cliente'],
                 ],
             ],
             [
@@ -130,8 +130,8 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de traspaso registrando la pérdida contra la baja física en inventarios valuada al CPP.',
                 'tipo_comprobante' => 'TRS',
                 'detalles' => [
-                    ['cuenta_codigo' => '6.3.1.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Pérdida por ajuste / merma de inventario'],
-                    ['cuenta_codigo' => '1.1.3.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Baja de inventario por ajuste'],
+                    ['cuenta_codigo' => '6.3.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Pérdida por ajuste / merma de inventario'],
+                    ['cuenta_codigo' => '1.1.3.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Baja de inventario por ajuste'],
                 ],
             ],
             [
@@ -140,8 +140,8 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de traspaso registrando el alta en almacén contra otros ingresos operativos.',
                 'tipo_comprobante' => 'TRS',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.3.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Alta de inventario por sobrante'],
-                    ['cuenta_codigo' => '4.2.1.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Ingreso extraordinario por sobrante de inventario'],
+                    ['cuenta_codigo' => '1.1.3.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Alta de inventario por sobrante'],
+                    ['cuenta_codigo' => '4.2.1.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Ingreso extraordinario por sobrante de inventario'],
                 ],
             ],
         ];
@@ -216,8 +216,8 @@ class ContabilidadService
         $usuarioId = $opciones['usuario_id'] ?? (auth()->id() ?? null);
 
         // Pre-cargar cuentas de liquidez para intercambio dinámico Caja <-> Bancos
-        $cuentaCaja = CuentaContable::where('codigo', '1.1.1.01')->first();
-        $cuentaBancos = CuentaContable::where('codigo', '1.1.1.02')->first();
+        $cuentaCaja = CuentaContable::where('codigo', '1.1.1.01.01')->first();
+        $cuentaBancos = CuentaContable::where('codigo', '1.1.1.02.01')->first();
         $esBanco = $this->esMetodoBancario($metodoPago);
 
         $lineas = [];

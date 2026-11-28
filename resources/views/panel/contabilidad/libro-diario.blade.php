@@ -114,7 +114,7 @@
                     <div class="bg-slate-50/75 p-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
                             @php
-                                $codigo = $asiento->tipoComprobante->codigo ?? 'GEN';
+                                $codigo = $asiento->tipo_comprobante->codigo ?? 'GEN';
                                 $badgeColor = match($codigo) {
                                     'ING' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
                                     'EGR' => 'bg-rose-100 text-rose-800 border-rose-200',
@@ -127,7 +127,7 @@
                                 {{ $asiento->numero }}
                             </span>
                             <div>
-                                <span class="text-xs font-bold text-finora-navy">{{ $asiento->tipoComprobante->nombre ?? 'Comprobante' }}</span>
+                                <span class="text-xs font-bold text-finora-navy">{{ $asiento->tipo_comprobante->nombre ?? 'Comprobante' }}</span>
                                 <span class="text-slate-400 mx-1.5">•</span>
                                 <span class="text-xs text-slate-500 font-medium">
                                     {{ \Carbon\Carbon::parse($asiento->fecha)->translatedFormat('d \d\e F \d\e Y') }}

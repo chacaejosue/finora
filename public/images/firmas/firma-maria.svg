@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 90" width="240" height="90" fill="none">
+    <!-- Firma estilizada transparente Lic. María -->
+    <g stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+        <!-- Bucle inicial 'M' fluido y estilizado -->
+        <path d="M 28 65 C 24 50, 32 24, 42 22 C 48 20, 52 38, 56 62 C 60 40, 68 28, 76 30 C 84 32, 86 52, 90 60" />
+        <!-- Trazos de conexión 'aria' manuscritos -->
+        <path d="M 90 60 C 95 50, 102 48, 108 55 C 114 62, 116 52, 122 48 C 128 44, 132 58, 136 56 C 142 54, 148 42, 154 50 C 158 56, 164 54, 172 46" />
+        <!-- Punto de la 'i' tipo tilde rápida -->
+        <path d="M 125 36 C 127 34, 130 35, 129 38" stroke-width="2.6" />
+        <!-- Rúbrica ascendente y trazo inferior envolvente elegante -->
+        <path d="M 172 46 C 184 34, 202 28, 214 36 C 220 42, 212 56, 196 62 C 160 74, 98 76, 34 74 C 20 73, 15 70, 22 66 C 35 60, 82 58, 130 60 C 170 62, 210 68, 226 70" stroke-width="1.8" />
+        <!-- Acento / rasgo final de abogado -->
+        <path d="M 188 64 C 196 65, 208 67, 218 68" stroke-width="2" />
+    </g>
+</svg>

@@ -42,8 +42,8 @@ class CompraController extends Controller
         $proveedores = Proveedor::where('activo', true)->orderBy('nombre')->get();
         $productos = Producto::where('activo', true)->orderBy('nombre')->get();
 
-        $cuentaCaja = \App\Models\CuentaContable::where('codigo', '1.1.1.01')->first();
-        $cuentaBancos = \App\Models\CuentaContable::where('codigo', '1.1.1.02')->first();
+        $cuentaCaja = \App\Models\CuentaContable::where('codigo', '1.1.1.01.01')->first();
+        $cuentaBancos = \App\Models\CuentaContable::where('codigo', '1.1.1.02.01')->first();
         $saldoCaja = $cuentaCaja ? (float) $cuentaCaja->saldo_actual : 0.0;
         $saldoBancos = $cuentaBancos ? (float) $cuentaBancos->saldo_actual : 0.0;
 

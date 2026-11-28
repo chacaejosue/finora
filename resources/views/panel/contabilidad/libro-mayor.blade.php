@@ -132,7 +132,7 @@
                                     </td>
                                     <td class="py-3 px-4">
                                         <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700">
-                                            {{ $mov->asiento->tipoComprobante->codigo ?? '-' }}
+                                            {{ $mov->asiento->tipo_comprobante->codigo ?? '-' }}
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 text-slate-700 max-w-sm truncate" title="{{ $mov->glosa_detalle ?: $mov->asiento->glosa }}">

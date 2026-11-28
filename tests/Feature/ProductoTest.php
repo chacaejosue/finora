@@ -157,6 +157,13 @@ class ProductoTest extends TestCase
         $producto = Producto::where('codigo', 'PROD-STOCK-INI')->firstOrFail();
         $this->assertEquals(4, $producto->stock_fisico);
         $this->assertEquals(95.00, (float) $producto->costo_promedio);
+        $this->assertDatabaseHas('movimientos_inventario', [
+            'producto_id' => $producto->id,
+            'tipo' => 'SALDO_INICIAL',
+            'cantidad' => 4,
+            'costo_total' => 380.00,
+        ]);
+        $this->assertDatabaseCount('asientos', 0);
     }
 
     /**

@@ -76,8 +76,13 @@
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 sm:p-12 max-w-4xl mx-auto printable-card">
                 <!-- Encabezado Oficial -->
                 <div class="border-b border-slate-200 pb-6 mb-8 text-center">
-                    <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400">FINORA S.R.L.</div>
-                    <div class="text-xs text-slate-500">Santa Cruz de la Sierra, Bolivia</div>
+                    <div class="flex items-center justify-center gap-2 mb-0.5">
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-slate-700">{{ $empresaConfig['razon_social'] ?? config('finora.empresa_nombre') }}</span>
+                        <span class="inline-flex items-center px-2 py-0.2 rounded-full text-[9px] font-extrabold {{ ($empresaConfig['es_unipersonal'] ?? true) ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800' }}">
+                            {{ ($empresaConfig['es_unipersonal'] ?? true) ? 'Unipersonal' : 'S.R.L.' }}
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-500">NIT: <span class="finora-nit-display font-mono font-semibold">{{ $empresaConfig['nit'] ?? config('finora.empresa_nit', '1234567890') }}</span> • {{ $empresaConfig['ciudad'] ?? config('finora.empresa_ciudad') }}</div>
                     <h2 class="text-2xl font-heading font-extrabold text-finora-navy mt-1">
                         ESTADO DE RESULTADOS
                     </h2>
@@ -199,17 +204,54 @@
                     @endif
                 </div>
 
-                <!-- Firmas -->
-                <div class="pt-12 border-t border-slate-200 grid grid-cols-2 gap-8 text-center mt-12">
-                    <div>
-                        <div class="border-b border-slate-400 w-44 mx-auto mb-2"></div>
-                        <div class="text-xs font-bold text-finora-navy">Contador General</div>
-                        <div class="text-[10px] text-slate-400">Mat. Profesional Bolivia</div>
+                <!-- Firmas Oficiales (Asesor Contable y Propietaria) -->
+                <div class="pt-8 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-8 text-center mt-12">
+                    <!-- 1. Firma Profesional Contable -->
+                    <div class="flex flex-col items-center">
+                        <div class="relative h-16 w-52 flex items-end justify-center mb-1">
+                            <img src="{{ asset('images/firmas/firma-contador.svg') }}" alt="Firma Asesor Contable" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                        </div>
+                        <div class="border-b border-slate-400 w-52 mb-2"></div>
+                        <div class="w-full max-w-[240px]">
+                            <input 
+                                type="text" 
+                                class="input-firma-contador-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
+                                value="Lic. Carlos Morales"
+                                placeholder="Nombre del Contador"
+                                title="Clic para editar el nombre del Contador"
+                            />
+                            <input 
+                                type="text" 
+                                class="input-firma-contador-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
+                                value="Asesor Contable Externo (Mat. CAUB 4821)"
+                                placeholder="Cargo y Matrícula"
+                                title="Clic para editar el cargo o matrícula"
+                            />
+                        </div>
                     </div>
-                    <div>
-                        <div class="border-b border-slate-400 w-44 mx-auto mb-2"></div>
-                        <div class="text-xs font-bold text-finora-navy">Gerente General</div>
-                        <div class="text-[10px] text-slate-400">FINORA S.R.L.</div>
+
+                    <!-- 2. Firma Propietaria / Consultora Natura -->
+                    <div class="flex flex-col items-center">
+                        <div class="relative h-16 w-52 flex items-end justify-center mb-1">
+                            <img src="{{ asset('images/firmas/firma-maria.svg') }}" alt="Firma Lic. María" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                        </div>
+                        <div class="border-b border-slate-400 w-52 mb-2"></div>
+                        <div class="w-full max-w-[240px]">
+                            <input 
+                                type="text" 
+                                class="input-firma-propietaria-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
+                                value="Lic. María"
+                                placeholder="Nombre de la Propietaria"
+                                title="Clic para editar el nombre de la Propietaria"
+                            />
+                            <input 
+                                type="text" 
+                                class="input-firma-propietaria-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
+                                value="Propietaria • Consultora Natura"
+                                placeholder="Cargo del titular"
+                                title="Clic para editar el cargo"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -220,8 +262,13 @@
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 sm:p-12 max-w-4xl mx-auto printable-card">
                 <!-- Encabezado Oficial -->
                 <div class="border-b border-slate-200 pb-6 mb-8 text-center">
-                    <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400">FINORA S.R.L.</div>
-                    <div class="text-xs text-slate-500">Santa Cruz de la Sierra, Bolivia</div>
+                    <div class="flex items-center justify-center gap-2 mb-0.5">
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-slate-700">{{ $empresaConfig['razon_social'] ?? config('finora.empresa_nombre') }}</span>
+                        <span class="inline-flex items-center px-2 py-0.2 rounded-full text-[9px] font-extrabold {{ ($empresaConfig['es_unipersonal'] ?? true) ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800' }}">
+                            {{ ($empresaConfig['es_unipersonal'] ?? true) ? 'Unipersonal' : 'S.R.L.' }}
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-500">NIT: <span class="finora-nit-display font-mono font-semibold">{{ $empresaConfig['nit'] ?? config('finora.empresa_nit', '1234567890') }}</span> • {{ $empresaConfig['ciudad'] ?? config('finora.empresa_ciudad') }}</div>
                     <h2 class="text-2xl font-heading font-extrabold text-finora-navy mt-1">
                         BALANCE GENERAL
                     </h2>
@@ -360,7 +407,7 @@
 
                         <div class="space-y-2 mb-6">
                             <div class="flex justify-between items-center text-slate-600">
-                                <span>Capital Social</span>
+                                <span>{{ $empresaConfig['nombre_cuenta_capital'] ?? 'Capital Social' }}</span>
                                 <span class="font-mono text-slate-900">{{ number_format($capitalSocial, 2) }}</span>
                             </div>
                             @if($reservas > 0)
@@ -392,17 +439,54 @@
                     </div>
                 </div>
 
-                <!-- Firmas -->
-                <div class="pt-12 border-t border-slate-200 grid grid-cols-2 gap-8 text-center mt-12">
-                    <div>
-                        <div class="border-b border-slate-400 w-44 mx-auto mb-2"></div>
-                        <div class="text-xs font-bold text-finora-navy">Lic. Contador General</div>
-                        <div class="text-[10px] text-slate-400">Auditor Financiero</div>
+                <!-- Firmas Oficiales (Asesor Contable y Propietaria) -->
+                <div class="pt-8 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-8 text-center mt-12">
+                    <!-- 1. Firma Profesional Contable -->
+                    <div class="flex flex-col items-center">
+                        <div class="relative h-16 w-52 flex items-end justify-center mb-1">
+                            <img src="{{ asset('images/firmas/firma-contador.svg') }}" alt="Firma Asesor Contable" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                        </div>
+                        <div class="border-b border-slate-400 w-52 mb-2"></div>
+                        <div class="w-full max-w-[240px]">
+                            <input 
+                                type="text" 
+                                class="input-firma-contador-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
+                                value="Lic. Carlos Morales"
+                                placeholder="Nombre del Contador"
+                                title="Clic para editar el nombre del Contador"
+                            />
+                            <input 
+                                type="text" 
+                                class="input-firma-contador-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
+                                value="Asesor Contable Externo (Mat. CAUB 4821)"
+                                placeholder="Cargo y Matrícula"
+                                title="Clic para editar el cargo o matrícula"
+                            />
+                        </div>
                     </div>
-                    <div>
-                        <div class="border-b border-slate-400 w-44 mx-auto mb-2"></div>
-                        <div class="text-xs font-bold text-finora-navy">Gerente General</div>
-                        <div class="text-[10px] text-slate-400">FINORA S.R.L.</div>
+
+                    <!-- 2. Firma Propietaria / Consultora Natura -->
+                    <div class="flex flex-col items-center">
+                        <div class="relative h-16 w-52 flex items-end justify-center mb-1">
+                            <img src="{{ asset('images/firmas/firma-maria.svg') }}" alt="Firma Lic. María" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                        </div>
+                        <div class="border-b border-slate-400 w-52 mb-2"></div>
+                        <div class="w-full max-w-[240px]">
+                            <input 
+                                type="text" 
+                                class="input-firma-propietaria-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
+                                value="Lic. María"
+                                placeholder="Nombre de la Propietaria"
+                                title="Clic para editar el nombre de la Propietaria"
+                            />
+                            <input 
+                                type="text" 
+                                class="input-firma-propietaria-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
+                                value="Propietaria • Consultora Natura"
+                                placeholder="Cargo del titular"
+                                title="Clic para editar el cargo"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -431,6 +515,36 @@
                 btnResultados.className = 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-finora-navy hover:bg-slate-100 transition-all cursor-pointer';
             }
         }
+
+        function initFirmasOficiales() {
+            const firmas = [
+                { selector: '.input-firma-contador-nombre', storage: 'finora_firma_contador_nombre', defaultVal: 'Lic. Carlos Morales' },
+                { selector: '.input-firma-contador-cargo', storage: 'finora_firma_contador_cargo', defaultVal: 'Asesor Contable Externo (Mat. CAUB 4821)' },
+                { selector: '.input-firma-propietaria-nombre', storage: 'finora_firma_propietaria_nombre', defaultVal: 'Lic. María' },
+                { selector: '.input-firma-propietaria-cargo', storage: 'finora_firma_propietaria_cargo', defaultVal: 'Propietaria • Consultora Natura' },
+            ];
+
+            firmas.forEach(f => {
+                const saved = localStorage.getItem(f.storage) || f.defaultVal;
+                document.querySelectorAll(f.selector).forEach(el => {
+                    el.value = saved;
+                    el.addEventListener('input', function() {
+                        localStorage.setItem(f.storage, this.value);
+                        document.querySelectorAll(f.selector).forEach(other => {
+                            if (other !== this) other.value = this.value;
+                        });
+                    });
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedNit = localStorage.getItem('finora_empresa_nit');
+            if (savedNit) {
+                document.querySelectorAll('.finora-nit-display').forEach(el => el.textContent = savedNit);
+            }
+            initFirmasOficiales();
+        });
     </script>
 </body>
 </html>

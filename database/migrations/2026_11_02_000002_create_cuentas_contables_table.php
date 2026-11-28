@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('cuentas_contables', function (Blueprint $table) {
             $table->id();
-            $table->string('codigo', 50)->unique()->index(); // ej. '1', '1.1', '1.1.1', '1.1.1.01'
+            $table->string('codigo', 50)->unique()->index(); // ej. '1', '1.1', '1.1.1', '1.1.1.01', '1.1.1.01.01'
             $table->string('nombre', 150);
             $table->unsignedTinyInteger('nivel')->default(1); // 1 a 5
             // ACTIVO, PASIVO, PATRIMONIO, INGRESO, GASTO, COSTO

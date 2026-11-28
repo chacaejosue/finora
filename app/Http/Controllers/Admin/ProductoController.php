@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductoRequest;
+use App\Models\Asiento;
 use App\Models\Categoria;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
@@ -92,6 +93,22 @@ class ProductoController extends Controller
         $costoInicial = (float) ($datos['costo_inicial'] ?? 0);
         unset($datos['stock_inicial'], $datos['costo_inicial']);
 
+        if ($stockInicial > 0 && $costoInicial <= 0) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'costo_inicial' => 'Debes indicar el costo unitario inicial cuando registres existencias previas.',
+                ]);
+        }
+
+        if ($stockInicial > 0 && Asiento::where('tipo_comprobante', 'APE')->where('estado', 'APROBADO')->exists()) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'stock_inicial' => 'El Balance de Apertura ya está registrado. El stock nuevo debe ingresar mediante una compra o un ajuste de inventario.',
+                ]);
+        }
+
         // Manejo de la carga de imagen en almacenamiento público local (guardando ruta relativa)
         if ($request->hasFile('imagen')) {
             $path = $request->file('imagen')->store('productos', 'public');
@@ -119,12 +136,12 @@ class ProductoController extends Controller
             MovimientoInventario::create([
                 'producto_id' => $producto->id,
                 'registrado_por_usuario_id' => $request->user()?->id,
-                'tipo' => 'AJUSTE_ENTRADA',
+                'tipo' => 'SALDO_INICIAL',
                 'cantidad' => $stockInicial,
                 'costo_unitario' => $costoInicial,
                 'costo_total' => round($stockInicial * $costoInicial, 2),
                 'fecha' => now(),
-                'observacion' => 'Stock inicial al registrar producto',
+                'observacion' => 'Saldo inicial de existencias al comenzar el uso de Finora',
             ]);
         }
 

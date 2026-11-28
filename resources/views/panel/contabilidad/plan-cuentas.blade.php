@@ -40,14 +40,14 @@
 
         @include('panel.contabilidad.header-nav', [
             'titulo' => 'Plan de Cuentas y Plantillas de Automatización',
-            'subtitulo' => 'Estructura contable formal de 82 cuentas clasificadas y reglas porcentuales dinámicas bajo Ley 843.',
+            'subtitulo' => 'Estructura contable formal de cinco niveles y reglas porcentuales dinámicas bajo Ley 843.',
             'accionBoton' => '<button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir</button>'
         ])
 
         <!-- Pestañas -->
         <div class="flex items-center gap-2 mb-6 border-b border-slate-200 pb-2">
             <button type="button" id="btnTabPlan" onclick="switchTab('plan')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-finora-blue text-white shadow-sm transition-all cursor-pointer">
-                1. Plan de Cuentas Oficial (82 Cuentas)
+                1. Plan de Cuentas Oficial ({{ $todasCuentas->count() }} Cuentas)
             </button>
             <button type="button" id="btnTabModelos" onclick="switchTab('modelos')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-finora-navy hover:bg-slate-100 transition-all cursor-pointer">
                 2. Plantillas de Contabilización (Modelos Automáticos)

@@ -270,7 +270,7 @@
                                 </td>
                                 <td class="py-3 px-4">
                                     @php
-                                        $codigo = $asiento->tipoComprobante->codigo ?? 'GEN';
+                                        $codigo = $asiento->tipo_comprobante->codigo ?? 'GEN';
                                         $badgeColor = match($codigo) {
                                             'ING' => 'bg-emerald-100 text-emerald-800',
                                             'EGR' => 'bg-rose-100 text-rose-800',
@@ -280,7 +280,7 @@
                                         };
                                     @endphp
                                     <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase {{ $badgeColor }}">
-                                        {{ $asiento->tipoComprobante->nombre ?? $codigo }}
+                                        {{ $asiento->tipo_comprobante->nombre ?? $codigo }}
                                     </span>
                                 </td>
                                 <td class="py-3 px-4 text-slate-600">
