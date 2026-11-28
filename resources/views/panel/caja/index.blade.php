@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html class="h-full" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Finora | Apertura y Cierre de Caja</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased flex flex-col min-h-screen">
+    @php $esConsultor = auth()->check() && auth()->user()->rol === 'CONSULTOR'; @endphp
+
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+            <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
+                <img src="{{ asset('images/branding/finora-isotipo.png') }}" alt="Finora" class="h-9 w-auto object-contain"/>
+                <div class="flex flex-col">
+                    <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
+                    <span class="text-[10px] font-medium text-finora-subtle -mt-1">Control y Arqueo de Caja</span>
+                </div>
+            </a>
+        </div>
+    </header>
+    @include('partials.panel-nav')
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-heading font-extrabold text-finora-navy">Apertura y Cierre de Caja</h1>
+                <p class="text-xs text-slate-500 mt-1">Control diario de efectivo y arqueo. El colaborador puede consultar la caja activa; solo el Consultor abre o cierra la sesión.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold {{ $sesionActiva ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
+                <span class="material-symbols-outlined text-sm">{{ $sesionActiva ? 'lock_open' : 'lock' }}</span>
+                {{ $sesionActiva ? 'Caja ABIERTA #' . $sesionActiva->id : 'Caja CERRADA' }}
+            </span>
+        </div>
+
+        @if(session('exito'))
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-emerald-800">{{ session('exito') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-800">{{ $errors->first() }}</div>
+        @endif
+
+        @if(! $sesionActiva)
+            <section class="bg-white rounded-3xl border border-slate-200/90 p-6 max-w-xl shadow-xs">
+                <h2 class="font-heading font-extrabold text-base text-finora-navy mb-2">Abrir Nueva Sesión de Caja</h2>
+                @if($esConsultor)
+                    <form action="{{ route('panel.caja.abrir') }}" method="POST" class="space-y-4 mt-4">
+                        @csrf
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Monto Inicial / Fondo de Apertura (Bs)</label>
+                            <input type="number" step="0.01" min="0" name="monto_apertura" value="0.00" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono font-bold text-finora-navy focus:border-finora-blue outline-none"/>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Observación de Apertura</label>
+                            <input type="text" name="observacion_apertura" placeholder="Ej. Fondo inicial de caja turno mañana" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-finora-blue outline-none"/>
+                        </div>
+                        <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">
+                            <span class="material-symbols-outlined text-sm">lock_open</span>
+                            Abrir Caja
+                        </button>
+                    </form>
+                @else
+                    <p class="text-xs text-slate-500 mt-2">No hay una sesión de caja abierta. Solicita al Consultor que realice la apertura de caja.</p>
+                @endif
+            </section>
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                    <div class="text-[11px] font-bold text-slate-400 uppercase">Fondo Apertura</div>
+                    <div class="text-xl font-extrabold font-mono text-finora-navy mt-1">Bs {{ number_format($sesionActiva->monto_apertura, 2) }}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                    <div class="text-[11px] font-bold text-emerald-600 uppercase">Ingresos Efectivo</div>
+                    <div class="text-xl font-extrabold font-mono text-emerald-700 mt-1">+ Bs {{ number_format($resumenActiva['ingresos_efectivo'], 2) }}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                    <div class="text-[11px] font-bold text-rose-600 uppercase">Egresos Efectivo</div>
+                    <div class="text-xl font-extrabold font-mono text-rose-700 mt-1">- Bs {{ number_format($resumenActiva['egresos_efectivo'], 2) }}</div>
+                </div>
+                <div class="bg-cyan-50/70 rounded-2xl border border-cyan-200 p-4">
+                    <div class="text-[11px] font-bold text-cyan-800 uppercase">Esperado en Efectivo</div>
+                    <div class="text-xl font-extrabold font-mono text-finora-navy mt-1">Bs {{ number_format($resumenActiva['esperado_efectivo'], 2) }}</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Bancos/QR: Bs {{ number_format($resumenActiva['ingresos_bancos'], 2) }}</div>
+                </div>
+            </div>
+
+            @if($esConsultor)
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <form action="{{ route('panel.caja.movimiento') }}" method="POST" class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+                        @csrf
+                        <h3 class="font-heading font-extrabold text-sm text-finora-navy">Registrar Movimiento Manual</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <select name="tipo" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold">
+                                <option value="INGRESO">INGRESO</option>
+                                <option value="EGRESO">EGRESO</option>
+                            </select>
+                            <select name="metodo" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold">
+                                <option value="EFECTIVO">EFECTIVO</option>
+                                <option value="QR">QR</option>
+                                <option value="TRANSFERENCIA">TRANSFERENCIA</option>
+                            </select>
+                            <input type="number" step="0.01" min="0.01" name="monto" required placeholder="Monto Bs" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold"/>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" name="concepto" required placeholder="Concepto (ej. Pago de movilidad o reposición de sencillo)" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs"/>
+                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 cursor-pointer">Registrar</button>
+                        </div>
+                    </form>
+
+                    <form action="{{ route('panel.caja.cerrar', $sesionActiva) }}" method="POST" class="bg-white rounded-3xl border border-rose-200/80 p-5 space-y-3">
+                        @csrf
+                        <h3 class="font-heading font-extrabold text-sm text-rose-800">Cierre y Arqueo de Caja (Solo Consultor)</h3>
+                        <p class="text-[11px] text-slate-500">Ingresa el efectivo físico contado. Si hay diferencia respecto a Bs {{ number_format($resumenActiva['esperado_efectivo'], 2) }}, se generará el asiento contable de ajuste.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Efectivo Real Contado (Bs)</label>
+                                <input type="number" step="0.01" min="0" name="monto_real_efectivo" value="{{ $resumenActiva['esperado_efectivo'] }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold"/>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Observación de Cierre</label>
+                                <input type="text" name="observacion_cierre" placeholder="Ej. Arqueo conforme" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"/>
+                            </div>
+                        </div>
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">
+                            <span class="material-symbols-outlined text-sm">lock</span>
+                            Cerrar Caja y Contabilizar Arqueo
+                        </button>
+                    </form>
+                </div>
+            @endif
+
+            <section class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+                <div class="p-4 border-b border-slate-100 bg-slate-50/70">
+                    <h3 class="font-heading font-extrabold text-sm text-finora-navy">Movimientos de la Sesión Activa</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-100 text-[10px] uppercase font-bold text-slate-600">
+                            <tr>
+                                <th class="py-2.5 px-4">Fecha</th>
+                                <th class="py-2.5 px-4">Tipo</th>
+                                <th class="py-2.5 px-4">Origen</th>
+                                <th class="py-2.5 px-4">Método</th>
+                                <th class="py-2.5 px-4">Concepto</th>
+                                <th class="py-2.5 px-4 text-right">Monto (Bs)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($sesionActiva->movimientos as $mov)
+                                <tr>
+                                    <td class="py-2 px-4 text-slate-500">{{ $mov->fecha->format('d/m/Y H:i') }}</td>
+                                    <td class="py-2 px-4">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $mov->tipo === 'INGRESO' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' }}">{{ $mov->tipo }}</span>
+                                    </td>
+                                    <td class="py-2 px-4 font-mono text-[11px]">{{ $mov->origen }}</td>
+                                    <td class="py-2 px-4 font-semibold">{{ $mov->metodo }}</td>
+                                    <td class="py-2 px-4">{{ $mov->concepto }}</td>
+                                    <td class="py-2 px-4 text-right font-mono font-bold {{ $mov->tipo === 'INGRESO' ? 'text-emerald-700' : 'text-rose-700' }}">
+                                        {{ $mov->tipo === 'INGRESO' ? '+' : '-' }} {{ number_format($mov->monto, 2) }}
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="6" class="py-6 text-center text-slate-400">Aún no hay movimientos registrados en esta sesión.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        @endif
+
+        <section class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+            <div class="p-4 border-b border-slate-100 bg-slate-50/70">
+                <h3 class="font-heading font-extrabold text-sm text-finora-navy">Historial de Cierres de Caja</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-100 text-[10px] uppercase font-bold text-slate-600">
+                        <tr>
+                            <th class="py-2.5 px-4">#</th>
+                            <th class="py-2.5 px-4">Apertura</th>
+                            <th class="py-2.5 px-4">Cierre</th>
+                            <th class="py-2.5 px-4 text-right">Esperado</th>
+                            <th class="py-2.5 px-4 text-right">Real</th>
+                            <th class="py-2.5 px-4 text-right">Diferencia</th>
+                            <th class="py-2.5 px-4">Comprobante</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($historialSesiones as $hist)
+                            <tr>
+                                <td class="py-2 px-4 font-mono font-bold">#{{ $hist->id }}</td>
+                                <td class="py-2 px-4">{{ $hist->fecha_apertura?->format('d/m/Y H:i') }} ({{ $hist->usuarioApertura?->nombre }})</td>
+                                <td class="py-2 px-4">{{ $hist->fecha_cierre?->format('d/m/Y H:i') }} ({{ $hist->usuarioCierre?->nombre }})</td>
+                                <td class="py-2 px-4 text-right font-mono">Bs {{ number_format($hist->monto_esperado_efectivo, 2) }}</td>
+                                <td class="py-2 px-4 text-right font-mono font-bold">Bs {{ number_format($hist->monto_real_efectivo, 2) }}</td>
+                                <td class="py-2 px-4 text-right font-mono font-bold {{ (float) $hist->diferencia < 0 ? 'text-rose-600' : ((float) $hist->diferencia > 0 ? 'text-emerald-600' : 'text-slate-600') }}">
+                                    Bs {{ number_format($hist->diferencia, 2) }}
+                                </td>
+                                <td class="py-2 px-4 font-mono text-[11px] text-finora-blue">{{ $hist->asientoCierre?->numero ?? 'Cuadrado' }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="py-6 text-center text-slate-400">Sin cierres históricos registrados.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    @include('partials.panel-footer')
+</body>
+</html>
