@@ -142,15 +142,30 @@ class CompraController extends Controller
                 foreach ($compra->detalles as $detalle) {
                     Producto::whereKey($detalle->producto_id)->lockForUpdate()->firstOrFail();
 
+                    $costoNetoUnitario = round((float) $detalle->costo_unitario * 0.87, 2);
                     MovimientoInventario::create([
                         'producto_id' => $detalle->producto_id,
                         'registrado_por_usuario_id' => $request->user()->id,
                         'detalle_compra_id' => $detalle->id,
                         'tipo' => 'ENTRADA_COMPRA',
                         'cantidad' => $detalle->cantidad,
+                        'costo_unitario' => $costoNetoUnitario,
+                        'costo_total' => round($detalle->cantidad * $costoNetoUnitario, 2),
                         'fecha' => now(),
                         'observacion' => "Ingreso por recepción de compra #{$compra->id}",
                     ]);
+                }
+
+                if ($compra->forma_pago !== 'CREDITO') {
+                    app(\App\Services\CajaService::class)->registrarMovimientoOperativo(
+                        'EGRESO',
+                        'COMPRA',
+                        $compra->metodo_pago ?: 'EFECTIVO',
+                        (float) $compra->total,
+                        "Pago de compra #{$compra->id}",
+                        $compra,
+                        $request->user()->id
+                    );
                 }
             } else {
                 $compra->update(['estado' => $nuevoEstado]);
