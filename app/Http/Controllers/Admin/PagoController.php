@@ -66,6 +66,16 @@ class PagoController extends Controller
                 'observacion' => $validated['observacion'] ?? null,
             ]);
 
+            app(\App\Services\CajaService::class)->registrarMovimientoOperativo(
+                'INGRESO',
+                'PAGO',
+                $pago->metodo,
+                (float) $pago->monto,
+                "Cobro venta #{$pago->venta_id}",
+                $pago,
+                $request->user()->id
+            );
+
             $venta = Venta::find($validated['venta_id']);
             $montoRestante = (float) $pago->monto;
 
