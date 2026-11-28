@@ -138,16 +138,16 @@
 
                     <!-- Costo Unitario que Paga la Consultora (Con descuento de nivel) -->
                     <div>
-                        <label for="costo_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Tu Costo Natura a Pagar (Bs)</label>
+                            <label for="costo_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Costo Unitario Inicial (Bs)</label>
                         <input type="number" step="0.01" min="0" id="costo_inicial" name="costo_inicial" value="{{ old('costo_inicial', 0) }}" placeholder="Ej. 427.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-semibold">
-                        <p class="text-[10px] text-slate-500 mt-1">Lo que te factura Natura con tu descuento de nivel.</p>
+                            <p class="text-[10px] text-slate-500 mt-1">Necesario si registras existencias previas al sistema.</p>
                     </div>
 
                     <!-- Stock Inicial (Opcional) -->
                     <div>
-                        <label for="stock_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Stock Inicial (Unidades en mano)</label>
+                            <label for="stock_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Saldo Inicial (Unidades en mano)</label>
                         <input type="number" min="0" id="stock_inicial" name="stock_inicial" value="{{ old('stock_inicial', 0) }}" placeholder="0" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
-                        <p class="text-[10px] text-slate-500 mt-1">Existencias físicas para entrega inmediata.</p>
+                            <p class="text-[10px] text-slate-500 mt-1">Existencias previas; se incorporarán al Balance de Apertura.</p>
                     </div>
                 </div>
 

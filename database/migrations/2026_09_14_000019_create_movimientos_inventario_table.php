@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('registrado_por_usuario_id')->nullable()->constrained('usuarios')->nullOnDelete();
             $table->foreignId('detalle_compra_id')->nullable()->constrained('detalle_compras')->nullOnDelete();
             $table->foreignId('detalle_venta_id')->nullable()->constrained('detalle_ventas')->nullOnDelete();
-            // ENTRADA_COMPRA, SALIDA_VENTA, AJUSTE_ENTRADA, AJUSTE_SALIDA, REVERSO, etc.
+            // SALDO_INICIAL, ENTRADA_COMPRA, SALIDA_VENTA, AJUSTE_ENTRADA, AJUSTE_SALIDA, REVERSO, etc.
             $table->string('tipo', 40)->index();
             // Cantidad con signo: positiva para entrada, negativa para salida.
             $table->integer('cantidad');
