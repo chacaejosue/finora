@@ -209,21 +209,21 @@
                     <!-- 1. Firma Profesional Contable -->
                     <div class="flex flex-col items-center">
                         <div class="relative h-16 w-52 flex items-end justify-center mb-1">
-                            <img src="{{ asset('images/firmas/firma-contador.svg') }}" alt="Firma Asesor Contable" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                            <img src="{{ $empresaConfig['contador_firma_url'] }}" alt="Firma Asesor Contable" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
                         </div>
                         <div class="border-b border-slate-400 w-52 mb-2"></div>
                         <div class="w-full max-w-[240px]">
                             <input 
                                 type="text" 
                                 class="input-firma-contador-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
-                                value="Lic. Carlos Morales"
+                                value="{{ $empresaConfig['contador_nombre'] }}"
                                 placeholder="Nombre del Contador"
                                 title="Clic para editar el nombre del Contador"
                             />
                             <input 
                                 type="text" 
                                 class="input-firma-contador-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
-                                value="Asesor Contable Externo (Mat. CAUB 4821)"
+                                value="{{ $empresaConfig['contador_cargo'] }}"
                                 placeholder="Cargo y Matrícula"
                                 title="Clic para editar el cargo o matrícula"
                             />
@@ -233,21 +233,21 @@
                     <!-- 2. Firma Propietaria / Consultora Natura -->
                     <div class="flex flex-col items-center">
                         <div class="relative h-16 w-52 flex items-end justify-center mb-1">
-                            <img src="{{ asset('images/firmas/firma-maria.svg') }}" alt="Firma Lic. María" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                            <img src="{{ $empresaConfig['propietario_firma_url'] }}" alt="Firma Titular" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
                         </div>
                         <div class="border-b border-slate-400 w-52 mb-2"></div>
                         <div class="w-full max-w-[240px]">
                             <input 
                                 type="text" 
                                 class="input-firma-propietaria-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
-                                value="Lic. María"
+                                value="{{ $empresaConfig['propietario_nombre'] }}"
                                 placeholder="Nombre de la Propietaria"
                                 title="Clic para editar el nombre de la Propietaria"
                             />
                             <input 
                                 type="text" 
                                 class="input-firma-propietaria-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
-                                value="Propietaria • Consultora Natura"
+                                value="{{ $empresaConfig['propietario_cargo'] }}"
                                 placeholder="Cargo del titular"
                                 title="Clic para editar el cargo"
                             />
@@ -444,21 +444,21 @@
                     <!-- 1. Firma Profesional Contable -->
                     <div class="flex flex-col items-center">
                         <div class="relative h-16 w-52 flex items-end justify-center mb-1">
-                            <img src="{{ asset('images/firmas/firma-contador.svg') }}" alt="Firma Asesor Contable" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                            <img src="{{ $empresaConfig['contador_firma_url'] }}" alt="Firma Asesor Contable" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
                         </div>
                         <div class="border-b border-slate-400 w-52 mb-2"></div>
                         <div class="w-full max-w-[240px]">
                             <input 
                                 type="text" 
                                 class="input-firma-contador-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
-                                value="Lic. Carlos Morales"
+                                value="{{ $empresaConfig['contador_nombre'] }}"
                                 placeholder="Nombre del Contador"
                                 title="Clic para editar el nombre del Contador"
                             />
                             <input 
                                 type="text" 
                                 class="input-firma-contador-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
-                                value="Asesor Contable Externo (Mat. CAUB 4821)"
+                                value="{{ $empresaConfig['contador_cargo'] }}"
                                 placeholder="Cargo y Matrícula"
                                 title="Clic para editar el cargo o matrícula"
                             />
@@ -468,21 +468,21 @@
                     <!-- 2. Firma Propietaria / Consultora Natura -->
                     <div class="flex flex-col items-center">
                         <div class="relative h-16 w-52 flex items-end justify-center mb-1">
-                            <img src="{{ asset('images/firmas/firma-maria.svg') }}" alt="Firma Lic. María" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                            <img src="{{ $empresaConfig['propietario_firma_url'] }}" alt="Firma Titular" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
                         </div>
                         <div class="border-b border-slate-400 w-52 mb-2"></div>
                         <div class="w-full max-w-[240px]">
                             <input 
                                 type="text" 
                                 class="input-firma-propietaria-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
-                                value="Lic. María"
+                                value="{{ $empresaConfig['propietario_nombre'] }}"
                                 placeholder="Nombre de la Propietaria"
                                 title="Clic para editar el nombre de la Propietaria"
                             />
                             <input 
                                 type="text" 
                                 class="input-firma-propietaria-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
-                                value="Propietaria • Consultora Natura"
+                                value="{{ $empresaConfig['propietario_cargo'] }}"
                                 placeholder="Cargo del titular"
                                 title="Clic para editar el cargo"
                             />

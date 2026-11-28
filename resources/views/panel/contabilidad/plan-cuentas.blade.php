@@ -41,8 +41,21 @@
         @include('panel.contabilidad.header-nav', [
             'titulo' => 'Plan de Cuentas y Plantillas de Automatización',
             'subtitulo' => 'Estructura contable formal de cinco niveles y reglas porcentuales dinámicas bajo Ley 843.',
-            'accionBoton' => '<button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir</button>'
+            'accionBoton' => '<div class="flex items-center gap-2"><button type="button" onclick="abrirModalNuevaCuenta()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">add_circle</span>Nueva Cuenta</button><button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir</button></div>'
         ])
+
+        @if(session('exito'))
+            <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+                <span class="material-symbols-outlined text-base">check_circle</span>
+                <span>{{ session('exito') }}</span>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="mb-4 rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-800">
+                {{ $errors->first() }}
+            </div>
+        @endif
 
         <!-- Pestañas -->
         <div class="flex items-center gap-2 mb-6 border-b border-slate-200 pb-2">
@@ -82,6 +95,7 @@
                                 <th class="py-2.5 px-4 w-32">Tipo</th>
                                 <th class="py-2.5 px-4 w-32">Naturaleza</th>
                                 <th class="py-2.5 px-4 w-28 text-center">Imputable</th>
+                                <th class="py-2.5 px-4 w-28 text-right print:hidden">Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-sans">
@@ -95,12 +109,15 @@
                                         default => 'pl-16 text-slate-600',
                                     };
                                 @endphp
-                                <tr class="hover:bg-blue-50/40 transition-colors {{ $cta->nivel === 1 ? 'border-t-2 border-slate-200' : '' }}">
+                                <tr class="hover:bg-blue-50/40 transition-colors {{ $cta->nivel === 1 ? 'border-t-2 border-slate-200' : '' }} {{ ! $cta->activo ? 'opacity-50 bg-slate-50' : '' }}">
                                     <td class="py-2 px-4 font-mono font-bold text-slate-600">
                                         {{ $cta->codigo }}
                                     </td>
                                     <td class="py-2 px-4 {{ $indent }}">
                                         {{ $cta->nombre }}
+                                        @if(! $cta->activo)
+                                            <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[9px] font-bold uppercase">Inactiva</span>
+                                        @endif
                                     </td>
                                     <td class="py-2 px-4 text-slate-500 font-medium">
                                         Nivel {{ $cta->nivel }}
@@ -135,6 +152,25 @@
                                             <span class="text-[10px] text-slate-300 font-medium">Grupo</span>
                                         @endif
                                     </td>
+                                    <td class="py-2 px-4 text-right print:hidden">
+                                        <div class="inline-flex items-center gap-1">
+                                            <button type="button"
+                                                onclick="abrirModalEditarCuenta({{ $cta->id }}, @js($cta->codigo), @js($cta->nombre), {{ $cta->permite_movimiento ? 'true' : 'false' }}, {{ $cta->hijos_count }}, {{ $cta->detalles_asiento_count }})"
+                                                class="p-1 rounded-lg text-slate-500 hover:text-finora-blue hover:bg-blue-50 transition-colors cursor-pointer"
+                                                title="Editar cuenta">
+                                                <span class="material-symbols-outlined text-sm">edit</span>
+                                            </button>
+                                            <form action="{{ route('contabilidad.plan-cuentas.toggle', $cta) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                    class="p-1 rounded-lg {{ $cta->activo ? 'text-slate-400 hover:text-rose-600 hover:bg-rose-50' : 'text-emerald-600 hover:bg-emerald-50' }} transition-colors cursor-pointer"
+                                                    title="{{ $cta->activo ? 'Desactivar cuenta' : 'Activar cuenta' }}">
+                                                    <span class="material-symbols-outlined text-sm">{{ $cta->activo ? 'visibility_off' : 'visibility' }}</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -145,6 +181,36 @@
 
         <!-- 2. MODELOS CONTABLES PARAMETRIZADOS -->
         <div id="seccionModelos" class="space-y-6 hidden">
+            <!-- Mapeo dinámico de cuentas del sistema -->
+            <form action="{{ route('contabilidad.mapeo-cuentas.update') }}" method="POST" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                @csrf
+                <div class="p-4 bg-slate-50/80 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-heading font-extrabold text-sm text-finora-navy">Asignación de Cuentas del Sistema</h3>
+                        <p class="text-[11px] text-slate-500">El contador puede reasignar qué cuenta imputable de su plan se utiliza en cada asiento automático.</p>
+                    </div>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all cursor-pointer shrink-0">
+                        <span class="material-symbols-outlined text-sm">save</span>
+                        Guardar Asignación
+                    </button>
+                </div>
+                <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @foreach($rolesContables as $rol)
+                        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/40">
+                            <label for="mapeo_{{ $rol->clave }}" class="block text-xs font-bold text-finora-navy">{{ $rol->nombre }}</label>
+                            <p class="text-[10px] text-slate-500 mb-2">{{ $rol->descripcion }}</p>
+                            <select id="mapeo_{{ $rol->clave }}" name="mapeos[{{ $rol->clave }}]" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-finora-blue focus:ring-2 focus:ring-finora-blue/20 outline-none">
+                                @foreach($cuentasImputables as $imp)
+                                    <option value="{{ $imp->id }}" @selected($rol->cuenta_contable_id === $imp->id)>
+                                        {{ $imp->codigo }} — {{ $imp->nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endforeach
+                </div>
+            </form>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 @foreach($modelosContables as $modelo)
                     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col justify-between">
@@ -218,9 +284,120 @@
 
     </main>
 
+    <!-- Modal Nueva Cuenta Contable -->
+    <div id="modalNuevaCuenta" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <div>
+                    <h3 class="font-heading font-extrabold text-base text-finora-navy">Agregar Cuenta Contable</h3>
+                    <p class="text-[11px] text-slate-500">Se autonumera según la cuenta padre seleccionada (hasta 5 niveles).</p>
+                </div>
+                <button type="button" onclick="cerrarModalNuevaCuenta()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form action="{{ route('contabilidad.plan-cuentas.store') }}" method="POST" class="p-5 space-y-4">
+                @csrf
+                <div>
+                    <label for="nuevoPadreId" class="block text-xs font-bold text-slate-700 mb-1">Cuenta Padre (Niveles 1 al 4)</label>
+                    <select id="nuevoPadreId" name="padre_id" required onchange="sugerirCodigoDesdePadre(this.value)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 focus:border-finora-blue outline-none">
+                        <option value="">Selecciona una cuenta padre...</option>
+                        @foreach($cuentasPadre as $padre)
+                            <option value="{{ $padre->id }}">{{ $padre->codigo }} — {{ $padre->nombre }} (Nivel {{ $padre->nivel }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="nuevoCodigo" class="block text-xs font-bold text-slate-700 mb-1">Código Sugerido</label>
+                        <input id="nuevoCodigo" type="text" name="codigo" placeholder="Se calcula automáticamente" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold text-finora-navy focus:border-finora-blue outline-none"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nivel / Tipo Heredado</label>
+                        <div id="infoHeredada" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-500">Selecciona padre</div>
+                    </div>
+                </div>
+                <div>
+                    <label for="nuevoNombre" class="block text-xs font-bold text-slate-700 mb-1">Nombre de la Cuenta</label>
+                    <input id="nuevoNombre" type="text" name="nombre" required placeholder="Ej. Caja Chica Sucursal Camiri" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 focus:border-finora-blue outline-none"/>
+                </div>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                    <input id="nuevoImputable" type="checkbox" name="permite_movimiento" value="1" checked class="rounded border-slate-300 text-finora-blue"/>
+                    <span>Cuenta imputable (recibe movimientos directos)</span>
+                </label>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="cerrarModalNuevaCuenta()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 cursor-pointer">Guardar Cuenta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Editar Cuenta Contable -->
+    <div id="modalEditarCuenta" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <h3 class="font-heading font-extrabold text-base text-finora-navy">Editar Cuenta <span id="editCodigoLabel" class="font-mono text-finora-blue"></span></h3>
+                <button type="button" onclick="cerrarModalEditarCuenta()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form id="formEditarCuenta" method="POST" class="p-5 space-y-4">
+                @csrf
+                @method('PATCH')
+                <div>
+                    <label for="editNombre" class="block text-xs font-bold text-slate-700 mb-1">Nombre de la Cuenta</label>
+                    <input id="editNombre" type="text" name="nombre" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 focus:border-finora-blue outline-none"/>
+                </div>
+                <label id="wrapEditImputable" class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                    <input id="editImputable" type="checkbox" name="permite_movimiento" value="1" class="rounded border-slate-300 text-finora-blue"/>
+                    <span>Cuenta imputable (permite movimientos)</span>
+                </label>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="cerrarModalEditarCuenta()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 cursor-pointer">Actualizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     @include('partials.panel-footer')
 
     <script>
+        function abrirModalNuevaCuenta() {
+            const modal = document.getElementById('modalNuevaCuenta');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function cerrarModalNuevaCuenta() {
+            const modal = document.getElementById('modalNuevaCuenta');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        async function sugerirCodigoDesdePadre(padreId) {
+            if (!padreId) return;
+            const res = await fetch(`{{ url('/contabilidad/plan-cuentas/sugerir-codigo') }}/${padreId}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            document.getElementById('nuevoCodigo').value = data.codigo;
+            document.getElementById('infoHeredada').textContent = `Nivel ${data.nivel} • ${data.tipo} (${data.naturaleza})`;
+            document.getElementById('nuevoImputable').checked = data.nivel === 5;
+        }
+        function abrirModalEditarCuenta(id, codigo, nombre, imputable, hijosCount, asientosCount) {
+            document.getElementById('editCodigoLabel').textContent = codigo;
+            document.getElementById('editNombre').value = nombre;
+            document.getElementById('editImputable').checked = imputable;
+            document.getElementById('editImputable').disabled = (hijosCount > 0 || asientosCount > 0);
+            document.getElementById('formEditarCuenta').action = `{{ url('/contabilidad/plan-cuentas') }}/${id}`;
+            const modal = document.getElementById('modalEditarCuenta');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function cerrarModalEditarCuenta() {
+            const modal = document.getElementById('modalEditarCuenta');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
         function switchTab(tab) {
             const secPlan = document.getElementById('seccionPlan');
             const secModelos = document.getElementById('seccionModelos');

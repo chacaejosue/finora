@@ -246,16 +246,19 @@ class VentaController extends Controller
 
             $venta->update(['estado' => 'CONFIRMADA']);
 
-            // Generar salidas de inventario evitando duplicados
+            // Generar salidas de inventario evitando duplicados (congelando el CPP histórico)
             foreach ($venta->detalles as $det) {
                 $yaExisteMovimiento = MovimientoInventario::where('detalle_venta_id', $det->id)->exists();
                 if (! $yaExisteMovimiento) {
+                    $costoCpp = round((float) ($det->producto?->costo_promedio ?? 0), 2);
                     MovimientoInventario::create([
                         'producto_id' => $det->producto_id,
                         'registrado_por_usuario_id' => $request->user()->id,
                         'detalle_venta_id' => $det->id,
                         'tipo' => 'SALIDA_VENTA',
                         'cantidad' => -1 * abs($det->cantidad),
+                        'costo_unitario' => $costoCpp,
+                        'costo_total' => round(abs($det->cantidad) * $costoCpp, 2),
                         'fecha' => now(),
                         'observacion' => "Salida por confirmación de venta #{$venta->id}",
                     ]);
@@ -305,6 +308,16 @@ class VentaController extends Controller
                     'estado' => 'REGISTRADO',
                     'observacion' => 'Pago automático por venta de contado confirmada.',
                 ]);
+
+                app(\App\Services\CajaService::class)->registrarMovimientoOperativo(
+                    'INGRESO',
+                    'VENTA',
+                    $venta->metodo_pago ?: 'EFECTIVO',
+                    (float) $venta->total,
+                    "Venta al contado #{$venta->id}",
+                    $venta,
+                    $request->user()->id
+                );
             }
         });
 
@@ -323,17 +336,32 @@ class VentaController extends Controller
             $venta->update(['estado' => 'ANULADA']);
 
             if ($eraConfirmada) {
-                // Registrar reverso en movimientos de inventario
+                // Registrar reverso en movimientos de inventario preservando el costo histórico
                 foreach ($venta->detalles as $det) {
+                    $salidaOriginal = MovimientoInventario::where('detalle_venta_id', $det->id)
+                        ->where('tipo', 'SALIDA_VENTA')
+                        ->first();
+                    $costoCpp = $salidaOriginal && (float) $salidaOriginal->costo_unitario > 0
+                        ? (float) $salidaOriginal->costo_unitario
+                        : round((float) ($det->producto?->costo_promedio ?? 0), 2);
+
                     MovimientoInventario::create([
                         'producto_id' => $det->producto_id,
                         'registrado_por_usuario_id' => auth()->id(),
                         'detalle_venta_id' => $det->id,
                         'tipo' => 'REVERSO',
                         'cantidad' => abs($det->cantidad),
+                        'costo_unitario' => $costoCpp,
+                        'costo_total' => round(abs($det->cantidad) * $costoCpp, 2),
                         'fecha' => now(),
                         'observacion' => "Reverso por anulación de venta #{$venta->id}",
                     ]);
+                }
+
+                // Revertir los asientos contables aprobados vinculados a la venta
+                $contabilidad = app(\App\Services\ContabilidadService::class);
+                foreach ($venta->asientos()->where('estado', 'APROBADO')->get() as $asiento) {
+                    $contabilidad->revertirAsiento($asiento, "Anulación de Venta #{$venta->id}", auth()->id());
                 }
             }
         });

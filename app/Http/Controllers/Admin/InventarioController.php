@@ -76,11 +76,14 @@ class InventarioController extends Controller
                 ]);
             }
 
+            $costoUnitario = round((float) $producto->costo_promedio, 2);
             MovimientoInventario::create([
                 'producto_id' => $producto->id,
                 'registrado_por_usuario_id' => $request->user()->id,
                 'tipo' => $validated['tipo'],
                 'cantidad' => $cantidadSigned,
+                'costo_unitario' => $costoUnitario,
+                'costo_total' => round(abs($cantidadSigned) * $costoUnitario, 2),
                 'fecha' => now(),
                 'observacion' => $validated['observacion'],
             ]);

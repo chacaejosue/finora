@@ -1,7 +1,7 @@
 @php
     $esConsultor = auth()->check() && auth()->user()->rol === 'CONSULTOR';
     $esInicioPanel = request()->routeIs('panel.index', 'panel.colaborador');
-    $esModVentas = request()->routeIs('panel.ventas*', 'panel.pedidos*', 'panel.pagos*');
+    $esModVentas = request()->routeIs('panel.ventas*', 'panel.pedidos*', 'panel.pagos*', 'panel.caja*');
     $esModCatalogo = request()->routeIs('panel.productos*', 'panel.inventario*', 'panel.compras*', 'panel.categorias*', 'panel.proveedores*');
     $esModContable = request()->routeIs('contabilidad.*', 'panel.reportes*');
     $esModClientes = request()->routeIs('panel.clientes*', 'panel.usuarios*');
@@ -69,6 +69,11 @@
                        class="btn-bounce inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all {{ request()->routeIs('panel.pagos*') ? 'bg-cyan-50 text-[#0092aa] font-bold border border-[#00c1de]/50 shadow-xs' : 'text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-50' }}">
                         <span class="material-symbols-outlined text-[15px]">payments</span>
                         <span>Créditos y Pagos</span>
+                    </a>
+                    <a href="{{ route('panel.caja.index') }}"
+                       class="btn-bounce inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all {{ request()->routeIs('panel.caja*') ? 'bg-cyan-50 text-[#0092aa] font-bold border border-[#00c1de]/50 shadow-xs' : 'text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-50' }}">
+                        <span class="material-symbols-outlined text-[15px]">point_of_sale</span>
+                        <span>Caja (Apertura/Cierre)</span>
                     </a>
                 </div>
                 <a href="{{ route('panel.ventas.create') }}"
@@ -160,6 +165,16 @@
                    class="btn-bounce inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all {{ request()->routeIs('contabilidad.plan-cuentas*') ? 'bg-cyan-50 text-[#0092aa] font-bold border border-[#00c1de]/50 shadow-xs' : 'text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-50' }}">
                     <span class="material-symbols-outlined text-[15px]">account_tree</span>
                     <span>Plan de Cuentas</span>
+                </a>
+                <a href="{{ route('contabilidad.configuracion-empresa') }}"
+                   class="btn-bounce inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all {{ request()->routeIs('contabilidad.configuracion-empresa*') ? 'bg-cyan-50 text-[#0092aa] font-bold border border-[#00c1de]/50 shadow-xs' : 'text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-50' }}">
+                    <span class="material-symbols-outlined text-[15px]">draw</span>
+                    <span>Empresa y Firmas</span>
+                </a>
+                <a href="{{ route('contabilidad.periodos') }}"
+                   class="btn-bounce inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold whitespace-nowrap shrink-0 transition-all {{ request()->routeIs('contabilidad.periodos*') ? 'bg-cyan-50 text-[#0092aa] font-bold border border-[#00c1de]/50 shadow-xs' : 'text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-50' }}">
+                    <span class="material-symbols-outlined text-[15px]">calendar_month</span>
+                    <span>Períodos</span>
                 </a>
             </div>
         @elseif($esModClientes)
