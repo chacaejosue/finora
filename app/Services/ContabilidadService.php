@@ -4,10 +4,12 @@ namespace App\Services;
 
 use App\Models\Asiento;
 use App\Models\Compra;
+use App\Models\ConfiguracionContable;
 use App\Models\CuentaContable;
 use App\Models\DetalleAsiento;
 use App\Models\MovimientoInventario;
 use App\Models\Pago;
+use App\Models\PeriodoContable;
 use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\Venta;
@@ -33,6 +35,111 @@ class ContabilidadService
     ];
 
     /**
+     * Roles contables del sistema desacoplados del código fijo del plan de cuentas.
+     */
+    public const ROLES_CONTABLES = [
+        'CAJA_MN' => ['nombre' => 'Caja Moneda Nacional', 'descripcion' => 'Cuenta de efectivo para ventas al contado, cobros y arqueo de caja.', 'codigo_defecto' => '1.1.1.01.01'],
+        'BANCOS_MN' => ['nombre' => 'Bancos Moneda Nacional', 'descripcion' => 'Cuenta bancaria para pagos con QR, transferencia o tarjeta.', 'codigo_defecto' => '1.1.1.02.01'],
+        'CXC_CLIENTES' => ['nombre' => 'Cuentas por Cobrar Clientes', 'descripcion' => 'Exigible comercial para ventas a crédito.', 'codigo_defecto' => '1.1.2.01.01'],
+        'CREDITO_FISCAL_IVA' => ['nombre' => 'Crédito Fiscal IVA (13%)', 'descripcion' => 'IVA recuperable en compras con factura.', 'codigo_defecto' => '1.1.2.03.01'],
+        'INVENTARIO_MERCADERIAS' => ['nombre' => 'Inventario de Mercaderías', 'descripcion' => 'Almacén valuado al Costo Promedio Ponderado (87% neto).', 'codigo_defecto' => '1.1.3.01.01'],
+        'CXP_PROVEEDORES' => ['nombre' => 'Cuentas por Pagar Proveedores', 'descripcion' => 'Obligación comercial por compras a crédito.', 'codigo_defecto' => '2.1.1.01.01'],
+        'DEBITO_FISCAL_IVA' => ['nombre' => 'Débito Fiscal IVA (13%)', 'descripcion' => 'IVA generado en ventas.', 'codigo_defecto' => '2.1.2.01.01'],
+        'IT_POR_PAGAR' => ['nombre' => 'IT por Pagar (3%)', 'descripcion' => 'Pasivo tributario por Impuesto a las Transacciones.', 'codigo_defecto' => '2.1.2.02.01'],
+        'CAPITAL_EMPRESA' => ['nombre' => 'Capital / Patrimonio Inicial', 'descripcion' => 'Cuenta patrimonial para el Balance de Apertura.', 'codigo_defecto' => '3.1.1.01.01'],
+        'VENTAS_NETAS' => ['nombre' => 'Ventas de Mercaderías Netas (87%)', 'descripcion' => 'Ingreso operativo neto por ventas.', 'codigo_defecto' => '4.1.1.01.01'],
+        'OTROS_INGRESOS' => ['nombre' => 'Otros Ingresos / Sobrantes', 'descripcion' => 'Ingresos por sobrantes de inventario.', 'codigo_defecto' => '4.2.1.01.01'],
+        'COSTO_VENTAS' => ['nombre' => 'Costo de Mercaderías Vendidas', 'descripcion' => 'Costo de ventas al CPP en cada salida de almacén.', 'codigo_defecto' => '5.1.1.01.01'],
+        'IT_GASTO' => ['nombre' => 'Impuesto a las Transacciones (Gasto 3%)', 'descripcion' => 'Gasto operativo por IT en ventas.', 'codigo_defecto' => '6.1.1.01.01'],
+        'MERMAS_INVENTARIO' => ['nombre' => 'Mermas y Ajustes de Inventario', 'descripcion' => 'Pérdida por faltantes o bajas de inventario.', 'codigo_defecto' => '6.3.1.01.01'],
+        'FALTANTE_CAJA' => ['nombre' => 'Faltantes en Arqueo de Caja', 'descripcion' => 'Cuenta de gasto para diferencias negativas al cerrar caja.', 'codigo_defecto' => '6.3.1.01.01'],
+        'SOBRANTE_CAJA' => ['nombre' => 'Sobrantes en Arqueo de Caja', 'descripcion' => 'Cuenta de ingreso para diferencias positivas al cerrar caja.', 'codigo_defecto' => '4.2.1.01.01'],
+    ];
+
+    /**
+     * Garantiza que existan los roles contables configurables en BD y devuelve la colección.
+     */
+    public function asegurarConfiguracionContable(): Collection
+    {
+        if (CuentaContable::count() === 0) {
+            (new \Database\Seeders\ContabilidadBoliviaSeeder())->run();
+        }
+
+        $existentes = ConfiguracionContable::all()->keyBy('clave');
+        $cuentasPorCodigo = CuentaContable::all()->keyBy('codigo');
+
+        foreach (self::ROLES_CONTABLES as $clave => $meta) {
+            if (! $existentes->has($clave)) {
+                $cuenta = $cuentasPorCodigo->get($meta['codigo_defecto']);
+                ConfiguracionContable::create([
+                    'clave' => $clave,
+                    'nombre' => $meta['nombre'],
+                    'descripcion' => $meta['descripcion'],
+                    'codigo_defecto' => $meta['codigo_defecto'],
+                    'cuenta_contable_id' => $cuenta?->id,
+                ]);
+            }
+        }
+
+        return ConfiguracionContable::with('cuentaContable')->orderBy('id')->get();
+    }
+
+    /**
+     * Resuelve la cuenta contable asignada a un rol del sistema (o su código por defecto).
+     */
+    public function resolverCuenta(string $clave, ?string $codigoFallback = null): ?CuentaContable
+    {
+        $config = ConfiguracionContable::with('cuentaContable')->where('clave', $clave)->first();
+        if ($config?->cuentaContable && $config->cuentaContable->activo) {
+            return $config->cuentaContable;
+        }
+
+        $codigo = $codigoFallback ?: ($config?->codigo_defecto ?? (self::ROLES_CONTABLES[$clave]['codigo_defecto'] ?? null));
+        if (! $codigo) {
+            return null;
+        }
+
+        return CuentaContable::where('codigo', $codigo)->first();
+    }
+
+    /**
+     * Sugiere el siguiente código correlativo bajo una cuenta padre (máximo 5 niveles).
+     */
+    public function sugerirSiguienteCodigo(CuentaContable $padre): string
+    {
+        $hijos = CuentaContable::where('padre_id', $padre->id)->pluck('codigo');
+        $maxNum = 0;
+
+        foreach ($hijos as $cod) {
+            $partes = explode('.', $cod);
+            $ultimo = (int) end($partes);
+            if ($ultimo > $maxNum) {
+                $maxNum = $ultimo;
+            }
+        }
+
+        $siguiente = $maxNum + 1;
+        $nivelHijo = $padre->nivel + 1;
+
+        return $nivelHijo >= 4
+            ? sprintf('%s.%02d', $padre->codigo, $siguiente)
+            : sprintf('%s.%d', $padre->codigo, $siguiente);
+    }
+
+    /**
+     * Valida que el período contable (año/mes) de la fecha no esté cerrado.
+     */
+    public function validarPeriodoAbierto(string $fecha): void
+    {
+        $carbon = Carbon::parse($fecha);
+        if (PeriodoContable::estaCerrado($carbon->year, $carbon->month)) {
+            throw new InvalidArgumentException(
+                sprintf('El período contable %02d/%d se encuentra CERRADO. No se pueden registrar ni anular asientos en esa fecha.', $carbon->month, $carbon->year)
+            );
+        }
+    }
+
+    /**
      * Determina si un método de pago es bancario o electrónico.
      */
     public function esMetodoBancario(?string $metodo): bool
@@ -49,11 +156,8 @@ class ContabilidadService
      */
     public function obtenerModelosContables(): Collection
     {
-        if (CuentaContable::count() === 0) {
-            (new \Database\Seeders\ContabilidadBoliviaSeeder())->run();
-        }
-
-        $cuentas = CuentaContable::all()->keyBy('codigo');
+        $configs = $this->asegurarConfiguracionContable()->keyBy('clave');
+        $cuentasPorCodigo = CuentaContable::all()->keyBy('codigo');
 
         $definiciones = [
             [
@@ -62,11 +166,11 @@ class ContabilidadService
                 'descripcion' => 'Genera asiento de ingreso por venta al contado aplicando 87% valor neto, 13% Débito Fiscal IVA y 3% Impuesto a las Transacciones.',
                 'tipo_comprobante' => 'ING',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso a caja por venta al contado'],
-                    ['cuenta_codigo' => '6.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones (3%)'],
-                    ['cuenta_codigo' => '4.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ventas de mercaderías netas (87%)'],
-                    ['cuenta_codigo' => '2.1.2.01.01', 'lado' => 'HABER', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Débito Fiscal IVA (13%)'],
-                    ['cuenta_codigo' => '2.1.2.02.01', 'lado' => 'HABER', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones por pagar (3%)'],
+                    ['rol' => 'CAJA_MN', 'cuenta_codigo' => '1.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso a caja por venta al contado'],
+                    ['rol' => 'IT_GASTO', 'cuenta_codigo' => '6.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones (3%)'],
+                    ['rol' => 'VENTAS_NETAS', 'cuenta_codigo' => '4.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ventas de mercaderías netas (87%)'],
+                    ['rol' => 'DEBITO_FISCAL_IVA', 'cuenta_codigo' => '2.1.2.01.01', 'lado' => 'HABER', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Débito Fiscal IVA (13%)'],
+                    ['rol' => 'IT_POR_PAGAR', 'cuenta_codigo' => '2.1.2.02.01', 'lado' => 'HABER', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones por pagar (3%)'],
                 ],
             ],
             [
@@ -75,11 +179,11 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de traspaso reconociendo la cuenta por cobrar, devengando 87% venta, 13% Débito Fiscal y 3% IT.',
                 'tipo_comprobante' => 'TRS',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.2.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Cuentas por cobrar comerciales cliente'],
-                    ['cuenta_codigo' => '6.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones (3%)'],
-                    ['cuenta_codigo' => '4.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ventas de mercaderías netas (87%)'],
-                    ['cuenta_codigo' => '2.1.2.01.01', 'lado' => 'HABER', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Débito Fiscal IVA (13%)'],
-                    ['cuenta_codigo' => '2.1.2.02.01', 'lado' => 'HABER', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones por pagar (3%)'],
+                    ['rol' => 'CXC_CLIENTES', 'cuenta_codigo' => '1.1.2.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Cuentas por cobrar comerciales cliente'],
+                    ['rol' => 'IT_GASTO', 'cuenta_codigo' => '6.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones (3%)'],
+                    ['rol' => 'VENTAS_NETAS', 'cuenta_codigo' => '4.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ventas de mercaderías netas (87%)'],
+                    ['rol' => 'DEBITO_FISCAL_IVA', 'cuenta_codigo' => '2.1.2.01.01', 'lado' => 'HABER', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Débito Fiscal IVA (13%)'],
+                    ['rol' => 'IT_POR_PAGAR', 'cuenta_codigo' => '2.1.2.02.01', 'lado' => 'HABER', 'porcentaje' => 3.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Impuesto a las transacciones por pagar (3%)'],
                 ],
             ],
             [
@@ -88,8 +192,8 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de traspaso registrando el costo de ventas y descargando el almacén al Costo Promedio Ponderado.',
                 'tipo_comprobante' => 'TRS',
                 'detalles' => [
-                    ['cuenta_codigo' => '5.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Costo de mercaderías vendidas'],
-                    ['cuenta_codigo' => '1.1.3.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Salida de almacén valuada al CPP'],
+                    ['rol' => 'COSTO_VENTAS', 'cuenta_codigo' => '5.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Costo de mercaderías vendidas'],
+                    ['rol' => 'INVENTARIO_MERCADERIAS', 'cuenta_codigo' => '1.1.3.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Salida de almacén valuada al CPP'],
                 ],
             ],
             [
@@ -98,9 +202,9 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de egreso ingresando el 87% a inventarios y el 13% a Crédito Fiscal IVA contra desembolso de Caja/Bancos.',
                 'tipo_comprobante' => 'EGR',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.3.01.01', 'lado' => 'DEBE', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de mercaderías al almacén (87% neto)'],
-                    ['cuenta_codigo' => '1.1.2.03.01', 'lado' => 'DEBE', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Crédito Fiscal IVA (13%) s/ factura proveedor'],
-                    ['cuenta_codigo' => '1.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Desembolso de efectivo por compra al contado'],
+                    ['rol' => 'INVENTARIO_MERCADERIAS', 'cuenta_codigo' => '1.1.3.01.01', 'lado' => 'DEBE', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de mercaderías al almacén (87% neto)'],
+                    ['rol' => 'CREDITO_FISCAL_IVA', 'cuenta_codigo' => '1.1.2.03.01', 'lado' => 'DEBE', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Crédito Fiscal IVA (13%) s/ factura proveedor'],
+                    ['rol' => 'CAJA_MN', 'cuenta_codigo' => '1.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Desembolso de efectivo por compra al contado'],
                 ],
             ],
             [
@@ -109,9 +213,9 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de traspaso ingresando el 87% a inventarios y el 13% a Crédito Fiscal IVA contra pasivo a proveedores.',
                 'tipo_comprobante' => 'TRS',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.3.01.01', 'lado' => 'DEBE', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de mercaderías al almacén (87% neto)'],
-                    ['cuenta_codigo' => '1.1.2.03.01', 'lado' => 'DEBE', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Crédito Fiscal IVA (13%) s/ factura proveedor'],
-                    ['cuenta_codigo' => '2.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Obligación con proveedor a crédito'],
+                    ['rol' => 'INVENTARIO_MERCADERIAS', 'cuenta_codigo' => '1.1.3.01.01', 'lado' => 'DEBE', 'porcentaje' => 87.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de mercaderías al almacén (87% neto)'],
+                    ['rol' => 'CREDITO_FISCAL_IVA', 'cuenta_codigo' => '1.1.2.03.01', 'lado' => 'DEBE', 'porcentaje' => 13.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Crédito Fiscal IVA (13%) s/ factura proveedor'],
+                    ['rol' => 'CXP_PROVEEDORES', 'cuenta_codigo' => '2.1.1.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Obligación con proveedor a crédito'],
                 ],
             ],
             [
@@ -120,8 +224,8 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de ingreso cancelando la cuenta por cobrar contra entrada efectiva de fondos a Caja/Bancos.',
                 'tipo_comprobante' => 'ING',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de fondos por cobranza'],
-                    ['cuenta_codigo' => '1.1.2.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Cancelación de cuenta por cobrar del cliente'],
+                    ['rol' => 'CAJA_MN', 'cuenta_codigo' => '1.1.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Ingreso de fondos por cobranza'],
+                    ['rol' => 'CXC_CLIENTES', 'cuenta_codigo' => '1.1.2.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'TOTAL', 'glosa_defecto' => 'Cancelación de cuenta por cobrar del cliente'],
                 ],
             ],
             [
@@ -130,8 +234,8 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de traspaso registrando la pérdida contra la baja física en inventarios valuada al CPP.',
                 'tipo_comprobante' => 'TRS',
                 'detalles' => [
-                    ['cuenta_codigo' => '6.3.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Pérdida por ajuste / merma de inventario'],
-                    ['cuenta_codigo' => '1.1.3.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Baja de inventario por ajuste'],
+                    ['rol' => 'MERMAS_INVENTARIO', 'cuenta_codigo' => '6.3.1.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Pérdida por ajuste / merma de inventario'],
+                    ['rol' => 'INVENTARIO_MERCADERIAS', 'cuenta_codigo' => '1.1.3.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Baja de inventario por ajuste'],
                 ],
             ],
             [
@@ -140,15 +244,15 @@ class ContabilidadService
                 'descripcion' => 'Genera comprobante de traspaso registrando el alta en almacén contra otros ingresos operativos.',
                 'tipo_comprobante' => 'TRS',
                 'detalles' => [
-                    ['cuenta_codigo' => '1.1.3.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Alta de inventario por sobrante'],
-                    ['cuenta_codigo' => '4.2.1.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Ingreso extraordinario por sobrante de inventario'],
+                    ['rol' => 'INVENTARIO_MERCADERIAS', 'cuenta_codigo' => '1.1.3.01.01', 'lado' => 'DEBE', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Alta de inventario por sobrante'],
+                    ['rol' => 'OTROS_INGRESOS', 'cuenta_codigo' => '4.2.1.01.01', 'lado' => 'HABER', 'porcentaje' => 100.00, 'tipo_monto' => 'COSTO', 'glosa_defecto' => 'Ingreso extraordinario por sobrante de inventario'],
                 ],
             ],
         ];
 
-        return collect($definiciones)->map(function (array $def) use ($cuentas) {
-            $detalles = collect($def['detalles'])->map(function (array $det) use ($cuentas) {
-                $cuenta = $cuentas->get($det['cuenta_codigo']);
+        return collect($definiciones)->map(function (array $def) use ($configs, $cuentasPorCodigo) {
+            $detalles = collect($def['detalles'])->map(function (array $det) use ($configs, $cuentasPorCodigo) {
+                $cuenta = $configs->get($det['rol'])?->cuentaContable ?? $cuentasPorCodigo->get($det['cuenta_codigo']);
 
                 return (object) [
                     'cuenta_contable_id' => $cuenta?->id,
@@ -209,6 +313,8 @@ class ContabilidadService
         }
 
         $fecha = $opciones['fecha'] ?? now()->toDateString();
+        $this->validarPeriodoAbierto($fecha);
+
         $glosa = $opciones['glosa'] ?? $modelo->nombre;
         $contabilizable = $opciones['contabilizable'] ?? null;
         $metodoPago = $opciones['metodo_pago'] ?? null;
@@ -216,8 +322,8 @@ class ContabilidadService
         $usuarioId = $opciones['usuario_id'] ?? (auth()->id() ?? null);
 
         // Pre-cargar cuentas de liquidez para intercambio dinámico Caja <-> Bancos
-        $cuentaCaja = CuentaContable::where('codigo', '1.1.1.01.01')->first();
-        $cuentaBancos = CuentaContable::where('codigo', '1.1.1.02.01')->first();
+        $cuentaCaja = $this->resolverCuenta('CAJA_MN', '1.1.1.01.01');
+        $cuentaBancos = $this->resolverCuenta('BANCOS_MN', '1.1.1.02.01');
         $esBanco = $this->esMetodoBancario($metodoPago);
 
         $lineas = [];
@@ -592,6 +698,7 @@ class ContabilidadService
      */
     public function revertirAsiento(Asiento $asientoOriginal, string $motivo, ?int $usuarioId = null): Asiento
     {
+        $this->validarPeriodoAbierto(now()->toDateString());
         $asientoOriginal->loadMissing(['detalles']);
 
         $codigoTipo = 'TRS';
@@ -659,6 +766,7 @@ class ContabilidadService
             $codigoTipo = 'TRS';
         }
         $fecha = $datos['fecha'] ?? now()->toDateString();
+        $this->validarPeriodoAbierto($fecha);
         $numero = $datos['numero'] ?? $this->generarNumeroComprobante($codigoTipo, $fecha);
 
         return DB::transaction(function () use ($datos, $codigoTipo, $fecha, $numero, $totalDebe, $totalHaber, $usuarioId, $detalles) {

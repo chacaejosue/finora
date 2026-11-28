@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CajaController;
 use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\ClienteController;
 use App\Http\Controllers\Admin\CompraController;
@@ -117,6 +118,16 @@ Route::middleware('auth')->prefix('panel')->group(function () {
 
         // Pagos
         Route::resource('pagos', PagoController::class)->only(['index', 'create', 'store']);
+
+        // Caja diaria (Colaborador puede ver y registrar movimientos operativos; solo Consultor abre/cierra)
+        Route::get('caja', [CajaController::class, 'index'])->name('caja.index');
+    });
+
+    // Apertura y Cierre/Arqueo de Caja (Exclusivo CONSULTOR)
+    Route::middleware('rol.consultor')->name('panel.')->group(function () {
+        Route::post('caja/abrir', [CajaController::class, 'abrir'])->name('caja.abrir');
+        Route::post('caja/movimiento', [CajaController::class, 'registrarMovimiento'])->name('caja.movimiento');
+        Route::post('caja/{sesion}/cerrar', [CajaController::class, 'cerrar'])->name('caja.cerrar');
     });
 
     // Alias amigable dentro de panel si el usuario navega a /panel/contabilidad
@@ -139,4 +150,13 @@ Route::middleware(['auth', 'rol.consultor'])->prefix('contabilidad')->name('cont
     Route::get('/estados-financieros', [ContabilidadController::class, 'estadosFinancieros'])->name('estados-financieros');
     Route::get('/kardex-valorado', [ContabilidadController::class, 'kardexValorado'])->name('kardex-valorado');
     Route::get('/plan-cuentas', [ContabilidadController::class, 'planCuentas'])->name('plan-cuentas');
+    Route::get('/plan-cuentas/sugerir-codigo/{padre}', [ContabilidadController::class, 'sugerirCodigoCuenta'])->name('plan-cuentas.sugerir');
+    Route::post('/plan-cuentas', [ContabilidadController::class, 'storeCuenta'])->name('plan-cuentas.store');
+    Route::patch('/plan-cuentas/{cuenta}', [ContabilidadController::class, 'updateCuenta'])->name('plan-cuentas.update');
+    Route::patch('/plan-cuentas/{cuenta}/toggle', [ContabilidadController::class, 'toggleCuenta'])->name('plan-cuentas.toggle');
+    Route::post('/mapeo-cuentas', [ContabilidadController::class, 'updateMapeoCuentas'])->name('mapeo-cuentas.update');
+    Route::get('/configuracion-empresa', [ContabilidadController::class, 'configuracionEmpresa'])->name('configuracion-empresa');
+    Route::post('/configuracion-empresa', [ContabilidadController::class, 'updateConfiguracionEmpresa'])->name('configuracion-empresa.update');
+    Route::get('/periodos', [ContabilidadController::class, 'periodos'])->name('periodos');
+    Route::patch('/periodos/{periodo}/toggle', [ContabilidadController::class, 'togglePeriodo'])->name('periodos.toggle');
 });
