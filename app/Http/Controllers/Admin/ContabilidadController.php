@@ -75,9 +75,9 @@ class ContabilidadController extends Controller
         $patrimonioNeto = $totalPatrimonioBase + $resultadoGestion;
 
         // Indicadores tributarios específicos (IVA Crédito Fiscal vs Débito Fiscal)
-        $cuentaCreditoFiscal = CuentaContable::where('codigo', '1.1.2.03')->first();
-        $cuentaDebitoFiscal = CuentaContable::where('codigo', '2.1.2.01')->first();
-        $cuentaItPorPagar = CuentaContable::where('codigo', '2.1.2.02')->first();
+        $cuentaCreditoFiscal = CuentaContable::where('codigo', '1.1.2.03.01')->first();
+        $cuentaDebitoFiscal = CuentaContable::where('codigo', '2.1.2.01.01')->first();
+        $cuentaItPorPagar = CuentaContable::where('codigo', '2.1.2.02.01')->first();
 
         $saldoCreditoFiscal = $cuentaCreditoFiscal
             ? (float) DB::table('detalles_asiento')
@@ -151,6 +151,9 @@ class ContabilidadController extends Controller
             ->latest('id')
             ->first();
 
+        $valorInventarioInicial = round((float) MovimientoInventario::where('tipo', 'SALDO_INICIAL')
+            ->sum('costo_total'), 2);
+
         $cuentasActivo = CuentaContable::where('tipo', 'ACTIVO')
             ->where('permite_movimiento', true)
             ->orderBy('codigo')
@@ -161,13 +164,27 @@ class ContabilidadController extends Controller
             ->orderBy('codigo')
             ->get();
 
-        $cuentaCapitalSocial = CuentaContable::where('codigo', '3.1.1.01')->first();
+        $empresaTipo = strtoupper((string) config('finora.empresa_tipo', 'UNIPERSONAL'));
+        $empresaConfig = [
+            'tipo'                => $empresaTipo,
+            'es_unipersonal'      => $empresaTipo !== 'SRL' && $empresaTipo !== 'SA',
+            'razon_social'        => (string) config('finora.empresa_nombre', 'Natura Cosméticos Bolivia'),
+            'nit'                 => (string) config('finora.empresa_nit', '1234567890'),
+            'ciudad'              => (string) config('finora.empresa_ciudad', 'Camiri - Bolivia'),
+            'propietario_nombre'  => (string) config('finora.empresa_propietario', 'Lic. María'),
+            'propietario_cargo'   => (string) config('finora.empresa_cargo', 'Propietaria • Consultora Natura'),
+            'nombre_cuenta_capital' => ($empresaTipo === 'SRL' || $empresaTipo === 'SA') ? 'Capital Social' : 'Capital Unipersonal',
+        ];
+
+        $cuentaCapitalSocial = CuentaContable::where('codigo', '3.1.1.01.01')->first();
 
         return view('panel.contabilidad.balance-apertura', compact(
             'asientoApertura',
             'cuentasActivo',
             'cuentasPasivo',
-            'cuentaCapitalSocial'
+            'cuentaCapitalSocial',
+            'empresaConfig',
+            'valorInventarioInicial'
         ));
     }
 
@@ -177,16 +194,21 @@ class ContabilidadController extends Controller
     public function storeBalanceApertura(Request $request)
     {
         $validated = $request->validate([
-            'fecha' => ['required', 'date'],
-            'glosa' => ['required', 'string', 'max:500'],
-            'partidas' => ['required', 'array', 'min:1'],
+            'fecha'                        => ['required', 'date'],
+            'glosa'                        => ['required', 'string', 'max:500'],
+            'partidas'                     => ['required', 'array', 'min:1'],
             'partidas.*.cuenta_contable_id' => ['required', 'exists:cuentas_contables,id'],
-            'partidas.*.monto' => ['required', 'numeric', 'min:0'],
+            'partidas.*.monto'             => ['required', 'numeric', 'min:0'],
         ]);
 
-        $cuentaCapital = CuentaContable::where('codigo', '3.1.1.01')->firstOrFail();
+        $empresaTipo    = strtoupper((string) config('finora.empresa_tipo', 'UNIPERSONAL'));
+        $esUnipersonal  = $empresaTipo !== 'SRL' && $empresaTipo !== 'SA';
+        $nombreCapital  = $esUnipersonal ? 'Capital Unipersonal' : 'Capital Social';
 
-        $detalles = [];
+        $cuentaCapital = CuentaContable::where('codigo', '3.1.1.01.01')->firstOrFail();
+        $cuentaInventario = CuentaContable::where('codigo', '1.1.3.01.01')->firstOrFail();
+
+        $detalles    = [];
         $totalActivo = 0.0;
         $totalPasivo = 0.0;
 
@@ -201,42 +223,60 @@ class ContabilidadController extends Controller
                 continue;
             }
 
+            // El inventario inicial se toma automáticamente del kardex para
+            // evitar que se registre dos veces manualmente en la apertura.
+            if ($cuenta->id === $cuentaInventario->id) {
+                continue;
+            }
+
             if ($cuenta->tipo === 'ACTIVO') {
                 $totalActivo += $monto;
                 $detalles[] = [
                     'cuenta_contable_id' => $cuenta->id,
-                    'glosa_detalle' => 'Saldo inicial ' . $cuenta->nombre,
-                    'debe' => $monto,
-                    'haber' => 0,
+                    'glosa_detalle'      => 'Saldo inicial ' . $cuenta->nombre,
+                    'debe'               => $monto,
+                    'haber'              => 0,
                 ];
             } elseif ($cuenta->tipo === 'PASIVO') {
                 $totalPasivo += $monto;
                 $detalles[] = [
                     'cuenta_contable_id' => $cuenta->id,
-                    'glosa_detalle' => 'Saldo inicial obligación ' . $cuenta->nombre,
-                    'debe' => 0,
-                    'haber' => $monto,
+                    'glosa_detalle'      => 'Saldo inicial obligación ' . $cuenta->nombre,
+                    'debe'               => 0,
+                    'haber'              => $monto,
                 ];
             }
         }
 
-        // Capital Social = Activo - Pasivo
-        $capitalSocial = round($totalActivo - $totalPasivo, 2);
-        if ($capitalSocial < 0) {
+        $valorInventarioInicial = round((float) MovimientoInventario::where('tipo', 'SALDO_INICIAL')
+            ->sum('costo_total'), 2);
+
+        if ($valorInventarioInicial > 0) {
+            $totalActivo += $valorInventarioInicial;
+            $detalles[] = [
+                'cuenta_contable_id' => $cuentaInventario->id,
+                'glosa_detalle'      => 'Existencias iniciales cargadas desde el inventario de apertura',
+                'debe'               => $valorInventarioInicial,
+                'haber'              => 0,
+            ];
+        }
+
+        // Capital = Activo - Pasivo  (Norma Contable N.° 1)
+        $capitalInicial = round($totalActivo - $totalPasivo, 2);
+        if ($capitalInicial < 0) {
             return back()->withErrors(['error' => 'El total del pasivo inicial no puede superar al activo para apertura de actividades.']);
         }
 
-        if ($capitalSocial > 0) {
+        if ($capitalInicial > 0) {
             $detalles[] = [
                 'cuenta_contable_id' => $cuentaCapital->id,
-                'glosa_detalle' => 'Aporte y conformación de Capital Social inicial',
-                'debe' => 0,
-                'haber' => $capitalSocial,
+                'glosa_detalle'      => 'Aporte y conformación de ' . $nombreCapital . ' inicial',
+                'debe'               => 0,
+                'haber'              => $capitalInicial,
             ];
         }
 
         try {
-            // Si ya existe un comprobante de apertura previo, se revierte para no duplicar el capital
             $asientoPrevio = Asiento::where('tipo_comprobante', 'APE')
                 ->where('estado', 'APROBADO')
                 ->first();
@@ -534,11 +574,11 @@ class ContabilidadController extends Controller
         $costoVentas = max(0, $obtenerSaldo('5.1.1', 'DEUDORA'));
         $utilidadBruta = $totalIngresosOperativos - $costoVentas;
 
-        $itGasto = max(0, $obtenerSaldo('6.1.1.01', 'DEUDORA'));
-        $sueldosGasto = max(0, $obtenerSaldo('6.1.1.02', 'DEUDORA'));
-        $serviciosGasto = max(0, $obtenerSaldo('6.1.1.03', 'DEUDORA'));
-        $alquileresGasto = max(0, $obtenerSaldo('6.1.1.04', 'DEUDORA'));
-        $mermasGasto = max(0, $obtenerSaldo('6.3.1.01', 'DEUDORA'));
+        $itGasto = max(0, $obtenerSaldo('6.1.1.01.01', 'DEUDORA'));
+        $sueldosGasto = max(0, $obtenerSaldo('6.1.1.02.01', 'DEUDORA'));
+        $serviciosGasto = max(0, $obtenerSaldo('6.1.1.03.01', 'DEUDORA'));
+        $alquileresGasto = max(0, $obtenerSaldo('6.1.1.04.01', 'DEUDORA'));
+        $mermasGasto = max(0, $obtenerSaldo('6.3.1.01.01', 'DEUDORA'));
         $otrosGastos = max(0, $obtenerSaldo('6', 'DEUDORA') - ($itGasto + $sueldosGasto + $serviciosGasto + $alquileresGasto + $mermasGasto));
 
         $totalGastosOperativos = $itGasto + $sueldosGasto + $serviciosGasto + $alquileresGasto + $mermasGasto + $otrosGastos;
@@ -575,9 +615,9 @@ class ContabilidadController extends Controller
         $totalPasivos = $totalPasivoCorriente + $totalPasivoNoCorriente;
 
         // Patrimonio
-        $capitalSocial = $obtenerSaldo('3.1.1.01', 'ACREEDORA');
-        $reservas = $obtenerSaldo('3.1.1.03', 'ACREEDORA');
-        $resultadosAcum = $obtenerSaldo('3.2.1.01', 'ACREEDORA');
+        $capitalSocial = $obtenerSaldo('3.1.1.01.01', 'ACREEDORA');
+        $reservas = $obtenerSaldo('3.1.1.03.01', 'ACREEDORA');
+        $resultadosAcum = $obtenerSaldo('3.2.1.01.01', 'ACREEDORA');
         $resultadoDelEjercicio = $utilidadNetaAntesImpuestos; // Se integra dinámicamente
 
         $totalPatrimonio = $capitalSocial + $reservas + $resultadosAcum + $resultadoDelEjercicio;
@@ -586,9 +626,22 @@ class ContabilidadController extends Controller
         $totalPasivoYPatrimonio = $totalPasivos + $totalPatrimonio;
         $ecuacionCuadrada = abs($totalActivos - $totalPasivoYPatrimonio) < 0.05;
 
+        $empresaTipo = strtoupper((string) config('finora.empresa_tipo', 'UNIPERSONAL'));
+        $empresaConfig = [
+            'tipo'                  => $empresaTipo,
+            'es_unipersonal'        => $empresaTipo !== 'SRL' && $empresaTipo !== 'SA',
+            'razon_social'          => (string) config('finora.empresa_nombre'),
+            'nit'                   => (string) config('finora.empresa_nit'),
+            'ciudad'                => (string) config('finora.empresa_ciudad'),
+            'propietario_nombre'    => (string) config('finora.empresa_propietario'),
+            'propietario_cargo'     => (string) config('finora.empresa_cargo'),
+            'nombre_cuenta_capital' => ($empresaTipo === 'SRL' || $empresaTipo === 'SA') ? 'Capital Social' : 'Capital Unipersonal',
+        ];
+
         return view('panel.contabilidad.estados-financieros', compact(
             'fechaDesde',
             'fechaHasta',
+            'empresaConfig',
             'ventasNetas',
             'otrosIngresos',
             'totalIngresosOperativos',
@@ -714,7 +767,7 @@ class ContabilidadController extends Controller
      */
     public function planCuentas()
     {
-        $cuentasRaiz = CuentaContable::with(['hijos.hijos.hijos'])
+        $cuentasRaiz = CuentaContable::with(['hijos.hijos.hijos.hijos'])
             ->whereNull('padre_id')
             ->orderBy('codigo')
             ->get();

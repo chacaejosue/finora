@@ -60,20 +60,20 @@ BEGIN
         IF NEW.forma_pago = 'CONTADO' THEN
             SET v_tipo_comprobante = 'ING';
             SET v_prefijo = 'CI';
-            -- Si el método es bancario (QR, Transferencia, Tarjeta) va a Bancos (1.1.1.02), si no a Caja (1.1.1.01)
-            SELECT id INTO v_cuenta_debe_id FROM cuentas_contables WHERE codigo = '1.1.1.01' LIMIT 1;
+            -- Si el método es bancario (QR, Transferencia, Tarjeta) va a Bancos (1.1.1.02.01), si no a Caja (1.1.1.01.01)
+        SELECT id INTO v_cuenta_debe_id FROM cuentas_contables WHERE codigo = '1.1.1.01.01' LIMIT 1;
         ELSE
             SET v_tipo_comprobante = 'TRS';
             SET v_prefijo = 'CT';
-            -- A Crédito: Cuentas por Cobrar Clientes (1.1.2.01)
-            SELECT id INTO v_cuenta_debe_id FROM cuentas_contables WHERE codigo = '1.1.2.01' LIMIT 1;
+            -- A Crédito: Cuentas por Cobrar Clientes (1.1.2.01.01)
+        SELECT id INTO v_cuenta_debe_id FROM cuentas_contables WHERE codigo = '1.1.2.01.01' LIMIT 1;
         END IF;
 
         -- 2. Obtener IDs de cuentas contables según normativa de Bolivia
-        SELECT id INTO v_cuenta_it_gasto_id   FROM cuentas_contables WHERE codigo = '6.1.1.01' LIMIT 1; -- IT Gasto (3%)
-        SELECT id INTO v_cuenta_venta_neta_id FROM cuentas_contables WHERE codigo = '4.1.1.01' LIMIT 1; -- Ventas Netas (87%)
-        SELECT id INTO v_cuenta_debito_iva_id FROM cuentas_contables WHERE codigo = '2.1.2.01' LIMIT 1; -- Débito Fiscal IVA (13%)
-        SELECT id INTO v_cuenta_it_pagar_id   FROM cuentas_contables WHERE codigo = '2.1.2.02' LIMIT 1; -- IT por Pagar (3%)
+        SELECT id INTO v_cuenta_it_gasto_id   FROM cuentas_contables WHERE codigo = '6.1.1.01.01' LIMIT 1; -- IT Gasto (3%)
+        SELECT id INTO v_cuenta_venta_neta_id FROM cuentas_contables WHERE codigo = '4.1.1.01.01' LIMIT 1; -- Ventas Netas (87%)
+        SELECT id INTO v_cuenta_debito_iva_id FROM cuentas_contables WHERE codigo = '2.1.2.01.01' LIMIT 1; -- Débito Fiscal IVA (13%)
+        SELECT id INTO v_cuenta_it_pagar_id   FROM cuentas_contables WHERE codigo = '2.1.2.02.01' LIMIT 1; -- IT por Pagar (3%)
 
         -- 3. Calcular importes con redondeo a 2 decimales
         SET v_total = ROUND(NEW.total, 2);
@@ -175,18 +175,18 @@ BEGIN
     IF NEW.estado = 'RECIBIDA' AND (OLD.estado IS NULL OR OLD.estado <> 'RECIBIDA') THEN
         
         -- Cuentas deudoras (87% inventario y 13% crédito fiscal)
-        SELECT id INTO v_cuenta_inventario_id  FROM cuentas_contables WHERE codigo = '1.1.3.01' LIMIT 1;
-        SELECT id INTO v_cuenta_credito_iva_id FROM cuentas_contables WHERE codigo = '1.1.2.03' LIMIT 1;
+        SELECT id INTO v_cuenta_inventario_id  FROM cuentas_contables WHERE codigo = '1.1.3.01.01' LIMIT 1;
+        SELECT id INTO v_cuenta_credito_iva_id FROM cuentas_contables WHERE codigo = '1.1.2.03.01' LIMIT 1;
         
         -- Cuenta acreedora según forma de pago
         IF NEW.forma_pago = 'CREDITO' THEN
             SET v_tipo_comprobante = 'TRS';
             SET v_prefijo = 'CT';
-            SELECT id INTO v_cuenta_haber_id FROM cuentas_contables WHERE codigo = '2.1.1.01' LIMIT 1; -- Cuentas por Pagar
+            SELECT id INTO v_cuenta_haber_id FROM cuentas_contables WHERE codigo = '2.1.1.01.01' LIMIT 1; -- Cuentas por Pagar
         ELSE
             SET v_tipo_comprobante = 'EGR';
             SET v_prefijo = 'CE';
-            SELECT id INTO v_cuenta_haber_id FROM cuentas_contables WHERE codigo = '1.1.1.01' LIMIT 1; -- Caja M/N
+            SELECT id INTO v_cuenta_haber_id FROM cuentas_contables WHERE codigo = '1.1.1.01.01' LIMIT 1; -- Caja M/N
         END IF;
 
         SET v_total = ROUND(NEW.total, 2);

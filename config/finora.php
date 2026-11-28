@@ -3,17 +3,21 @@
 return [
     /*
     |--------------------------------------------------------------------------
-    | Datos de la Empresa
+    | Datos de la Empresa y Tipo Societario (Bolivia)
     |--------------------------------------------------------------------------
-    | Nombre comercial, NIT y ciudad que aparecen en reportes contables.
-    | Configurables por variable de entorno para distintos clientes/demos.
+    | Nombre comercial, tipo de empresa ('UNIPERSONAL' o 'SRL'), NIT y firmas.
+    | En empresas unipersonales, la cuenta de inicio se denomina "Capital Unipersonal".
+    | En sociedades (SRL / SA), se denomina "Capital Social".
     |
     | Formato NIT Bolivia: 7-13 dígitos numéricos.
     |
     */
-    'empresa_nombre' => env('FINORA_EMPRESA_NOMBRE', 'Natura Cosméticos Bolivia'),
-    'empresa_nit'    => env('FINORA_EMPRESA_NIT', '1234567890'),
-    'empresa_ciudad' => env('FINORA_EMPRESA_CIUDAD', 'Camiri - Bolivia'),
+    'empresa_tipo'        => env('FINORA_EMPRESA_TIPO', 'UNIPERSONAL'),
+    'empresa_nombre'      => env('FINORA_EMPRESA_NOMBRE', 'Natura Cosméticos Bolivia'),
+    'empresa_nit'         => env('FINORA_EMPRESA_NIT', '1234567890'),
+    'empresa_ciudad'      => env('FINORA_EMPRESA_CIUDAD', 'Camiri - Bolivia'),
+    'empresa_propietario' => env('FINORA_EMPRESA_PROPIETARIO', 'Lic. María'),
+    'empresa_cargo'       => env('FINORA_EMPRESA_CARGO', 'Propietaria • Consultora Natura'),
 
     'currency_code' => 'BOB',
     'currency_symbol' => 'Bs',

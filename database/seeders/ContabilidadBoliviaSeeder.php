@@ -99,8 +99,8 @@ class ContabilidadBoliviaSeeder extends Seeder
             ['codigo' => '3.2', 'nombre' => 'RESULTADOS', 'nivel' => 2, 'tipo' => 'PATRIMONIO', 'naturaleza' => 'ACREEDORA', 'padre_codigo' => '3', 'permite_movimiento' => false],
 
             // NIVEL 3 Y 4: PATRIMONIO
-            ['codigo' => '3.1.1', 'nombre' => 'CAPITAL SOCIAL Y RESERVAS', 'nivel' => 3, 'tipo' => 'PATRIMONIO', 'naturaleza' => 'ACREEDORA', 'padre_codigo' => '3.1', 'permite_movimiento' => false],
-            ['codigo' => '3.1.1.01', 'nombre' => 'Capital Social', 'nivel' => 4, 'tipo' => 'PATRIMONIO', 'naturaleza' => 'ACREEDORA', 'padre_codigo' => '3.1.1', 'permite_movimiento' => true],
+            ['codigo' => '3.1.1', 'nombre' => 'CAPITAL Y RESERVAS', 'nivel' => 3, 'tipo' => 'PATRIMONIO', 'naturaleza' => 'ACREEDORA', 'padre_codigo' => '3.1', 'permite_movimiento' => false],
+            ['codigo' => '3.1.1.01', 'nombre' => strtoupper((string) config('finora.empresa_tipo', 'UNIPERSONAL')) === 'SRL' ? 'Capital Social' : 'Capital Unipersonal', 'nivel' => 4, 'tipo' => 'PATRIMONIO', 'naturaleza' => 'ACREEDORA', 'padre_codigo' => '3.1.1', 'permite_movimiento' => true],
             ['codigo' => '3.1.1.02', 'nombre' => 'Ajuste de Capital', 'nivel' => 4, 'tipo' => 'PATRIMONIO', 'naturaleza' => 'ACREEDORA', 'padre_codigo' => '3.1.1', 'permite_movimiento' => true],
             ['codigo' => '3.1.1.03', 'nombre' => 'Reserva Legal', 'nivel' => 4, 'tipo' => 'PATRIMONIO', 'naturaleza' => 'ACREEDORA', 'padre_codigo' => '3.1.1', 'permite_movimiento' => true],
 
@@ -144,6 +144,38 @@ class ContabilidadBoliviaSeeder extends Seeder
             ['codigo' => '6.3.1.01', 'nombre' => 'Pérdida por Mermas y Ajustes de Inventario', 'nivel' => 4, 'tipo' => 'GASTO', 'naturaleza' => 'DEUDORA', 'padre_codigo' => '6.3.1', 'permite_movimiento' => true],
             ['codigo' => '6.3.1.02', 'nombre' => 'Mantenimiento y Reparaciones', 'nivel' => 4, 'tipo' => 'GASTO', 'naturaleza' => 'DEUDORA', 'padre_codigo' => '6.3.1', 'permite_movimiento' => true],
         ];
+
+        /*
+         * Las cuentas de movimiento se mantienen en el nivel 5.
+         *
+         * La nomenclatura usa segmentos de dos dígitos en los niveles de
+         * detalle: por ejemplo, 1.1.1.01.01. El código de nivel 4 queda como
+         * agrupador para permitir futuras subcuentas sin cambiar la estructura.
+         */
+        $cuentasNormalizadas = [];
+
+        foreach ($cuentas as $data) {
+            if ((int) $data['nivel'] === 4 && $data['permite_movimiento']) {
+                $codigoGrupo = $data['codigo'];
+
+                $data['nombre'] .= ' (Grupo)';
+                $data['permite_movimiento'] = false;
+                $cuentasNormalizadas[] = $data;
+
+                $cuentasNormalizadas[] = [
+                    ...$data,
+                    'codigo' => $codigoGrupo . '.01',
+                    'nombre' => str_replace(' (Grupo)', '', $data['nombre']),
+                    'nivel' => 5,
+                    'padre_codigo' => $codigoGrupo,
+                    'permite_movimiento' => true,
+                ];
+            } else {
+                $cuentasNormalizadas[] = $data;
+            }
+        }
+
+        $cuentas = $cuentasNormalizadas;
 
         // Se insertan respetando la jerarquía para asignar padre_id correctamente
         $cuentasCache = [];
