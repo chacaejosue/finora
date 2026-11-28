@@ -10,6 +10,76 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        /* El reporte debe conservar una estructura estable aunque no se carguen
+           las variantes responsive de Tailwind por caché o en impresión. */
+        .balance-apertura-report {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .balance-apertura-report-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .balance-apertura-report-header > :first-child {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .balance-apertura-report-header > :last-child {
+            flex: 0 0 auto;
+        }
+
+        .balance-apertura-columns {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .balance-apertura-line {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: .75rem;
+            align-items: start;
+        }
+
+        .balance-apertura-line > :first-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .balance-apertura-line > :last-child {
+            white-space: nowrap;
+        }
+
+        @media (max-width: 767px) {
+            .balance-apertura-report-header,
+            .balance-apertura-columns {
+                display: block;
+            }
+
+            .balance-apertura-report-header > :last-child {
+                margin-top: 1rem;
+                text-align: left;
+            }
+
+            .balance-apertura-columns > :not(:first-child) {
+                margin-top: 2rem;
+            }
+        }
+
+        @media print {
+            .balance-apertura-report {
+                max-width: none !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
 </head>
 <body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
@@ -26,7 +96,7 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5">
                 <button type="button" onclick="document.getElementById('modalApertura').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-sm">edit_note</span>
                     <span>{{ $asientoApertura ? 'Modificar / Nueva Apertura' : 'Registrar Balance de Apertura' }}</span>
@@ -65,18 +135,23 @@
 
         @if($asientoApertura)
             <!-- REPORTE FORMAL DE BALANCE DE APERTURA -->
-            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 sm:p-12 mb-8 max-w-4xl mx-auto printable-card">
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 sm:p-12 mb-8 max-w-4xl mx-auto printable-card balance-apertura-report">
                 <!-- Encabezado Oficial -->
-                <div class="border-b border-slate-200 pb-6 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="border-b border-slate-200 pb-6 mb-8 balance-apertura-report-header">
                     <div>
-                        <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400">{{ config('finora.empresa_nombre') }}</div>
-                        <div class="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap mt-0.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-slate-700">{{ $empresaConfig['razon_social'] }}</span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $empresaConfig['es_unipersonal'] ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-blue-100 text-blue-800 border border-blue-200' }}">
+                                {{ $empresaConfig['es_unipersonal'] ? 'Empresa Unipersonal' : 'Sociedad de Resp. Ltda. (S.R.L.)' }}
+                            </span>
+                        </div>
+                        <div class="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap mt-1">
                             <span class="font-semibold">NIT:</span>
                             <div class="relative inline-flex items-center group">
                                 <input 
                                     type="text" 
                                     id="headerNitInput" 
-                                    value="{{ config('finora.empresa_nit', '1234567890') }}"
+                                    value="{{ $empresaConfig['nit'] }}"
                                     maxlength="13" 
                                     inputmode="numeric"
                                     autocomplete="off"
@@ -84,10 +159,8 @@
                                     title="NIT Bolivia: 7 a 13 dígitos numéricos según normativa del SIN. Clic para editar."
                                     class="input-nit-bolivia font-mono font-bold text-slate-800 bg-slate-100 hover:bg-slate-200/70 focus:bg-white px-2 py-0.5 rounded-lg border border-slate-300 focus:border-finora-blue focus:ring-1 focus:ring-finora-blue outline-none transition-all text-xs w-32 tracking-wider print:border-none print:p-0 print:bg-transparent print:w-auto print:font-semibold print:text-slate-500"
                                 />
-                                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-finora-blue ml-0.5 cursor-pointer print:hidden" onclick="document.getElementById('headerNitInput').focus()" title="Editar NIT en el reporte">edit</span>
-                            </div>
-                            <span id="headerNitBadge" class="hidden text-[10px] font-bold px-1.5 py-0.2 rounded border print:hidden"></span>
-                            <span>• {{ config('finora.empresa_ciudad') }}</span>
+                                <span id="headerNitBadge" class="hidden text-[10px] font-bold px-1.5 py-0.2 rounded border print:hidden"></span>
+                            <span>• {{ $empresaConfig['ciudad'] }}</span>
                         </div>
                         <h2 class="text-2xl font-heading font-extrabold text-finora-navy mt-2">
                             BALANCE DE APERTURA
@@ -117,7 +190,7 @@
                 @endphp
 
                 <!-- Cuerpo del Balance: Dos Columnas o Secciones -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div class="balance-apertura-columns mb-8">
                     <!-- Columna Izquierda: ACTIVO -->
                     <div>
                         <div class="border-b-2 border-finora-blue pb-1 mb-4 flex justify-between items-center">
@@ -128,7 +201,7 @@
                         <div class="space-y-2 mb-4">
                             <div class="text-xs font-bold text-slate-600 uppercase tracking-wider">Activo Corriente</div>
                             @forelse($activos->filter(fn($a) => str_starts_with($a->cuentaContable->codigo, '1.1')) as $act)
-                                <div class="flex justify-between items-center text-xs py-1 border-b border-dashed border-slate-100">
+                                <div class="balance-apertura-line text-xs py-1 border-b border-dashed border-slate-100">
                                     <span class="text-slate-700">{{ $act->cuentaContable->codigo }} {{ $act->cuentaContable->nombre }}</span>
                                     <span class="font-mono font-semibold text-finora-navy">{{ number_format($act->debe, 2) }}</span>
                                 </div>
@@ -140,7 +213,7 @@
                         <div class="space-y-2 mb-6">
                             <div class="text-xs font-bold text-slate-600 uppercase tracking-wider">Activo No Corriente</div>
                             @forelse($activos->filter(fn($a) => str_starts_with($a->cuentaContable->codigo, '1.2')) as $act)
-                                <div class="flex justify-between items-center text-xs py-1 border-b border-dashed border-slate-100">
+                                <div class="balance-apertura-line text-xs py-1 border-b border-dashed border-slate-100">
                                     <span class="text-slate-700">{{ $act->cuentaContable->codigo }} {{ $act->cuentaContable->nombre }}</span>
                                     <span class="font-mono font-semibold text-finora-navy">{{ number_format($act->debe, 2) }}</span>
                                 </div>
@@ -165,7 +238,7 @@
 
                         <div class="space-y-2 mb-6">
                             @forelse($pasivos as $pas)
-                                <div class="flex justify-between items-center text-xs py-1 border-b border-dashed border-slate-100">
+                                <div class="balance-apertura-line text-xs py-1 border-b border-dashed border-slate-100">
                                     <span class="text-slate-700">{{ $pas->cuentaContable->codigo }} {{ $pas->cuentaContable->nombre }}</span>
                                     <span class="font-mono font-semibold text-finora-navy">{{ number_format($pas->haber, 2) }}</span>
                                 </div>
@@ -187,12 +260,12 @@
 
                         <div class="space-y-2 mb-6">
                             @forelse($patrimonio as $pat)
-                                <div class="flex justify-between items-center text-xs py-1 border-b border-dashed border-slate-100">
+                                <div class="balance-apertura-line text-xs py-1 border-b border-dashed border-slate-100">
                                     <span class="text-slate-700 font-medium">{{ $pat->cuentaContable->codigo }} {{ $pat->cuentaContable->nombre }}</span>
                                     <span class="font-mono font-semibold text-finora-navy">{{ number_format($pat->haber, 2) }}</span>
                                 </div>
                             @empty
-                                <div class="text-xs text-slate-400 italic">Sin capital social registrado</div>
+                                <div class="text-xs text-slate-400 italic">Sin {{ strtolower($empresaConfig['nombre_cuenta_capital']) }} registrado</div>
                             @endforelse
 
                             <div class="flex justify-between items-center font-bold text-xs text-slate-700 pt-2 border-t border-slate-200">
@@ -213,7 +286,7 @@
                     <span class="font-bold text-slate-700">Glosa General:</span> {{ $asientoApertura->glosa }}
                 </div>
 
-                <!-- Firmas Oficiales (Asesor Contable y Propietaria) -->
+                <!-- Firmas Oficiales (Asesor Contable y {{ $empresaConfig['es_unipersonal'] ? 'Propietaria' : 'Representante Legal' }}) -->
                 <div class="pt-8 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-8 text-center">
                     <!-- 1. Firma Profesional Contable -->
                     <div class="flex flex-col items-center">
@@ -239,25 +312,25 @@
                         </div>
                     </div>
 
-                    <!-- 2. Firma Propietaria / Consultora Natura -->
+                    <!-- 2. Firma {{ $empresaConfig['es_unipersonal'] ? 'Propietaria / Titular' : 'Representante Legal' }} -->
                     <div class="flex flex-col items-center">
                         <div class="relative h-16 w-52 flex items-end justify-center mb-1">
-                            <img src="{{ asset('images/firmas/firma-maria.svg') }}" alt="Firma Lic. María" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                            <img src="{{ asset('images/firmas/firma-maria.svg') }}" alt="Firma Titular" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
                         </div>
                         <div class="border-b border-slate-400 w-52 mb-2"></div>
                         <div class="w-full max-w-[240px]">
                             <input 
                                 type="text" 
                                 class="input-firma-propietaria-nombre text-xs font-bold text-finora-navy text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent"
-                                value="Lic. María"
-                                placeholder="Nombre de la Propietaria"
-                                title="Clic para editar el nombre de la Propietaria"
+                                value="{{ $empresaConfig['propietario_nombre'] }}"
+                                placeholder="{{ $empresaConfig['es_unipersonal'] ? 'Nombre de la Propietaria' : 'Nombre del Representante Legal' }}"
+                                title="Clic para editar el nombre del titular"
                             />
                             <input 
                                 type="text" 
                                 class="input-firma-propietaria-cargo text-[10px] text-slate-500 text-center w-full bg-transparent hover:bg-slate-50 focus:bg-white rounded px-1.5 py-0.5 border border-transparent hover:border-slate-300 focus:border-finora-blue outline-none transition-all print:border-none print:p-0 print:bg-transparent -mt-0.5"
-                                value="Propietaria • Consultora Natura"
-                                placeholder="Cargo del titular"
+                                value="{{ $empresaConfig['propietario_cargo'] }}"
+                                placeholder="{{ $empresaConfig['es_unipersonal'] ? 'Cargo del titular' : 'Cargo de Representación' }}"
                                 title="Clic para editar el cargo"
                             />
                         </div>
@@ -272,9 +345,9 @@
                 </div>
                 <h2 class="text-xl font-heading font-extrabold text-finora-navy">No se ha registrado un Balance de Apertura</h2>
                 <p class="text-xs text-slate-500 mt-2 max-w-md mx-auto">
-                    El Balance de Apertura es el punto de partida legal del ciclo contable comercial en Bolivia. Permite declarar los aportes iniciales de caja, inventario, muebles o pasivos con su contrapartida en Capital Social.
+                    El Balance de Apertura es el punto de partida legal del ciclo contable comercial en Bolivia. Permite declarar los aportes iniciales de caja, inventario, muebles o pasivos con su contrapartida en {{ $empresaConfig['nombre_cuenta_capital'] }}.
                 </p>
-                <div class="mt-6">
+                <div class="mt-6 flex items-center justify-center gap-3">
                     <button type="button" onclick="document.getElementById('modalApertura').classList.remove('hidden')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-md transition-all cursor-pointer">
                         <span class="material-symbols-outlined text-sm">edit_calendar</span>
                         <span>Registrar Balance de Apertura Inicial</span>
@@ -288,9 +361,9 @@
     @include('partials.panel-footer')
 
     @php
-        $cuentaCaja = $cuentasActivo->firstWhere('codigo', '1.1.1.01');
-        $cuentaBancos = $cuentasActivo->firstWhere('codigo', '1.1.1.02');
-        $cuentasActivoRestantes = $cuentasActivo->reject(fn($c) => in_array($c->codigo, ['1.1.1.01', '1.1.1.02']));
+        $cuentaCaja = $cuentasActivo->firstWhere('codigo', '1.1.1.01.01');
+        $cuentaBancos = $cuentasActivo->firstWhere('codigo', '1.1.1.02.01');
+        $cuentasActivoRestantes = $cuentasActivo->reject(fn($c) => in_array($c->codigo, ['1.1.1.01.01', '1.1.1.02.01']));
     @endphp
 
     <!-- MODAL FORMULARIO DE REGISTRO / MODIFICACIÓN DE BALANCE DE APERTURA (NIVEL RAÍZ CON Z-INDEX 9999) -->
@@ -303,7 +376,7 @@
                     </div>
                     <div>
                         <h3 class="font-heading font-extrabold text-base text-finora-navy">Registro de Balance de Apertura</h3>
-                        <p class="text-[11px] text-slate-500">Norma Contable N.° 1 • El Capital Social se determina como: Activos - Pasivos</p>
+                        <p class="text-[11px] text-slate-500">Norma Contable N.° 1 • El {{ $empresaConfig['nombre_cuenta_capital'] }} se determina como: Activos - Pasivos</p>
                     </div>
                 </div>
                 <button type="button" onclick="document.getElementById('modalApertura').classList.add('hidden')" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
@@ -329,7 +402,7 @@
                             type="text" 
                             id="modalNitInput" 
                             name="empresa_nit" 
-                            value="{{ config('finora.empresa_nit', '1234567890') }}" 
+                            value="{{ $empresaConfig['nit'] }}"
                             maxlength="13" 
                             inputmode="numeric" 
                             autocomplete="off"
@@ -363,7 +436,7 @@
                                 </div>
                                 <div>
                                     <div class="text-xs font-bold text-slate-800">Caja Moneda Nacional</div>
-                                    <div class="text-[10px] text-slate-500 font-mono">1.1.1.01 • Efectivo físico</div>
+                                    <div class="text-[10px] text-slate-500 font-mono">1.1.1.01.01 • Efectivo físico</div>
                                 </div>
                             </div>
                             <input type="hidden" name="partidas[0][cuenta_contable_id]" value="{{ $cuentaCaja?->id }}"/>
@@ -381,7 +454,7 @@
                                 </div>
                                 <div>
                                     <div class="text-xs font-bold text-slate-800">Bancos Moneda Nacional</div>
-                                    <div class="text-[10px] text-slate-500 font-mono">1.1.1.02 • Cuentas bancarias</div>
+                                    <div class="text-[10px] text-slate-500 font-mono">1.1.1.02.01 • Cuentas bancarias</div>
                                 </div>
                             </div>
                             <input type="hidden" name="partidas[1][cuenta_contable_id]" value="{{ $cuentaBancos?->id }}"/>
@@ -390,6 +463,24 @@
                                 <input type="number" step="0.01" min="0" name="partidas[1][monto]" value="0.00" oninput="calcularCapitalSocial()" class="input-monto-activo w-full text-sm font-mono font-bold text-slate-800 pl-9 pr-3 py-2 rounded-xl bg-white border border-blue-300 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Inventario inicial calculado desde los productos registrados -->
+                <div class="mt-3.5 bg-purple-50/60 border border-purple-200/80 rounded-2xl p-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+                            <span class="material-symbols-outlined text-lg">inventory_2</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-xs font-bold text-slate-800">Inventario Inicial</div>
+                            <div class="text-[10px] text-slate-500">Calculado automáticamente desde los productos con saldo inicial.</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] uppercase tracking-wide font-bold text-purple-700">1.1.3.01.01</div>
+                            <div class="font-mono font-extrabold text-purple-800">Bs {{ number_format($valorInventarioInicial, 2) }}</div>
+                        </div>
+                        <input type="hidden" class="input-monto-activo" value="{{ $valorInventarioInicial }}">
                     </div>
                 </div>
 
@@ -424,7 +515,7 @@
                         </div>
                     </div>
                     <div class="text-right w-full sm:w-auto bg-white px-5 py-3 rounded-2xl border border-slate-200/80 shadow-xs">
-                        <div class="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">Capital Social Computado (3.1.1.01)</div>
+                        <div class="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">{{ $empresaConfig['nombre_cuenta_capital'] }} Computado (3.1.1.01.01)</div>
                         <div id="lblCapitalSocial" class="text-xl font-heading font-extrabold text-emerald-700">Bs 0.00</div>
                     </div>
                 </div>
@@ -440,6 +531,7 @@
             </form>
         </div>
     </div>
+
 
     <!-- Plantilla HTML oculta para nuevas filas adicionales -->
     <template id="tplFilaAdicional">
@@ -481,7 +573,8 @@
         // - Solo numérico (0-9)
         // - Longitud habitual: 7 a 13 dígitos
         // ==========================================
-        const DEFAULT_NIT = '{{ config('finora.empresa_nit', '1234567890') }}';
+        const DEFAULT_NIT = @json($empresaConfig['nit'] ?? '1234567890');
+
 
         function initNitBolivia() {
             const savedNit = localStorage.getItem('finora_empresa_nit') || DEFAULT_NIT;
@@ -571,11 +664,13 @@
         }
 
         function initFirmasOficiales() {
+            const defaultPropietarioNombre = @json($empresaConfig['propietario_nombre'] ?? 'Lic. María');
+            const defaultPropietarioCargo = @json($empresaConfig['propietario_cargo'] ?? 'Propietaria • Consultora Natura');
             const firmas = [
                 { selector: '.input-firma-contador-nombre', storage: 'finora_firma_contador_nombre', defaultVal: 'Lic. Carlos Morales' },
                 { selector: '.input-firma-contador-cargo', storage: 'finora_firma_contador_cargo', defaultVal: 'Asesor Contable Externo (Mat. CAUB 4821)' },
-                { selector: '.input-firma-propietaria-nombre', storage: 'finora_firma_propietaria_nombre', defaultVal: 'Lic. María' },
-                { selector: '.input-firma-propietaria-cargo', storage: 'finora_firma_propietaria_cargo', defaultVal: 'Propietaria • Consultora Natura' },
+                { selector: '.input-firma-propietaria-nombre', storage: 'finora_firma_propietaria_nombre', defaultVal: defaultPropietarioNombre },
+                { selector: '.input-firma-propietaria-cargo', storage: 'finora_firma_propietaria_cargo', defaultVal: defaultPropietarioCargo },
             ];
 
             firmas.forEach(f => {

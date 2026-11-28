@@ -133,6 +133,7 @@
                                             $badgeTipo = match($k->tipo) {
                                                 'ENTRADA_COMPRA' => 'bg-cyan-100 text-cyan-800',
                                                 'SALIDA_VENTA' => 'bg-rose-100 text-rose-800',
+                                                'SALDO_INICIAL' => 'bg-purple-100 text-purple-800',
                                                 'AJUSTE_ENTRADA' => 'bg-emerald-100 text-emerald-800',
                                                 'AJUSTE_SALIDA' => 'bg-amber-100 text-amber-800',
                                                 default => 'bg-slate-100 text-slate-700'

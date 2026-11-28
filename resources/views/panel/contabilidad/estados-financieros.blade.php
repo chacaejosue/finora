@@ -76,8 +76,13 @@
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 sm:p-12 max-w-4xl mx-auto printable-card">
                 <!-- Encabezado Oficial -->
                 <div class="border-b border-slate-200 pb-6 mb-8 text-center">
-                    <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400">{{ config('finora.empresa_nombre') }}</div>
-                    <div class="text-xs text-slate-500">NIT: <span class="finora-nit-display">{{ config('finora.empresa_nit', '1234567890') }}</span> • {{ config('finora.empresa_ciudad') }}</div>
+                    <div class="flex items-center justify-center gap-2 mb-0.5">
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-slate-700">{{ $empresaConfig['razon_social'] ?? config('finora.empresa_nombre') }}</span>
+                        <span class="inline-flex items-center px-2 py-0.2 rounded-full text-[9px] font-extrabold {{ ($empresaConfig['es_unipersonal'] ?? true) ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800' }}">
+                            {{ ($empresaConfig['es_unipersonal'] ?? true) ? 'Unipersonal' : 'S.R.L.' }}
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-500">NIT: <span class="finora-nit-display font-mono font-semibold">{{ $empresaConfig['nit'] ?? config('finora.empresa_nit', '1234567890') }}</span> • {{ $empresaConfig['ciudad'] ?? config('finora.empresa_ciudad') }}</div>
                     <h2 class="text-2xl font-heading font-extrabold text-finora-navy mt-1">
                         ESTADO DE RESULTADOS
                     </h2>
@@ -257,8 +262,13 @@
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 sm:p-12 max-w-4xl mx-auto printable-card">
                 <!-- Encabezado Oficial -->
                 <div class="border-b border-slate-200 pb-6 mb-8 text-center">
-                    <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400">{{ config('finora.empresa_nombre') }}</div>
-                    <div class="text-xs text-slate-500">NIT: <span class="finora-nit-display">{{ config('finora.empresa_nit', '1234567890') }}</span> • {{ config('finora.empresa_ciudad') }}</div>
+                    <div class="flex items-center justify-center gap-2 mb-0.5">
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-slate-700">{{ $empresaConfig['razon_social'] ?? config('finora.empresa_nombre') }}</span>
+                        <span class="inline-flex items-center px-2 py-0.2 rounded-full text-[9px] font-extrabold {{ ($empresaConfig['es_unipersonal'] ?? true) ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800' }}">
+                            {{ ($empresaConfig['es_unipersonal'] ?? true) ? 'Unipersonal' : 'S.R.L.' }}
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-500">NIT: <span class="finora-nit-display font-mono font-semibold">{{ $empresaConfig['nit'] ?? config('finora.empresa_nit', '1234567890') }}</span> • {{ $empresaConfig['ciudad'] ?? config('finora.empresa_ciudad') }}</div>
                     <h2 class="text-2xl font-heading font-extrabold text-finora-navy mt-1">
                         BALANCE GENERAL
                     </h2>
@@ -397,7 +407,7 @@
 
                         <div class="space-y-2 mb-6">
                             <div class="flex justify-between items-center text-slate-600">
-                                <span>Capital Social</span>
+                                <span>{{ $empresaConfig['nombre_cuenta_capital'] ?? 'Capital Social' }}</span>
                                 <span class="font-mono text-slate-900">{{ number_format($capitalSocial, 2) }}</span>
                             </div>
                             @if($reservas > 0)
