@@ -3,44 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bolsa de Pedidos | Catálogo Oficial Natura</title>
+    <title>Finora | Mi Pedido</title>
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}">
 
     <!-- Tipografía: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        finora: {
-                            cyan: '#00c1de',
-                            cyanDark: '#00a3bd',
-                            cyanLight: '#e0f8fc',
-                            blueDark: '#0e1b2e',
-                            ice: '#f0f9ff',
-                            surface: '#f8fcfe',
-                            textPrimary: '#0f172a',
-                            textSecondary: '#64748b'
-                        }
-                    },
-                    boxShadow: {
-                        'soft': '0 10px 30px -5px rgba(0, 193, 222, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02)',
-                        'card': '0 12px 32px 0 rgba(14, 27, 46, 0.06)',
-                        'glow': '0 0 25px rgba(0, 193, 222, 0.25)',
-                    }
-                }
-            }
-        }
-    </script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -58,17 +27,13 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-20">
         <!-- Hero Header de la Bolsa -->
-        <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200/60">
+        <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200/60 finora-enter" data-delay="40">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-[11px] font-bold uppercase tracking-wider text-cyan-900 shadow-xs mb-2.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Bolsa Oficial de Pedidos • Consultoría Natura</span>
-                </div>
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0e1b2e] tracking-tight">
                     Arma tu pedido
                 </h1>
                 <p class="text-slate-500 text-sm sm:text-base mt-1.5 max-w-xl leading-relaxed">
-                    Tu Bolsa de Compras oficial. Revisa los artículos seleccionados y formaliza tu solicitud directamente por WhatsApp.
+                    Revisa tus productos y envía tu pedido por WhatsApp.
                 </p>
             </div>
             <div class="flex items-center gap-3 shrink-0">
@@ -93,7 +58,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             <!-- COLUMNA IZQUIERDA: Artículos en la Bolsa (7 cols) -->
-            <div class="lg:col-span-7 space-y-6">
+            <div class="lg:col-span-7 space-y-6 finora-enter" data-delay="130">
                 <section class="rounded-3xl border border-slate-100/90 bg-white p-5 sm:p-7 shadow-card">
                     <!-- Header de Artículos -->
                     <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
@@ -183,7 +148,7 @@
             </div>
 
             <!-- COLUMNA DERECHA: Resumen Financiero y Formulario Sticky (5 cols) -->
-            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-6 finora-enter" data-delay="210">
                 <section class="rounded-3xl border border-slate-100/90 bg-white p-5 sm:p-7 shadow-card" aria-labelledby="checkout-title">
                     <h2 id="checkout-title" class="text-lg sm:text-xl font-extrabold text-[#0e1b2e]">
                         Resumen del Pedido
@@ -535,6 +500,31 @@
 
             render();
         });
+    </script>
+
+    <!-- Botón flotante para volver arriba -->
+    <button id="backToTopCarrito"
+        class="fixed bottom-6 right-6 z-50 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#00c1de] hover:text-white hover:border-[#00c1de] transition-all hover:scale-105 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none"
+        aria-label="Volver arriba" title="Volver arriba"
+        onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+        </svg>
+    </button>
+    <script>
+        (function () {
+            const btn = document.getElementById('backToTopCarrito');
+            if (!btn) return;
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 220) {
+                    btn.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                    btn.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                } else {
+                    btn.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                    btn.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                }
+            }, { passive: true });
+        })();
     </script>
 </body>
 </html>

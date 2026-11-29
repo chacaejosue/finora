@@ -3,44 +3,13 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Catálogo Digital Natura | Consultoría Independiente</title>
+    <title>Finora | Catálogo Natura</title>
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
-
-    <!-- Tailwind CSS CDN with Forms & Container Queries -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        finora: {
-                            cyan: '#00c1de',
-                            cyanDark: '#00a3bd',
-                            cyanLight: '#e0f8fc',
-                            blueDark: '#0e1b2e',
-                            ice: '#f0f9ff',
-                            surface: '#f8fcfe',
-                            textPrimary: '#0f172a',
-                            textSecondary: '#64748b'
-                        }
-                    },
-                    boxShadow: {
-                        'soft': '0 10px 30px -5px rgba(0, 193, 222, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02)',
-                        'card': '0 12px 32px 0 rgba(14, 27, 46, 0.06)',
-                        'glow': '0 0 25px rgba(0, 193, 222, 0.25)',
-                    }
-                }
-            }
-        }
-    </script>
 
     <!-- Custom CSS for specialized visuals -->
     <style data-purpose="custom-styling">
@@ -98,11 +67,11 @@
     @php
         // Categorías funcionales desde la base de datos
         $categoryFallbackImages = [
-            'perfumeria' => asset('images/categories/cat-perfumes.jpg'),
-            'cuidado-facial' => asset('images/categories/cat-cremas.jpg'),
-            'cuidado-corporal' => asset('images/categories/cat-aceites.jpg'),
-            'maquillaje' => asset('images/categories/cat-masculinos.jpg'),
-            'higiene-personal' => asset('images/categories/cat-femeninos.jpg'),
+            'perfumeria' => asset('images/categorias/cat-perfumes.jpg'),
+            'cuidado-facial' => asset('images/categorias/cat-cremas.jpg'),
+            'cuidado-corporal' => asset('images/categorias/cat-aceites.jpg'),
+            'maquillaje' => asset('images/categorias/cat-masculinos.jpg'),
+            'higiene-personal' => asset('images/categorias/cat-femeninos.jpg'),
         ];
 
         $categoryItems = [];
@@ -110,7 +79,7 @@
         foreach ($activeCats as $index => $cat) {
             $catSlug = \Illuminate\Support\Str::slug($cat->nombre);
             $firstProductImage = $cat->productos->first()?->imagen_url;
-            $catImg = $firstProductImage ?: ($categoryFallbackImages[$catSlug] ?? asset('images/categories/cat-perfumes.jpg'));
+            $catImg = $firstProductImage ?: ($categoryFallbackImages[$catSlug] ?? asset('images/categorias/cat-perfumes.jpg'));
 
             $categoryItems[] = [
                 'id' => $cat->id,
@@ -124,11 +93,11 @@
         // Si la base de datos tuviese menos de 5 categorías, rellenar con fallback para mantener la rejilla de 5
         if (count($categoryItems) < 5) {
             $defaultCategories = [
-                ['nombre' => 'Perfumes', 'slug' => 'perfumeria', 'imagen' => asset('images/categories/cat-perfumes.jpg')],
-                ['nombre' => 'Cremas', 'slug' => 'cuidado-facial', 'imagen' => asset('images/categories/cat-cremas.jpg')],
-                ['nombre' => 'Aceites', 'slug' => 'cuidado-corporal', 'imagen' => asset('images/categories/cat-aceites.jpg')],
-                ['nombre' => 'Masculinos', 'slug' => 'perfumeria', 'imagen' => asset('images/categories/cat-masculinos.jpg')],
-                ['nombre' => 'Femeninos', 'slug' => 'perfumeria', 'imagen' => asset('images/categories/cat-femeninos.jpg')],
+                ['nombre' => 'Perfumes', 'slug' => 'perfumeria', 'imagen' => asset('images/categorias/cat-perfumes.jpg')],
+                ['nombre' => 'Cremas', 'slug' => 'cuidado-facial', 'imagen' => asset('images/categorias/cat-cremas.jpg')],
+                ['nombre' => 'Aceites', 'slug' => 'cuidado-corporal', 'imagen' => asset('images/categorias/cat-aceites.jpg')],
+                ['nombre' => 'Masculinos', 'slug' => 'perfumeria', 'imagen' => asset('images/categorias/cat-masculinos.jpg')],
+                ['nombre' => 'Femeninos', 'slug' => 'perfumeria', 'imagen' => asset('images/categorias/cat-femeninos.jpg')],
             ];
             while (count($categoryItems) < 5) {
                 $idx = count($categoryItems);
@@ -171,7 +140,8 @@
                 'linea' => $dbProd->marca_linea ?: ($dbProd->categoria?->nombre ?: 'Natura'),
                 'categoriaNombre' => $dbProd->categoria?->nombre ?: 'Catálogo general',
                 'desc' => $dbProd->descripcion ?: 'Producto disponible en catálogo para consulta y compra.',
-                'imagen' => $dbProd->imagen_url ?: asset('images/branding/finora-icono.png'),
+                'imagen' => $dbProd->imagen_url ?: asset('images/branding/finora-icono.webp'),
+                'imagen_thumb' => $dbProd->imagen_thumb_url ?: asset('images/branding/finora-icono.webp'),
                 'tag' => $dbProd->proveedor?->nombre ?: 'Natura',
                 'precio' => $finalPrice,
                 'precio_regular' => $regularPrice,
@@ -214,25 +184,23 @@
 
     <main>
         <!-- BEGIN: HeroSection -->
-        <section id="inicio" class="relative overflow-hidden hero-gradient pt-8 pb-16 lg:py-16 scroll-mt-24">
+        <section id="inicio" class="relative overflow-hidden hero-gradient pt-8 pb-12 lg:pt-16 lg:pb-12 scroll-mt-24">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                    <!-- Hero Text Details -->
-                    <div class="lg:col-span-6 space-y-6 z-10 text-left">
-                        <span class="inline-flex items-center gap-2 text-[11px] font-bold tracking-wider uppercase text-cyan-800 bg-cyan-50/90 px-3.5 py-1.5 rounded-full border border-cyan-200/80 shadow-xs">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            Consultora Independiente Natura • Productos 100% Originales
-                        </span>
-                        <div class="space-y-1">
-                            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0e1b2e] tracking-tight leading-[1.1]">
-                                Catálogo de Belleza<br>
-                                <span class="text-gradient">Productos Originales Natura</span>
-                            </h1>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                    <!-- Hero Text Details (En móvil: título y subtítulo arriba; botones debajo de la imagen) -->
+                    <div class="contents lg:block lg:col-span-6 lg:space-y-6 z-10 text-left">
+                        <div class="order-1 space-y-4 sm:space-y-6">
+                            <div class="space-y-1 finora-enter" data-delay="40">
+                                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0e1b2e] tracking-tight leading-[1.1]">
+                                    Catálogo de Belleza<br>
+                                    <span class="text-gradient">Productos Originales Natura</span>
+                                </h1>
+                            </div>
+                            <p class="text-slate-600 text-base sm:text-lg max-w-lg leading-relaxed font-normal finora-enter" data-delay="140">
+                                Perfumería, cremas y cuidado personal originales, con asesoría personalizada y entrega directa.
+                            </p>
                         </div>
-                        <p class="text-slate-600 text-base sm:text-lg max-w-lg leading-relaxed font-normal">
-                            Perfumería, cremas y cuidado personal con garantía de fábrica. Asesoramiento personalizado y pedidos directos coordinados por tu consultora de confianza.
-                        </p>
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div class="order-4 lg:order-none flex flex-col sm:flex-row items-stretch sm:items-center gap-3 finora-enter" data-delay="240">
                             <a class="inline-flex items-center justify-center gap-3 px-8 py-3.5 bg-finora-cyan hover:bg-finora-cyanDark text-white font-semibold rounded-full shadow-lg shadow-cyan-400/30 hover:shadow-cyan-400/40 transition-all transform hover:-translate-y-0.5 cursor-pointer" href="#catalogo-destacados">
                                 <span class="">Explorar catálogo Natura</span>
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -247,8 +215,8 @@
                             </a>
                         </div>
                     </div>
-                    <!-- Hero Graphic Composition Carousel (En móvil aparece inmediatamente después del texto y botones principales) -->
-                    <div class="lg:col-span-6 relative flex flex-col justify-center items-center pt-2 lg:pt-0" id="heroCarouselWrapper">
+                    <!-- Hero Graphic Composition Carousel (En móvil aparece inmediatamente después del título y subtítulo) -->
+                    <div class="order-2 lg:order-none lg:col-span-6 relative flex flex-col justify-center items-center pt-2 lg:pt-0 finora-enter" data-delay="180" id="heroCarouselWrapper">
                         <!-- Soft Radial Backlight Glow -->
                         <div class="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-cyan-200/50 filter blur-3xl -z-10 pointer-events-none"></div>
 
@@ -261,7 +229,9 @@
                                     <img alt="Colección de Catálogo Natura Cosméticos y Perfumería"
                                          class="w-full max-h-[360px] sm:max-h-[410px] object-contain select-none drop-shadow-[0_15px_30px_rgba(0,193,222,0.22)] transition-transform duration-700 hover:scale-[1.02]"
                                          draggable="false"
-                                         src="{{ asset('images/hero-pedestal.png') }}">
+                                         fetchpriority="high"
+                                         decoding="async"
+                                         src="{{ asset('images/hero-pedestal.webp') }}">
                                 </div>
                             </div>
 
@@ -271,7 +241,9 @@
                                     <img alt="Cuidado Personal y Maquillaje Natura"
                                          class="w-full max-h-[360px] sm:max-h-[410px] object-contain select-none drop-shadow-[0_8px_24px_rgba(0,193,222,0.18)] transition-transform duration-700 hover:scale-[1.02]"
                                          draggable="false"
-                                         src="{{ asset('images/hero-slide-2.png') }}">
+                                         loading="lazy"
+                                         decoding="async"
+                                         src="{{ asset('images/hero-slide-2.webp') }}">
                                 </div>
                             </div>
 
@@ -281,22 +253,23 @@
                                     <img alt="Fragancias Exclusivas y Cuidado Facial Natura"
                                          class="w-full max-h-[360px] sm:max-h-[410px] object-contain select-none drop-shadow-[0_8px_24px_rgba(0,193,222,0.18)] transition-transform duration-700 hover:scale-[1.02]"
                                          draggable="false"
-                                         src="{{ asset('images/hero-slide-3.png') }}">
+                                         loading="lazy"
+                                         decoding="async"
+                                         src="{{ asset('images/hero-slide-3.webp') }}">
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Pagination Dots (Pelotas interactivas y animadas) -->
-                <div class="flex justify-center items-center gap-2.5 pt-6 pb-2" id="heroPagination" role="tablist" aria-label="Navegación de imágenes del hero">
-                    <button type="button" class="hero-dot w-7 h-2.5 rounded-full bg-finora-cyan transition-all duration-300 shadow-xs cursor-pointer" data-slide-target="0" role="tab" aria-selected="true" aria-label="Ver diapositiva 1"></button>
-                    <button type="button" class="hero-dot w-2.5 h-2.5 rounded-full bg-sky-200 hover:bg-sky-300 transition-all duration-300 cursor-pointer" data-slide-target="1" role="tab" aria-selected="false" aria-label="Ver diapositiva 2"></button>
-                    <button type="button" class="hero-dot w-2.5 h-2.5 rounded-full bg-sky-200 hover:bg-sky-300 transition-all duration-300 cursor-pointer" data-slide-target="2" role="tab" aria-selected="false" aria-label="Ver diapositiva 3"></button>
+                    <!-- Pagination Dots (Pelotas interactivas y animadas) -->
+                    <div class="order-3 lg:order-none lg:col-span-12 flex justify-center items-center gap-2.5 pt-1 lg:pt-0 pb-2" id="heroPagination" role="tablist" aria-label="Navegación de imágenes del hero">
+                        <button type="button" class="hero-dot w-7 h-2.5 rounded-full bg-finora-cyan transition-all duration-300 shadow-xs cursor-pointer" data-slide-target="0" role="tab" aria-selected="true" aria-label="Ver diapositiva 1"></button>
+                        <button type="button" class="hero-dot w-2.5 h-2.5 rounded-full bg-sky-200 hover:bg-sky-300 transition-all duration-300 cursor-pointer" data-slide-target="1" role="tab" aria-selected="false" aria-label="Ver diapositiva 2"></button>
+                        <button type="button" class="hero-dot w-2.5 h-2.5 rounded-full bg-sky-200 hover:bg-sky-300 transition-all duration-300 cursor-pointer" data-slide-target="2" role="tab" aria-selected="false" aria-label="Ver diapositiva 3"></button>
+                    </div>
                 </div>
 
                 <!-- Barra de Confianza y Propuesta de Valor (Posicionada bajo la presentación visual de forma limpia) -->
-                <div class="mt-6 pt-6 border-t border-sky-100/80 flex flex-wrap items-center justify-center sm:justify-between gap-4 sm:gap-6 text-xs text-slate-600 font-medium">
+                <div class="mt-12 lg:mt-16 pt-6 border-t border-sky-100/80 flex flex-wrap items-center justify-center sm:justify-between gap-4 sm:gap-6 text-xs text-slate-600 font-medium finora-enter" data-delay="320">
                     <!-- Feature 1 -->
                     <div class="flex items-center gap-2">
                         <div class="w-7 h-7 rounded-full bg-cyan-50 flex items-center justify-center text-finora-cyan shrink-0">
@@ -335,7 +308,7 @@
             <div class="bg-white rounded-3xl shadow-soft border border-slate-100/80 p-4 sm:p-6 lg:py-6 lg:px-4">
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-6">
                     @foreach($categoryItems as $cat)
-                    <a class="group card-hover-lift flex flex-col items-center text-center p-3 sm:p-4 cursor-pointer rounded-2xl bg-white hover:bg-slate-50/70 {{ $loop->last && count($categoryItems) % 2 !== 0 ? 'col-span-2 sm:col-span-1 max-w-[200px] mx-auto w-full' : '' }}" href="{{ $cat['url'] }}">
+                    <a class="group card-hover-lift finora-reveal flex flex-col items-center text-center p-3 sm:p-4 cursor-pointer rounded-2xl bg-white hover:bg-slate-50/70 {{ $loop->last && count($categoryItems) % 2 !== 0 ? 'col-span-2 sm:col-span-1 max-w-[200px] mx-auto w-full' : '' }}" href="{{ $cat['url'] }}">
                         <!-- Globo de categoría con proporciones y esquinas redondeadas uniformes -->
                         <div class="w-full max-w-[150px] aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-sky-50 via-cyan-50/40 to-slate-100 mb-3 transition-transform duration-300 group-hover:scale-105 shadow-xs">
                             <img alt="{{ $cat['nombre'] }}" class="w-full h-full object-cover object-center select-none" draggable="false" src="{{ $cat['imagen'] }}" onerror="this.onerror=null; this.src='{{ asset('images/branding/finora-icono.png') }}'; this.classList.remove('object-cover'); this.classList.add('object-contain', 'p-4');">
@@ -352,7 +325,7 @@
         <!-- END: CategoriesSection -->
 
         <!-- BEGIN: PromoBannerSection -->
-        <section id="ofertas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 scroll-mt-24">
+        <section id="ofertas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 scroll-mt-24 finora-reveal">
             <div class="relative overflow-hidden rounded-3xl banner-gradient px-6 pt-8 pb-0 sm:px-10 sm:pt-10 lg:px-14 lg:pt-12 border border-sky-100/50 shadow-soft">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <!-- Text and CTA column -->
@@ -382,7 +355,9 @@
                             <img alt="Cuida tu piel, realza tu belleza"
                                  class="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_15px_30px_rgba(0,193,222,0.18)]"
                                  draggable="false"
-                                 src="{{ asset('images/skincare-model.png') }}">
+                                 loading="lazy"
+                                 decoding="async"
+                                 src="{{ asset('images/skincare-model.webp') }}">
                         </div>
 
                         <!-- Promo Discount Badge -->
@@ -400,7 +375,7 @@
         <!-- BEGIN: FeaturedProductsSection -->
         <section id="catalogo-destacados" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 scroll-mt-24">
             <!-- Section Title & Link -->
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-3 border-b border-slate-200/60 gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-3 border-b border-slate-200/60 gap-4 finora-reveal">
                 <div>
                     <span class="text-xs font-bold tracking-wider uppercase text-finora-cyan block mb-1">
                         Favoritos de la Comunidad • Recomendados
@@ -423,7 +398,7 @@
             <!-- Products Grid / Mobile Carousel (Carrusel swipeable fluido en móvil, rejilla 4 cols en desktop) -->
             <div class="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible no-scrollbar pb-4 sm:pb-0 snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0">
                 @foreach($featuredProducts as $prod)
-                <div class="product-item min-w-[270px] max-w-[285px] sm:min-w-0 sm:max-w-none snap-start shrink-0 sm:shrink bg-white rounded-3xl p-4 sm:p-5 shadow-sm card-hover-lift border border-slate-100/90 flex flex-col justify-between group cursor-pointer"
+                <div class="product-item finora-reveal min-w-[270px] max-w-[285px] sm:min-w-0 sm:max-w-none snap-start shrink-0 sm:shrink bg-white rounded-3xl p-4 sm:p-5 shadow-sm card-hover-lift border border-slate-100/90 flex flex-col justify-between group cursor-pointer"
                      role="button"
                      tabindex="0"
                      aria-label="Ver detalles de {{ $prod['nombre'] }}"
@@ -436,6 +411,7 @@
                      data-imagen="{{ $prod['imagen'] }}"
                      data-tag="{{ $prod['tag'] }}"
                      data-precio="{{ $prod['precio'] }}"
+                     data-in-stock="{{ $prod['hasStock'] ? 'true' : 'false' }}"
                      onclick="openProductModal(this)"
                      onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProductModal(this); }">
                     <div class="relative">
@@ -456,7 +432,7 @@
                         </button>
                         <!-- Product Image -->
                         <div class="w-full h-52 overflow-hidden rounded-2xl bg-slate-100/80 mb-4 relative">
-                            <img alt="{{ $prod['nombre'] }}" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300 select-none" draggable="false" src="{{ $prod['imagen'] }}" onerror="this.onerror=null; this.src='{{ asset('images/branding/finora-icono.png') }}'; this.classList.remove('object-cover'); this.classList.add('object-contain', 'p-6');">
+                            <img alt="{{ $prod['nombre'] }}" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300 select-none" draggable="false" loading="lazy" decoding="async" src="{{ $prod['imagen_thumb'] }}" onerror="this.onerror=null; this.src='{{ asset('images/branding/finora-icono.webp') }}'; this.classList.remove('object-cover'); this.classList.add('object-contain', 'p-6');">
 
                             @if ($prod['hasStock'])
                             <span class="absolute bottom-2 left-2 z-10 px-2 py-0.5 rounded-full bg-emerald-600/95 backdrop-blur-xs text-white text-[10px] font-bold shadow-xs flex items-center gap-1">
@@ -489,22 +465,34 @@
                             </span>
                             <span class="text-slate-400 text-[11px]">me gusta</span>
                         </div>
-                        <!-- Price and Buy Action -->
-                        <div class="flex items-center justify-between">
+                        <!-- Price and Actions -->
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
                             <div>
                                 <span class="text-lg font-extrabold text-[#0e1b2e]">{{ $prod['precio_display'] }}</span>
                                 @if($prod['precio_original_display'])
                                 <span class="text-xs text-slate-400 line-through ml-1">{{ $prod['precio_original_display'] }}</span>
                                 @endif
                             </div>
-                            <button type="button" aria-label="Añadir {{ $prod['nombre'] }} al carrito"
-                                    data-add-product="{{ $prod['id'] }}"
-                                    onclick="event.stopPropagation(); window.finoraAddProduct(this)"
-                                    class="w-10 h-10 rounded-full bg-finora-cyan hover:bg-finora-cyanDark text-white flex items-center justify-center shadow-md shadow-cyan-300/40 transition-transform active:scale-95 cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                                </svg>
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button type="button"
+                                        data-open-detail
+                                        aria-label="Ver detalle de {{ $prod['nombre'] }}"
+                                        class="h-9 px-3 rounded-full bg-slate-100 hover:bg-cyan-50 text-slate-700 hover:text-finora-cyanDark border border-slate-200/80 hover:border-cyan-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <span>Detalle</span>
+                                </button>
+                                <button type="button" aria-label="Añadir {{ $prod['nombre'] }} al carrito"
+                                        data-add-product="{{ $prod['id'] }}"
+                                        onclick="event.stopPropagation(); window.finoraAddProduct(this)"
+                                        class="w-9 h-9 rounded-full bg-finora-cyan hover:bg-finora-cyanDark text-white flex items-center justify-center shadow-md shadow-cyan-300/40 transition-transform active:scale-95 cursor-pointer shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -557,7 +545,7 @@
         <!-- END: FeaturedProductsSection -->
 
         <!-- BEGIN: Contacto & Revista de Ciclo Section -->
-        <section id="contacto" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 scroll-mt-24">
+        <section id="contacto" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 scroll-mt-24 finora-reveal">
             <div class="relative overflow-hidden rounded-3xl newsletter-gradient p-6 sm:p-10 lg:p-12 shadow-soft border border-sky-100/60">
                 <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
                     <!-- Text and value propositions (Alineado a la izquierda, conciso y directo para evitar saturación de texto) -->
@@ -589,7 +577,7 @@
                         $waPromoText = '¡Hola! Me gustaría recibir la revista digital del ciclo actual y las novedades de Natura.';
                         $waContactUrl = 'https://wa.me/' . preg_replace('/\D+/', '', config('services.whatsapp.phone')) . '?text=' . urlencode($waPromoText);
                     @endphp
-                    <div class="flex flex-col items-stretch sm:items-center lg:items-end gap-2 w-full sm:w-auto shrink-0">
+                    <div class="flex flex-col items-stretch sm:items-center lg:items-center gap-2 w-full sm:w-auto shrink-0">
                         <a href="{{ $waContactUrl }}"
                            target="_blank"
                            rel="noopener noreferrer"
@@ -600,7 +588,7 @@
                             <span>Pedir Revista por WhatsApp</span>
                             <span class="group-hover:translate-x-1 transition-transform">→</span>
                         </a>
-                        <span class="text-[11px] text-slate-600 font-medium text-left sm:text-center">
+                        <span class="w-full text-[11px] text-slate-600 font-medium text-center">
                             Mensaje directo listo para enviar • Sin formularios
                         </span>
                     </div>
@@ -678,48 +666,8 @@
     <!-- Selector de tema (Preservado y oculto) -->
     <div class="finora-theme-toggle hidden" aria-hidden="true"></div>
 
-    <!-- ==================== MODAL DE PRODUCTO (FUNCIONALIDAD COMPLETA) ==================== -->
-    <dialog id="productModal" aria-labelledby="modalNombre" aria-describedby="modalDesc"
-            class="fixed inset-0 m-auto w-[min(94vw,32rem)] rounded-3xl bg-white shadow-2xl p-0 border border-slate-100 backdrop:bg-black/60 backdrop:backdrop-blur-xs">
-        <div class="flex flex-col max-h-[90vh]">
-            <div class="relative h-64 sm:h-72 w-full rounded-t-3xl overflow-hidden bg-slate-50 shrink-0 flex items-center justify-center p-4">
-                <img id="modalImage" src="" alt="" class="w-full h-full object-contain select-none cursor-zoom-in transition-transform duration-300" draggable="false"/>
-                <button onclick="document.getElementById('productModal').close()" class="absolute top-3.5 right-3.5 w-9 h-9 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-slate-700 hover:scale-105 active:scale-95 transition-all shadow-md cursor-pointer" aria-label="Cerrar">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-                </button>
-                <span id="modalTag" class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-finora-cyan text-white font-bold text-[10px] uppercase shadow-xs"></span>
-
-                <!-- Controles interactivos de zoom preservados -->
-                <div class="absolute bottom-3 right-3 flex items-center gap-1 bg-white/90 backdrop-blur-md rounded-full px-2 py-1 shadow-sm border border-slate-200/60 z-10">
-                    <button id="modalZoomOut" type="button" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-600 font-bold text-xs" title="Reducir">-</button>
-                    <button id="modalZoomReset" type="button" class="text-[10px] font-semibold text-slate-500 hover:text-slate-800 px-1" title="Restablecer">100%</button>
-                    <button id="modalZoomIn" type="button" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-600 font-bold text-xs" title="Ampliar">+</button>
-                </div>
-            </div>
-            <div class="p-6 flex flex-col gap-4 overflow-y-auto">
-                <div>
-                    <span id="modalLinea" class="text-xs font-bold uppercase tracking-wider text-finora-cyan"></span>
-                    <h3 id="modalNombre" class="font-bold text-xl sm:text-2xl text-[#0e1b2e] mt-0.5"></h3>
-                    <p id="modalDesc" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
-                </div>
-                <dl class="grid grid-cols-2 gap-2.5 rounded-2xl bg-slate-50 p-3.5 text-xs">
-                    <div><dt class="text-slate-400">Código</dt><dd id="modalCodigo" class="font-bold text-slate-900"></dd></div>
-                    <div><dt class="text-slate-400">Categoría</dt><dd id="modalCategoria" class="font-bold text-slate-900"></dd></div>
-                    <div><dt class="text-slate-400">Proveedor</dt><dd id="modalProveedor" class="font-bold text-slate-900"></dd></div>
-                    <div><dt class="text-slate-400">Precio estimado</dt><dd id="modalPrecio" class="font-bold text-finora-cyan"></dd></div>
-                </dl>
-                <div class="flex flex-col gap-2 pt-2 border-t border-slate-100">
-                    <a id="modalWaLink" href="#" target="_blank" rel="noopener noreferrer"
-                       class="w-full py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer">
-                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.995.545 1.761.791 2.796.791 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.778-5.768-5.778zm0-2c4.28 0 7.768 3.488 7.768 7.778 0 4.281-3.487 7.766-7.768 7.766-1.328 0-2.597-.336-3.716-.941l-4.315 1.131 1.152-4.212c-.7-1.189-1.089-2.56-1.089-3.744 0-4.29 3.488-7.778 7.768-7.778z"/>
-                        </svg>
-                        <span>Consultar o pedir por WhatsApp</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </dialog>
+    <!-- ==================== MODAL DE PRODUCTO COMPARTIDO ==================== -->
+    @include('partials.modal-detalle-producto')
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -734,70 +682,6 @@
             };
             updateCartBadge();
             window.addEventListener('storage', updateCartBadge);
-
-            // Modal de detalles de producto y controles de zoom
-            const modalImage = document.getElementById('modalImage');
-            let modalZoom = 1;
-            const updateModalZoom = () => {
-                if (!modalImage) return;
-                modalImage.style.transform = `scale(${modalZoom})`;
-                modalImage.classList.toggle('cursor-zoom-out', modalZoom > 1);
-                modalImage.classList.toggle('cursor-zoom-in', modalZoom === 1);
-                const zoomResetBtn = document.getElementById('modalZoomReset');
-                if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round(modalZoom * 100)}%`;
-            };
-
-            document.getElementById('modalZoomIn')?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                modalZoom = Math.min(2.5, modalZoom + 0.25);
-                updateModalZoom();
-            });
-            document.getElementById('modalZoomOut')?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                modalZoom = Math.max(1, modalZoom - 0.25);
-                updateModalZoom();
-            });
-            document.getElementById('modalZoomReset')?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                modalZoom = 1;
-                updateModalZoom();
-            });
-            modalImage?.addEventListener('wheel', (event) => {
-                event.preventDefault();
-                modalZoom = Math.min(2.5, Math.max(1, modalZoom + (event.deltaY < 0 ? 0.25 : -0.25)));
-                updateModalZoom();
-            }, { passive: false });
-
-            window.openProductModal = function(card) {
-                const modal = document.getElementById('productModal');
-                if (!modal) return;
-                modalZoom = 1;
-                updateModalZoom();
-                document.getElementById('modalImage').src = card.dataset.imagen;
-                document.getElementById('modalImage').alt = card.dataset.nombre;
-                document.getElementById('modalTag').textContent = card.dataset.tag;
-                document.getElementById('modalLinea').textContent = card.dataset.linea;
-                document.getElementById('modalNombre').textContent = card.dataset.nombre;
-                document.getElementById('modalDesc').textContent = card.dataset.desc;
-                document.getElementById('modalCodigo').textContent = card.dataset.codigo || 'No registrado';
-                document.getElementById('modalCategoria').textContent = card.dataset.categoriaNombre || 'Catálogo general';
-                document.getElementById('modalProveedor').textContent = card.dataset.tag || 'No registrado';
-                document.getElementById('modalPrecio').textContent = card.dataset.precio ? `Bs ${Number(card.dataset.precio).toLocaleString('es-BO', {minimumFractionDigits: 2})}` : '$39.990';
-                document.getElementById('modalWaLink').href =
-                    'https://wa.me/{{ preg_replace('/\D+/', '', config('services.whatsapp.phone')) }}?text=' + encodeURIComponent('Hola deseo consultar sobre el producto: ' + card.dataset.nombre);
-                modal.showModal();
-            };
-
-            const productModal = document.getElementById('productModal');
-            if (productModal) {
-                productModal.addEventListener('click', (e) => {
-                    const rect = productModal.getBoundingClientRect();
-                    if (e.clientX < rect.left || e.clientX > rect.right ||
-                        e.clientY < rect.top  || e.clientY > rect.bottom) {
-                        productModal.close();
-                    }
-                });
-            }
 
             // Inicializar estados de likes (corazones)
             if (window.finoraInitLikes) {
@@ -864,13 +748,23 @@
             }
 
             function startHeroAutoplay() {
-                if (heroTimer) clearInterval(heroTimer);
+                if (window.__finoraHeroTimer) {
+                    clearInterval(window.__finoraHeroTimer);
+                }
+                if (heroTimer) {
+                    clearInterval(heroTimer);
+                }
                 heroTimer = setInterval(() => {
                     switchHeroSlide(currentHeroIndex + 1);
-                }, 9800);
+                }, 3000);
+                window.__finoraHeroTimer = heroTimer;
             }
 
             function pauseHeroAutoplay() {
+                if (window.__finoraHeroTimer) {
+                    clearInterval(window.__finoraHeroTimer);
+                    window.__finoraHeroTimer = null;
+                }
                 if (heroTimer) {
                     clearInterval(heroTimer);
                     heroTimer = null;

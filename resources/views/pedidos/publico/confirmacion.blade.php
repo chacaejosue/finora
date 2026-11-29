@@ -3,44 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pedido Recibido | Catálogo de Consultoría Natura</title>
+    <title>Finora | Pedido Recibido</title>
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}">
 
     <!-- Tipografía: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS CDN with Forms & Container Queries -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        finora: {
-                            cyan: '#00c1de',
-                            cyanDark: '#00a3bd',
-                            cyanLight: '#e0f8fc',
-                            blueDark: '#0e1b2e',
-                            ice: '#f0f9ff',
-                            surface: '#f8fcfe',
-                            textPrimary: '#0f172a',
-                            textSecondary: '#64748b'
-                        }
-                    },
-                    boxShadow: {
-                        'soft': '0 10px 30px -5px rgba(0, 193, 222, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02)',
-                        'card': '0 12px 32px 0 rgba(14, 27, 46, 0.06)',
-                        'glow': '0 0 25px rgba(0, 193, 222, 0.25)',
-                    }
-                }
-            }
-        }
-    </script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -59,7 +28,7 @@
     @include('partials.header')
 
     <main class="mx-auto flex max-w-2xl px-4 pb-20 pt-10 sm:pt-14 sm:px-6">
-        <section class="w-full rounded-3xl border border-slate-100/90 bg-white p-7 text-center shadow-soft sm:p-10 space-y-6">
+        <section class="w-full rounded-3xl border border-slate-100/90 bg-white p-7 text-center shadow-soft sm:p-10 space-y-6 finora-enter" data-delay="60">
             <div>
                 <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-500 border border-emerald-100 shadow-sm">
                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Catálogo Oficial Natura | Consultoría Independiente</title>
+    <title>Finora | Catálogo</title>
 
     <!-- Favicon de Finora -->
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}">
@@ -12,37 +12,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        finora: {
-                            cyan: '#00c1de',
-                            cyanDark: '#00a3bd',
-                            cyanLight: '#e0f8fc',
-                            blueDark: '#0e1b2e',
-                            ice: '#f0f9ff',
-                            surface: '#f8fcfe',
-                            textPrimary: '#0f172a',
-                            textSecondary: '#64748b'
-                        }
-                    },
-                    boxShadow: {
-                        'soft': '0 10px 30px -5px rgba(0, 193, 222, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02)',
-                        'card': '0 12px 32px 0 rgba(14, 27, 46, 0.06)',
-                        'glow': '0 0 25px rgba(0, 193, 222, 0.25)',
-                    }
-                }
-            }
-        }
-    </script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -86,17 +55,13 @@
     <!-- Contenido principal del catálogo moderno -->
     <main id="catalogo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-20">
         <!-- Hero Header del Catálogo -->
-        <div class="mb-6 sm:mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 pb-6 border-b border-slate-200/60">
+        <div class="mb-6 sm:mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 pb-6 border-b border-slate-200/60 finora-enter" data-delay="40">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-[11px] font-bold uppercase tracking-wider text-cyan-900 shadow-xs mb-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Catálogo de Belleza • Consultoría Natura</span>
-                </div>
                 <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#0e1b2e] tracking-tight">
                     Catálogo de Productos
                 </h1>
                 <p class="text-slate-500 text-xs sm:text-base mt-1.5 max-w-xl leading-relaxed">
-                    Perfumes, cremas, maquillaje y cuidado personal 100% originales Natura. Asesoramiento directo y pedidos por WhatsApp.
+                    Encuentra tus favoritos por categoría, línea o código.
                 </p>
                 <div id="activeFilterBanner" class="{{ (!$categoriaSeleccionada && !$soloOfertas && empty($soloStock)) ? 'hidden' : '' }} mt-3">
                     @if ($categoriaSeleccionada)
@@ -140,7 +105,7 @@
         </div>
 
         <!-- Barra de filtros moderna tipo App/Luxury Store -->
-        <div class="sticky top-20 z-30 bg-[#f7fafd]/95 backdrop-blur-md pt-2 pb-3 mb-6 sm:mb-8 -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-slate-200/50">
+        <div class="sticky top-20 z-30 bg-[#f7fafd]/95 backdrop-blur-md pt-2 pb-3 mb-6 sm:mb-8 -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-slate-200/50 finora-enter" data-delay="120">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2.5">
                 <!-- Buscador rápido integrado con botón limpiar -->
                 <div class="relative flex-1 max-w-md">
@@ -151,7 +116,7 @@
                     </span>
                     <input id="catalogSearch" type="search" autocomplete="off"
                            value="{{ request('buscar') }}"
-                           placeholder="Buscar por código de revista (ej. 59848), nombre o línea..."
+                           placeholder="Buscar producto, línea o código..."
                            class="w-full pl-10 pr-9 py-2 text-xs sm:text-sm bg-white border border-slate-200/90 rounded-full focus:outline-none focus:ring-2 focus:ring-[#00c1de] focus:border-transparent text-slate-800 placeholder-slate-400 shadow-xs transition-all">
                     <button id="clearSearchBtn" type="button" onclick="window.finoraClearSearch?.()"
                             class="{{ request('buscar') ? '' : 'hidden' }} absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-rose-500 cursor-pointer"
@@ -242,7 +207,18 @@
                 <article data-product-category="{{ \Illuminate\Support\Str::slug($producto->categoria->nombre) }}"
                          data-is-offer="{{ $isOffer ? 'true' : 'false' }}"
                          data-in-stock="{{ $hasStock ? 'true' : 'false' }}"
-                         class="catalog-product product-item bg-white rounded-3xl p-4 shadow-sm card-hover-lift border border-slate-100/90 flex flex-col justify-between group cursor-pointer">
+                         data-id="{{ $producto->id }}"
+                         data-codigo="{{ $producto->codigo }}"
+                         data-nombre="{{ $producto->nombre }}"
+                         data-linea="{{ $lineName }}"
+                         data-categoria-nombre="{{ $producto->categoria?->nombre }}"
+                         data-desc="{{ $producto->descripcion ?: 'Producto 100% original disponible en catálogo para consulta y despacho.' }}"
+                         data-imagen="{{ $producto->imagen_url ?: asset('images/branding/finora-icono.webp') }}"
+                         data-tag="{{ $isOffer && $discountPct ? '-' . $discountPct . '% OFF' : ($producto->categoria?->nombre ?: 'Natura') }}"
+                         data-precio="{{ $finalPrice }}"
+                         data-precio-original="{{ $isOffer && $finalPrice < $regularPrice ? $regularPrice : '' }}"
+                         onclick="openProductModal(this)"
+                         class="catalog-product product-item finora-reveal bg-white rounded-3xl p-4 shadow-sm card-hover-lift border border-slate-100/90 flex flex-col justify-between group cursor-pointer">
                     
                     <div>
                         <!-- Contenedor de Imagen con Insignia de Oferta y Botón de Me Gusta -->
@@ -281,10 +257,11 @@
                                 </svg>
                             </button>
 
-                            <img src="{{ $producto->imagen_url ?: asset('images/branding/finora-icono.png') }}"
+                            <img src="{{ $producto->imagen_thumb_url ?: asset('images/branding/finora-icono.webp') }}"
                                  alt="{{ $producto->nombre }}"
-                                 onerror="this.onerror=null; this.src='{{ asset('images/branding/finora-icono.png') }}'; this.classList.remove('object-cover'); this.classList.add('object-contain', 'p-6');"
+                                 onerror="this.onerror=null; this.src='{{ asset('images/branding/finora-icono.webp') }}'; this.classList.remove('object-cover'); this.classList.add('object-contain', 'p-6');"
                                  loading="lazy"
+                                 decoding="async"
                                  class="w-full h-full object-cover object-center select-none group-hover:scale-105 transition-transform duration-500"
                                  draggable="false">
                         </div>
@@ -299,16 +276,13 @@
                         </h2>
 
                         <!-- Corazones / Me gusta comunitarios -->
-                        <div class="flex items-center gap-1.5 mt-1 mb-2 text-xs text-slate-500">
+                        <div class="flex items-center gap-1.5 mt-1.5 mb-3 text-xs text-slate-500">
                             <svg class="w-3.5 h-3.5 text-rose-500 fill-current shrink-0 select-none" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                             </svg>
                             <span class="font-bold text-slate-700 likes-count" data-prod-id="{{ $producto->id }}">{{ $producto->likes }}</span>
                             <span class="text-slate-400 text-[11px]">me gusta</span>
                         </div>
-                        <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed mt-1 mb-3">
-                            {{ $producto->descripcion ?: 'Producto 100% original disponible en catálogo para consulta y despacho.' }}
-                        </p>
                     </div>
 
                     <!-- Precios y Botón de Acción -->
@@ -331,24 +305,38 @@
                             @endif
                         </div>
 
-                        <div class="grid grid-cols-5 gap-2">
-                            <!-- Botón Principal: Agregar al Carrito (4 cols) -->
+                        <div class="flex items-center gap-2">
+                            <!-- Botón Principal: Agregar al Carrito -->
                             <button type="button"
                                     data-add-product="{{ $producto->id }}"
                                     onclick="event.stopPropagation(); window.finoraAddProduct(this)"
-                                    class="col-span-4 py-2.5 px-3 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-cyan-300/30 transition-transform active:scale-95 cursor-pointer">
+                                    class="flex-1 py-2.5 px-3 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-cyan-300/30 transition-transform active:scale-95 cursor-pointer">
                                 <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24">
                                     <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                                 </svg>
                                 <span>Agregar</span>
                             </button>
 
-                            <!-- Botón WhatsApp Consulta Rápida (1 col) -->
+                            <!-- Botón Ver Detalle -->
+                            <button type="button"
+                                    data-open-detail
+                                    title="Ver detalle del producto"
+                                    aria-label="Ver detalle de {{ $producto->nombre }}"
+                                    class="py-2.5 px-3 rounded-full bg-slate-100 hover:bg-cyan-50 border border-slate-200/80 hover:border-cyan-200 text-slate-700 hover:text-[#00a3bd] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <span>Detalle</span>
+                            </button>
+
+                            <!-- Botón WhatsApp Consulta Rápida -->
                             <a href="{{ config('services.whatsapp.phone') ? 'https://wa.me/' . preg_replace('/\D+/', '', config('services.whatsapp.phone')) . '?text=' . urlencode('¡Hola! Deseo consultar por el producto: ' . $producto->nombre . ' (' . $producto->codigo . ')') : '#' }}"
                                target="_blank" rel="noopener noreferrer"
+                               onclick="event.stopPropagation()"
                                title="Consultar por WhatsApp"
                                aria-label="Consultar sobre {{ $producto->nombre }} por WhatsApp"
-                               class="col-span-1 py-2.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-700 flex items-center justify-center transition-colors cursor-pointer">
+                               class="w-10 h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-700 flex items-center justify-center transition-colors cursor-pointer shrink-0">
                                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                     <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.995.545 1.761.791 2.796.791 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.778-5.768-5.778zm0-2c4.28 0 7.768 3.488 7.768 7.778 0 4.281-3.487 7.766-7.768 7.766-1.328 0-2.597-.336-3.716-.941l-4.315 1.131 1.152-4.212c-.7-1.189-1.089-2.56-1.089-3.744 0-4.29 3.488-7.778 7.768-7.778z"/>
                                 </svg>
@@ -431,6 +419,9 @@
 
     <!-- Pie de página simétrico moderno -->
     @include('partials.footer')
+
+    <!-- Modal minimalista de detalle de producto -->
+    @include('partials.modal-detalle-producto')
 
     <!-- Botón flotante para volver arriba -->
     <button id="backToTopCatalog"
