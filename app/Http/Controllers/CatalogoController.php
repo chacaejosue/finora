@@ -14,29 +14,33 @@ class CatalogoController extends Controller
     {
         $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();
 
-        $productos = Producto::with(['categoria', 'proveedor'])
+        $baseQuery = Producto::with(['categoria', 'proveedor'])
             ->where('activo', true)
             ->where('publicado', true)
-            ->whereHas('categoria', fn ($query) => $query->where('activo', true))
-            ->latest('id')
+            ->whereHas('categoria', fn ($query) => $query->where('activo', true));
+
+        // 1. Productos con likes prioritarios (máximo 4) sin cargar toda la tabla
+        $likedProducts = (clone $baseQuery)
+            ->where('likes', '>', 0)
+            ->orderByDesc('likes')
+            ->orderByDesc('id')
+            ->take(4)
             ->get();
 
-        // 1. Productos con likes prioritarios (los más votados por la comunidad con corazones)
-        $likedProducts = $productos->filter(fn ($p) => (int) $p->likes > 0)
-            ->sortByDesc('likes')
-            ->take(4);
-
-        // 2. Si hay menos de 4 o ninguno tiene likes, se escogen al azar para completar la portada
+        // 2. Completar hasta 4 destacados con productos aleatorios si faltan
         $needed = 4 - $likedProducts->count();
         $randomFill = collect();
         if ($needed > 0) {
             $likedIds = $likedProducts->pluck('id');
-            $randomFill = $productos->reject(fn ($p) => $likedIds->contains($p->id))
-                ->shuffle()
-                ->take($needed);
+            $randomFill = (clone $baseQuery)
+                ->when($likedIds->isNotEmpty(), fn ($q) => $q->whereNotIn('id', $likedIds))
+                ->inRandomOrder()
+                ->take($needed)
+                ->get();
         }
 
         $destacados = $likedProducts->concat($randomFill)->values();
+        $productos = $destacados;
 
         return view('landing', compact('categorias', 'productos', 'destacados'));
     }
@@ -53,13 +57,6 @@ class CatalogoController extends Controller
             ->orderBy('nombre', 'asc')
             ->get();
 
-        $productosBusqueda = Producto::with('categoria')
-            ->where('activo', true)
-            ->where('publicado', true)
-            ->whereHas('categoria', fn ($query) => $query->where('activo', true))
-            ->orderBy('nombre')
-            ->get(['id', 'categoria_id', 'nombre', 'precio_venta_actual', 'precio_oferta', 'en_oferta']);
-
         $categoriaSlug = $request->string('categoria')->toString();
         $soloOfertas = $request->boolean('ofertas') || $categoriaSlug === 'ofertas' || $request->string('filtro')->toString() === 'ofertas';
         $soloStock = $request->boolean('en_stock') || $categoriaSlug === 'en-stock' || $request->string('filtro')->toString() === 'stock';
@@ -68,36 +65,38 @@ class CatalogoController extends Controller
             fn (Categoria $categoria): bool => Str::slug($categoria->nombre) === $categoriaSlug
         );
 
-        $totalOfertas = Producto::where('activo', true)
-            ->where('publicado', true)
-            ->whereHas('categoria', fn ($q) => $q->where('activo', true))
-            ->enOferta()
-            ->count();
-
-        $totalEnStock = Producto::where('activo', true)
-            ->where('publicado', true)
-            ->whereHas('categoria', fn ($q) => $q->where('activo', true))
-            ->conStockDisponible()
-            ->count();
-
-        $totalProductos = Producto::where('activo', true)
-            ->where('publicado', true)
-            ->whereHas('categoria', fn ($q) => $q->where('activo', true))
-            ->count();
-
         $isServerFiltered = (bool) ($soloOfertas || $soloStock || $categoriaSeleccionada || $request->filled('buscar'));
 
-        $productos = Producto::with(['categoria', 'proveedor'])
+        $baseQuery = Producto::with(['categoria', 'proveedor'])
             ->where('activo', true)
             ->where('publicado', true)
-            ->whereHas('categoria', function ($query) {
-                $query->where('activo', true);
-            })
+            ->whereHas('categoria', fn ($query) => $query->where('activo', true));
+
+        $productos = (clone $baseQuery)
             ->when($soloOfertas, fn ($query) => $query->enOferta())
             ->when($soloStock, fn ($query) => $query->conStockDisponible())
             ->when(! $soloOfertas && ! $soloStock && $categoriaSeleccionada, fn ($query) => $query->where('categoria_id', $categoriaSeleccionada->id))
             ->orderBy('nombre', 'asc')
             ->get();
+
+        // Si no hay filtro de servidor, reutilizar $productos sin repetir consulta
+        $productosBusqueda = ($soloOfertas || $soloStock || $categoriaSeleccionada)
+            ? Producto::with('categoria')
+                ->where('activo', true)
+                ->where('publicado', true)
+                ->whereHas('categoria', fn ($query) => $query->where('activo', true))
+                ->orderBy('nombre')
+                ->get(['id', 'categoria_id', 'nombre', 'precio_venta_actual', 'precio_oferta', 'en_oferta'])
+            : $productos;
+
+        $totalProductos = $productosBusqueda->count();
+        $totalOfertas = $productosBusqueda->filter(
+            fn ($p) => (bool) ($p->en_oferta || ($p->precio_oferta !== null && $p->precio_oferta < $p->precio_venta_actual))
+        )->count();
+
+        $totalEnStock = (clone $baseQuery)
+            ->conStockDisponible()
+            ->count();
 
         return view('categorias', [
             'categorias' => $categorias,

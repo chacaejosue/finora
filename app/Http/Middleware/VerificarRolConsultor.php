@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class EnsureConsultorRole
+class VerificarRolConsultor
 {
     /**
      * Verifica que el usuario autenticado posea el rol de CONSULTOR.
