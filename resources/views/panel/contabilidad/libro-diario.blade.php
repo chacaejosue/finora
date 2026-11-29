@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html class="h-full" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Finora | Libro Diario General | Módulo Contable</title>
+    <title>Finora | Libro Diario General</title>
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -18,7 +18,7 @@
             <div class="flex items-center gap-3">
                 <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
-                        <img src="{{ asset('images/branding/finora-isotipo.png') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
+                        <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
                     <div class="flex flex-col">
                         <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
@@ -27,7 +27,7 @@
                 </a>
             </div>
             <div class="flex items-center gap-3">
-                <a href="{{ route('contabilidad.asientos.crear') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all">
+                <a href="{{ route('contabilidad.asientos.crear') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all whitespace-nowrap shrink-0">
                     <span class="material-symbols-outlined text-sm">add_circle</span>
                     <span>Nuevo Asiento Manual</span>
                 </a>
@@ -36,7 +36,7 @@
     </header>
     @include('partials.panel-nav')
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
 
         @if (session('exito'))
             <div role="alert" class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex items-center justify-between text-emerald-800 text-sm font-medium">
@@ -64,7 +64,7 @@
         ])
 
         <!-- Barra de Filtros -->
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 mb-6 shadow-xs">
+        <div class="finora-filter-bar bg-white p-4 rounded-2xl border border-slate-200/80 mb-6 shadow-xs">
             <form method="GET" action="{{ route('contabilidad.libro-diario') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-500 mb-1">Buscar por Glosa o N°</label>
@@ -109,7 +109,7 @@
         <!-- Lista de Asientos Cronológicos -->
         <div class="space-y-6">
             @forelse($asientos as $asiento)
-                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden transition-all hover:border-slate-300">
+                <div class="finora-data-card bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden transition-all hover:border-slate-300">
                     <!-- Cabecera del Asiento -->
                     <div class="bg-slate-50/75 p-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div class="flex items-center gap-3">

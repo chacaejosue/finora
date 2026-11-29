@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html class="h-full" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Finora | Gestión de Proveedores | Panel del Consultor</title>
+    <title>Finora | Proveedores</title>
 
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -21,7 +21,7 @@
             <div class="flex items-center gap-3">
                 <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.productos.index') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
-                        <img src="{{ asset('images/branding/finora-isotipo.png') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
+                        <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
                     <div class="flex flex-col">
                         <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
@@ -85,7 +85,7 @@
             </div>
 
             <!-- Tabla de Proveedores -->
-            <div class="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+            <div class="finora-data-card lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
                 <div class="p-4 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between">
                     <h2 class="font-heading text-sm font-bold text-finora-navy">Proveedores Registrados</h2>
                     <span class="text-xs text-finora-subtle font-medium">{{ $proveedores->total() }} registros</span>

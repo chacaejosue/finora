@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html class="h-full" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Finora | Gestión de Productos | Panel del Consultor</title>
+    <title>Finora | Productos</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
@@ -26,7 +26,7 @@
             <div class="flex items-center gap-3">
                 <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
-                        <img src="{{ asset('images/branding/finora-isotipo.png') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
+                        <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
                     <div class="flex flex-col">
                         <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
@@ -79,7 +79,7 @@
         </div>
 
         <!-- Filtros y Búsqueda -->
-        <form method="GET" action="{{ route('panel.productos.index') }}" class="bg-white p-4 rounded-2xl border border-slate-200/80 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <form method="GET" action="{{ route('panel.productos.index') }}" class="finora-filter-bar bg-white p-4 rounded-2xl border border-slate-200/80 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
             <!-- Buscador -->
             <div class="lg:col-span-2">
                 <label for="search" class="block text-xs font-bold text-finora-navy mb-1">Buscar por código o nombre</label>
@@ -124,7 +124,7 @@
         </form>
 
         <!-- Tabla de Productos -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+        <div class="finora-data-card bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-[#F8FAFC] border-b border-slate-200 text-finora-subtle uppercase tracking-wider font-bold">

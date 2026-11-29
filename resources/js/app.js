@@ -1,5 +1,5 @@
 import './landing.js';
-import './realtime-orders.js';
+import './pedidos-tiempo-real.js';
 
 // Soporte para transiciones suaves nativas entre páginas (Cross-Document View Transitions)
 if (!document.querySelector('meta[name="view-transition"]')) {
@@ -110,6 +110,79 @@ document.addEventListener('touchstart', (e) => {
     }
 }, { passive: true });
 
+// Precarga inteligente en móviles (donde no existe hover con mouse)
+function canPrefetchSafely() {
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!conn) return true;
+    if (conn.saveData) return false;
+    return conn.effectiveType !== '2g' && conn.effectiveType !== 'slow-2g';
+}
+
+let mobileViewportObserver = null;
+
+function initMobileViewportPrefetch() {
+    if (!canPrefetchSafely()) return;
+    if (getFinoraRouteZone(window.location.pathname) !== 'store') return;
+
+    const isTouchOrSmallScreen = window.matchMedia('(hover: none), (pointer: coarse)').matches || window.innerWidth < 768;
+
+    // 1. Precarga en segundo plano (idle) de las rutas principales de la tienda
+    const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 800));
+    scheduleIdle(() => {
+        if (!canPrefetchSafely()) return;
+        ['/', '/categorias', '/ofertas', '/carrito'].forEach((routePath, idx) => {
+            setTimeout(() => prefetchRoute(routePath), idx * 180);
+        });
+    });
+
+    if (!isTouchOrSmallScreen || !('IntersectionObserver' in window)) return;
+
+    if (mobileViewportObserver) {
+        mobileViewportObserver.disconnect();
+    }
+
+    let prefetchedInViewCount = 0;
+    const MAX_VIEWPORT_PREFETCH = 8;
+
+    mobileViewportObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            observer.unobserve(entry.target);
+            if (prefetchedInViewCount >= MAX_VIEWPORT_PREFETCH) return;
+
+            const el = entry.target;
+            const href = el.getAttribute('href');
+            if (href && el.target !== '_blank' && !el.hasAttribute('download')) {
+                prefetchedInViewCount++;
+                prefetchRoute(href);
+            }
+        });
+    }, { rootMargin: '120px 0px' });
+
+    document.querySelectorAll('main a[href^="/"], main a[href^="' + window.location.origin + '"], nav[aria-label="Navegación móvil rápida"] a[href]').forEach((link) => {
+        mobileViewportObserver.observe(link);
+    });
+}
+
+window.addEventListener('finora:mobile-menu-open', () => {
+    if (!canPrefetchSafely()) return;
+    document.querySelectorAll('#mobileMenuDrawer a[href]').forEach((link) => {
+        if (link.target !== '_blank' && !link.hasAttribute('download')) {
+            prefetchRoute(link.getAttribute('href'));
+        }
+    });
+});
+
+window.addEventListener('finora:navigated', () => {
+    initMobileViewportPrefetch();
+});
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMobileViewportPrefetch);
+} else {
+    initMobileViewportPrefetch();
+}
+
 // Determinar zona estructural de la ruta para garantizar compatibilidad de layouts
 function getFinoraRouteZone(pathname) {
     if (pathname.startsWith('/panel') || pathname.startsWith('/contabilidad')) {
@@ -192,11 +265,26 @@ async function executeSpaNavigation(targetUrl, replaceHistory = false) {
                     currentHeader.innerHTML = newHeader.innerHTML;
                 }
 
+                const currentBottomNav = document.querySelector('nav[aria-label="Navegación móvil rápida"]');
+                const newBottomNav = newDoc.querySelector('nav[aria-label="Navegación móvil rápida"]');
+                if (currentBottomNav && newBottomNav) {
+                    currentBottomNav.innerHTML = newBottomNav.innerHTML;
+                }
+
                 const currentFooter = document.querySelector('footer');
                 const newFooter = newDoc.querySelector('footer');
                 if (currentFooter && newFooter) {
                     currentFooter.innerHTML = newFooter.innerHTML;
                 }
+
+                // Sincronizar badges del carrito tras actualizar header y barra inferior
+                try {
+                    const cart = JSON.parse(window.localStorage.getItem('finora-carrito') || '[]');
+                    const totalQty = cart.reduce((total, item) => total + Number(item.qty || 0), 0);
+                    document.querySelectorAll('#publicCartBadge').forEach(badge => {
+                        badge.textContent = totalQty;
+                    });
+                } catch {}
             }
 
             // 2. Intercambio atómico del contenedor principal (<main>)
@@ -262,13 +350,9 @@ async function executeSpaNavigation(targetUrl, replaceHistory = false) {
             window.dispatchEvent(new CustomEvent('finora:navigated', { detail: { url: targetUrl.href } }));
         };
 
-        if (document.startViewTransition) {
-            document.startViewTransition(() => {
-                performSwap();
-            });
-        } else {
-            performSwap();
-        }
+        // El intercambio directo evita que el navegador cree una capa de
+        // composición blanca durante la navegación en modo oscuro.
+        performSwap();
 
         if (replaceHistory) {
             window.history.replaceState({}, '', targetUrl.href);
@@ -350,14 +434,82 @@ initUniversalSpaNavigation();
 
 const themeStorageKey = 'finora-theme-v2';
 const storedTheme = window.localStorage.getItem(themeStorageKey);
+let themeTransitionTimeout = null;
 
-function applyTheme(theme) {
+function applyTheme(theme, animate = false) {
+    if (animate) {
+        const root = document.documentElement;
+
+        root.classList.remove(
+            'theme-transitioning',
+            'theme-transitioning-active',
+            'theme-transition-to-dark',
+            'theme-transition-to-light',
+        );
+        root.classList.add(
+            'theme-transitioning',
+            theme === 'dark' ? 'theme-transition-to-dark' : 'theme-transition-to-light',
+        );
+
+        // Registra la capa de salida antes de cambiar la paleta del documento.
+        void root.offsetHeight;
+    }
+
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.style.colorScheme = theme;
+
+    if (animate) {
+        window.requestAnimationFrame(() => {
+            document.documentElement.classList.add('theme-transitioning-active');
+        });
+
+        if (themeTransitionTimeout) {
+            window.clearTimeout(themeTransitionTimeout);
+        }
+
+        themeTransitionTimeout = window.setTimeout(() => {
+            document.documentElement.classList.remove(
+                'theme-transitioning',
+                'theme-transitioning-active',
+                'theme-transition-to-dark',
+                'theme-transition-to-light',
+            );
+            themeTransitionTimeout = null;
+        }, 360);
+    }
 }
 
 applyTheme(storedTheme === 'dark' ? 'dark' : 'light');
 document.documentElement.classList.add('theme-ready');
+
+// Alternar visibilidad de contraseña en el inicio de sesión.
+// Se registra fuera de la inicialización del tema para que no dependa de que
+// el botón de modo oscuro exista en la vista.
+if (!window.__finoraPasswordToggleBound) {
+    window.__finoraPasswordToggleBound = true;
+    document.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('#togglePassword');
+        if (!toggleBtn) {
+            return;
+        }
+
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        if (!passwordInput) {
+            return;
+        }
+
+        e.preventDefault();
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+
+        if (eyeIcon) {
+            eyeIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+        }
+
+        toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    });
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     // Evitar cualquier duplicación del botón de cambio de tema (luna/sol)
@@ -376,7 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     themeToggle.addEventListener('click', () => {
         const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-        applyTheme(nextTheme);
+        applyTheme(nextTheme, true);
         window.localStorage.setItem(themeStorageKey, nextTheme);
         const label = nextTheme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
         themeToggle.setAttribute('aria-label', label);
@@ -728,20 +880,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('DOMContentLoaded', window.finoraInitLikes);
     } else {
         window.finoraInitLikes();
-    }
-
-    // Alternar visibilidad de contraseña en la vista de inicio de sesión
-    const toggleBtn = document.getElementById('togglePassword');
-    const passwordInput = document.getElementById('password');
-    const eyeIcon = document.getElementById('eyeIcon');
-
-    if (toggleBtn && passwordInput && eyeIcon) {
-        toggleBtn.addEventListener('click', () => {
-            const isPassword = passwordInput.getAttribute('type') === 'password';
-            passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
-            eyeIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
-            toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
-        });
     }
 
     // Interacción y filtro reactivo para la vista de categorías y ofertas

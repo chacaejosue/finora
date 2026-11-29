@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html class="h-full" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Finora | Panel del Colaborador</title>
+    <title>Finora | Colaborador</title>
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -18,7 +18,7 @@
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <a class="inline-flex items-center gap-2.5 sm:gap-3 group min-w-0" href="{{ route('panel.colaborador') }}">
                     <div class="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center shrink-0">
-                        <img src="{{ asset('images/branding/finora-isotipo.png') }}" alt="Finora" class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform duration-300"/>
+                        <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform duration-300"/>
                     </div>
                     <div class="flex flex-col min-w-0">
                         <span class="font-heading text-lg sm:text-xl font-extrabold tracking-tight text-[#0e1b2e] truncate">Finora</span>
@@ -79,13 +79,13 @@
                 <div class="space-y-3 max-w-2xl">
                     <span class="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-xs text-[#00a3bd] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-2xs border border-cyan-100">
                         <span class="w-2 h-2 rounded-full bg-[#00c1de] animate-pulse"></span>
-                        Panel del Colaborador &bull; Operaciones disponibles
+                        Panel del Colaborador
                     </span>
                     <h1 class="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0e1b2e]">
                         ¡{{ $usuario->persona->saludo }}, {{ $usuario->persona->nombre }}!
                     </h1>
                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                        Gestiona las ventas, pedidos recibidos, inventario y cobros de clientes desde tus módulos agrupados.
+                        Gestiona ventas, pedidos, inventario y cobros.
                     </p>
                 </div>
 

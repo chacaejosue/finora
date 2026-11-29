@@ -35,15 +35,24 @@
     --color-finora-blue: #00c1de;
     --color-finora-deep-blue: #00a3bd;
     --color-finora-cyan: #00c1de;
+    --color-finora-cyanDark: #00a3bd;
+    --color-finora-cyanLight: #e0f8fc;
+    --color-finora-blueDark: #0e1b2e;
+    --color-finora-ice: #f0f9ff;
     --color-finora-sky: #00c1de;
     --color-finora-light-blue: #e0f8fc;
     --color-finora-subtle: #64748b;
     --color-finora-surface: #f7fafd;
     --color-finora-border: #f1f5f9;
+    --color-finora-textPrimary: #0f172a;
+    --color-finora-textSecondary: #64748b;
 
     --font-sans: 'Plus Jakarta Sans', sans-serif;
     --font-heading: 'Plus Jakarta Sans', sans-serif;
 
+    --shadow-soft: 0 10px 30px -5px rgba(0, 193, 222, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+    --shadow-card: 0 12px 32px 0 rgba(14, 27, 46, 0.06);
+    --shadow-glow: 0 0 25px rgba(0, 193, 222, 0.25);
     --shadow-finora-btn: 0 10px 25px -5px rgba(0, 193, 222, 0.32), 0 4px 10px -2px rgba(0, 193, 222, 0.18);
     --shadow-finora-card: 0 10px 30px -5px rgba(0, 193, 222, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
 
@@ -170,6 +179,85 @@
     }
 }
 
+/* Sistema de datos Finora: tablas densas, limpias y legibles. */
+@layer components {
+    .finora-data-card {
+        border-color: color-mix(in srgb, var(--color-finora-navy) 9%, transparent);
+        border-radius: 1.25rem;
+        box-shadow: 0 12px 28px -18px rgba(14, 27, 46, 0.32);
+        overflow: hidden;
+    }
+
+    .finora-data-card > .overflow-x-auto {
+        scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+        scrollbar-width: thin;
+    }
+
+    .finora-data-card table {
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 42rem;
+    }
+
+    .finora-data-card thead th {
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        color: #64748b;
+        font-size: 0.625rem;
+        font-weight: 800;
+        letter-spacing: 0.075em;
+        line-height: 1rem;
+        padding: 0.85rem 1rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .finora-data-card tbody td {
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 0.9rem;
+        padding-top: 0.9rem;
+        vertical-align: middle;
+    }
+
+    .finora-data-card tbody tr {
+        transition: background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .finora-data-card tbody tr:hover {
+        background-color: #f8fbfd;
+        box-shadow: inset 3px 0 0 #00c1de;
+    }
+
+    .finora-filter-bar {
+        background: rgba(255, 255, 255, 0.82);
+        border-color: #e2e8f0;
+        border-radius: 1.25rem;
+        box-shadow: 0 10px 24px -20px rgba(14, 27, 46, 0.35);
+    }
+
+    html.dark .finora-data-card,
+    html.dark .finora-filter-bar {
+        background-color: #102235 !important;
+        border-color: #294860 !important;
+        box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.75);
+    }
+
+    html.dark .finora-data-card thead th {
+        background-color: #142d43 !important;
+        border-bottom-color: #294860;
+        color: #a9c2d0;
+    }
+
+    html.dark .finora-data-card tbody td {
+        border-bottom-color: #1f3a50;
+    }
+
+    html.dark .finora-data-card tbody tr:hover {
+        background-color: #16344b;
+        box-shadow: inset 3px 0 0 #67d8ec;
+    }
+}
+
 *:focus-visible {
     outline: 3px solid rgba(0, 98, 255, 0.45);
     outline-offset: 3px;
@@ -207,6 +295,10 @@ input::-ms-clear {
 
 .banner-gradient {
     background: linear-gradient(105deg, #dcf4fb 0%, #d1f0fa 35%, #edf9fd 70%, #d8f1f8 100%);
+}
+
+.newsletter-gradient {
+    background: linear-gradient(90deg, #71def3 0%, #9eedfb 45%, #c5f4fd 100%);
 }
 
 .shadow-soft {
@@ -390,7 +482,7 @@ input::-ms-clear {
 
 /* Transición ultra-fluida y sincronizada entre rutas (Sin solapamientos ni sombras fantasma) */
 @view-transition {
-    navigation: auto;
+    navigation: none;
 }
 
 header {
@@ -442,6 +534,36 @@ main {
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* Cambio de tema en una sola capa: evita repaints simultáneos en todo el DOM. */
+html.theme-transitioning::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    opacity: 1;
+    will-change: opacity;
+    transition: opacity 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+html.theme-transition-to-dark::before {
+    background: #f7fafd;
+}
+
+html.theme-transition-to-light::before {
+    background: #111827;
+}
+
+html.theme-transitioning.theme-transitioning-active::before {
+    opacity: 0;
+}
+
+html.theme-transitioning .finora-theme-toggle .material-symbols-outlined {
+    transform: rotate(180deg) scale(0.82);
+    opacity: 0.72;
+    transition: transform 280ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 180ms ease;
 }
 
 /* Respeto estricto a preferencias de accesibilidad */
@@ -894,9 +1016,18 @@ html.dark {
 
 html.dark body,
 html.dark body.bg-finora-surface,
-html.dark body.bg-background {
+html.dark body.bg-background,
+html.dark [class*="bg-[#f7fafd]"] {
     background-color: #111827 !important;
     color: #edf4ff;
+}
+
+html.dark .hero-gradient {
+    background: radial-gradient(circle at 75% 35%, rgba(0, 193, 222, 0.16) 0%, rgba(24, 34, 53, 0.95) 55%, #182235 100%) !important;
+}
+
+html.dark .banner-gradient {
+    background: linear-gradient(105deg, #16263b 0%, #1a2d45 50%, #182235 100%) !important;
 }
 
 html.dark .bg-white,
@@ -904,18 +1035,22 @@ html.dark .bg-surface-container-lowest,
 html.dark .bg-surface-container-lowest\/80,
 html.dark .bg-white\/80,
 html.dark .bg-white\/70,
-html.dark .bg-white\/90 {
+html.dark .bg-white\/85,
+html.dark .bg-white\/90,
+html.dark .bg-white\/95 {
     background-color: #182235 !important;
 }
 
 html.dark .bg-slate-50,
 html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
 html.dark .bg-slate-50\/80,
 html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80,
 html.dark .bg-slate-200,
 html.dark .bg-slate-200\/80,
+html.dark .bg-sky-50,
 html.dark .bg-blue-50,
-html.dark .bg-cyan-50,
 html.dark .bg-emerald-50,
 html.dark .bg-purple-50,
 html.dark .bg-amber-50,
@@ -924,13 +1059,42 @@ html.dark .bg-indigo-50 {
     background-color: #1d293d !important;
 }
 
+html.dark .bg-cyan-50,
+html.dark .bg-cyan-50\/80 {
+    background-color: #133952 !important;
+    border-color: #1e5478 !important;
+}
+
+html.dark #panelNavbarContainer .bg-\[\#0e1b2e\],
+html.dark #panelDrawer .bg-\[\#0e1b2e\] {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+}
+
+html.dark #panelNavbarContainer .bg-\[\#008da2\] {
+    background-color: #0891b2 !important;
+    color: #ffffff !important;
+}
+
 html.dark [class*="bg-[#F8FAFC]"] {
     background-color: #1d293d !important;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-100\/80:hover,
+html.dark .hover\:bg-cyan-50:hover,
+html.dark .hover\:bg-cyan-50\/60:hover,
+html.dark .hover\:bg-cyan-50\/70:hover {
+    background-color: #26354d !important;
 }
 
 html.dark .text-finora-navy,
 html.dark .text-primary-container,
 html.dark .text-on-surface,
+html.dark [class*="text-[#0e1b2e]"],
+html.dark .text-slate-900,
+html.dark .text-slate-800,
 html.dark .text-slate-700,
 html.dark .text-slate-600,
 html.dark .text-slate-500,
@@ -946,8 +1110,23 @@ html.dark .text-on-surface-variant {
     color: #b8c5d8 !important;
 }
 
+html.dark [class*="text-[#007c91]"],
+html.dark [class*="text-[#008da2]"],
+html.dark [class*="text-[#00a3bd]"],
+html.dark [class*="text-[#0092aa]"],
+html.dark .text-cyan-800,
+html.dark .text-cyan-700,
+html.dark .text-sky-600 {
+    color: #67e8f9 !important;
+}
+
+html.dark .border-white,
+html.dark .border-cyan-100,
+html.dark .border-sky-100,
 html.dark .border-slate-100,
+html.dark .border-slate-100\/90,
 html.dark .border-slate-200,
+html.dark .border-slate-200\/70,
 html.dark .border-slate-200\/80,
 html.dark .border-slate-300,
 html.dark .border-blue-200,
@@ -1250,4 +1429,779 @@ html.dark .border-rose-200 {
     .hero-gradient-text {
         min-height: 2.24em;
     }
+}
+
+/*
+ * Sistema visual unificado para los paneles
+ *
+ * Las vistas del panel comparten muchas clases utilitarias, pero no todas
+ * fueron creadas al mismo tiempo. Estas reglas mantienen una superficie
+ * clara y consistente en modo claro y una escala de contraste legible en
+ * modo oscuro, sin depender de que cada vista repita overrides.
+ */
+body.bg-finora-surface main {
+    min-width: 0;
+}
+
+body.bg-finora-surface main > * {
+    min-width: 0;
+}
+
+body.bg-finora-surface main .overflow-x-auto {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+}
+
+body.bg-finora-surface main table {
+    min-width: max-content;
+}
+
+#panelNavbarContainer nav {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+#panelNavbarContainer nav::-webkit-scrollbar {
+    display: none;
+}
+
+html:not(.dark) body.bg-finora-surface main .bg-white,
+html:not(.dark) body.bg-finora-surface main .bg-white\/80,
+html:not(.dark) body.bg-finora-surface main .bg-white\/90,
+html:not(.dark) body.bg-finora-surface main .bg-white\/95 {
+    background-color: #ffffff !important;
+    color: #0e1b2e;
+}
+
+html:not(.dark) body.bg-finora-surface main .bg-slate-50,
+html:not(.dark) body.bg-finora-surface main .bg-slate-50\/50,
+html:not(.dark) body.bg-finora-surface main .bg-slate-50\/75,
+html:not(.dark) body.bg-finora-surface main .bg-slate-50\/80 {
+    background-color: #f8fafc !important;
+}
+
+html:not(.dark) body.bg-finora-surface main .bg-slate-100 {
+    background-color: #f1f5f9 !important;
+}
+
+html.dark {
+    --finora-dark-page: #0b1624;
+    --finora-dark-surface: #122337;
+    --finora-dark-surface-raised: #182d43;
+    --finora-dark-surface-muted: #1d354c;
+    --finora-dark-border: #2d4962;
+    --finora-dark-text: #f2f8fc;
+    --finora-dark-text-secondary: #c4d5e1;
+    --finora-dark-text-muted: #91aabd;
+    --finora-dark-accent: #67d8ec;
+}
+
+html.dark body.bg-finora-surface,
+html.dark body.bg-finora-surface main {
+    background-color: var(--finora-dark-page) !important;
+    color: var(--finora-dark-text);
+}
+
+html.dark body.bg-finora-surface main .bg-white,
+html.dark body.bg-finora-surface main .bg-white\/80,
+html.dark body.bg-finora-surface main .bg-white\/90,
+html.dark body.bg-finora-surface main .bg-white\/95 {
+    background-color: var(--finora-dark-surface) !important;
+    border-color: var(--finora-dark-border) !important;
+}
+
+html.dark body.bg-finora-surface main .bg-slate-50,
+html.dark body.bg-finora-surface main .bg-slate-50\/50,
+html.dark body.bg-finora-surface main .bg-slate-50\/75,
+html.dark body.bg-finora-surface main .bg-slate-50\/80,
+html.dark body.bg-finora-surface main .bg-slate-100 {
+    background-color: var(--finora-dark-surface-muted) !important;
+}
+
+/* Escala de grises legible: los textos secundarios ya no compiten con el fondo. */
+html.dark body.bg-finora-surface .text-slate-900,
+html.dark body.bg-finora-surface .text-slate-800,
+html.dark body.bg-finora-surface .text-finora-navy,
+html.dark body.bg-finora-surface [class*="text-[#0e1b2e]"] {
+    color: var(--finora-dark-text) !important;
+}
+
+html.dark body.bg-finora-surface .text-slate-700,
+html.dark body.bg-finora-surface .text-slate-600 {
+    color: var(--finora-dark-text-secondary) !important;
+}
+
+html.dark body.bg-finora-surface .text-slate-500,
+html.dark body.bg-finora-surface .text-slate-400,
+html.dark body.bg-finora-surface .text-finora-subtle,
+html.dark body.bg-finora-surface .text-on-surface-variant {
+    color: var(--finora-dark-text-muted) !important;
+}
+
+html.dark body.bg-finora-surface .text-slate-300 {
+    color: #b3c7d5 !important;
+}
+
+html.dark body.bg-finora-surface .border-slate-100,
+html.dark body.bg-finora-surface .border-slate-100\/90,
+html.dark body.bg-finora-surface .border-slate-200,
+html.dark body.bg-finora-surface .border-slate-200\/70,
+html.dark body.bg-finora-surface .border-slate-200\/80,
+html.dark body.bg-finora-surface .border-slate-300,
+html.dark body.bg-finora-surface .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--finora-dark-border) !important;
+}
+
+html.dark body.bg-finora-surface main thead,
+html.dark body.bg-finora-surface main .bg-slate-50\/75 {
+    background-color: var(--finora-dark-surface-raised) !important;
+}
+
+html.dark body.bg-finora-surface main tbody tr:hover {
+    background-color: #21405a !important;
+}
+
+/* La misma jerarquía se aplica al portal de cliente y a las vistas públicas. */
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-finora-navy,
+html.dark [class*="text-[#0e1b2e]"] {
+    color: #f2f8fc !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+    color: #c4d5e1 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-finora-subtle,
+html.dark .text-on-surface-variant {
+    color: #91aabd !important;
+}
+
+html.dark .text-slate-300 {
+    color: #b3c7d5 !important;
+}
+
+html.dark body.bg-finora-surface input,
+html.dark body.bg-finora-surface select,
+html.dark body.bg-finora-surface textarea {
+    background-color: var(--finora-dark-surface-raised) !important;
+    border-color: var(--finora-dark-border) !important;
+    color: var(--finora-dark-text) !important;
+}
+
+html.dark body.bg-finora-surface input::placeholder,
+html.dark body.bg-finora-surface textarea::placeholder {
+    color: #829caf !important;
+}
+
+@media (max-width: 767px) {
+    body.bg-finora-surface main {
+        padding-inline: 0.75rem;
+    }
+
+    body[class*="bg-[#f7fafd]"] main {
+        min-width: 0;
+    }
+
+    body[class*="bg-[#f7fafd]"] main .overflow-x-auto {
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    body.bg-finora-surface main .rounded-3xl,
+    body.bg-finora-surface main .rounded-2xl {
+        max-width: 100%;
+    }
+
+    body.bg-finora-surface main form {
+        min-width: 0;
+    }
+
+    body.bg-finora-surface main table th,
+    body.bg-finora-surface main table td {
+        white-space: nowrap;
+    }
+
+    #panelNavbarContainer {
+        top: 4.5rem;
+    }
+}
+
+/*
+ * Cobertura de superficies públicas y landing en modo oscuro.
+ * Muchas de estas vistas usan colores hexadecimales en clases Tailwind,
+ * por eso necesitan una capa explícita además de la escala de grises.
+ */
+html.dark body[class*="bg-[#f7fafd]"],
+html.dark body[class*="bg-[#F4F7FB]"] {
+    background-color: #0b1624 !important;
+    color: #f2f8fc !important;
+}
+
+html.dark #mainHeader,
+html.dark #mobileMenuDrawer,
+html.dark nav[aria-label="Navegación móvil rápida"],
+html.dark footer {
+    background-color: rgba(15, 31, 48, 0.96) !important;
+    border-color: #2d4962 !important;
+    color: #f2f8fc;
+}
+
+html.dark #mainHeader [class*="text-[#0e1b2e]"],
+html.dark #mainHeader .text-slate-700,
+html.dark #mainHeader .text-slate-600,
+html.dark #mobileMenuDrawer .text-slate-700,
+html.dark nav[aria-label="Navegación móvil rápida"] .text-slate-500 {
+    color: #d9e8f1 !important;
+}
+
+html.dark #mainHeader .bg-slate-50,
+html.dark #mobileMenuDrawer .bg-slate-50,
+html.dark #mainHeader .bg-slate-50\/95,
+html.dark #mobileMenuDrawer .bg-slate-50\/95,
+html.dark [class*="bg-[#F8FAFC]"],
+html.dark [class*="bg-[#f8fcfe]"] {
+    background-color: #182d43 !important;
+    border-color: #36556e !important;
+    color: #f2f8fc !important;
+}
+
+html.dark [class*="bg-[#f7fafd]"] {
+    background-color: #0f1f30 !important;
+}
+
+html.dark [class*="from-sky-50"],
+html.dark [class*="from-slate-50"],
+html.dark [class*="via-white"],
+html.dark [class*="to-slate-100"],
+html.dark [class*="to-sky-50"],
+html.dark [class*="from-rose-50"],
+html.dark [class*="to-orange-50"] {
+    background-image: none !important;
+    background-color: #182d43 !important;
+}
+
+html.dark .newsletter-gradient {
+    background:
+        radial-gradient(circle at 88% 18%, rgba(103, 216, 236, 0.18), transparent 34%),
+        linear-gradient(115deg, #123147 0%, #16465b 52%, #12364d 100%) !important;
+    border-color: #37647a !important;
+}
+
+html.dark .newsletter-gradient h3,
+html.dark .newsletter-gradient [class*="text-[#0e1b2e]"] {
+    color: #f5fbff !important;
+}
+
+html.dark .newsletter-gradient p,
+html.dark .newsletter-gradient .text-slate-700,
+html.dark .newsletter-gradient .text-slate-600 {
+    color: #d2e3ec !important;
+}
+
+html.dark .newsletter-gradient > div > div:first-child > div:first-child {
+    background-color: rgba(7, 25, 40, 0.82) !important;
+    border-color: rgba(139, 224, 239, 0.35) !important;
+    color: #f5fbff !important;
+}
+
+html.dark .newsletter-gradient .text-cyan-700 {
+    color: #8ce8f5 !important;
+}
+
+html.dark .newsletter-gradient .bg-\[\#0e1b2e\] {
+    background-color: #071b2c !important;
+    color: #ffffff !important;
+}
+
+html.dark body[class*="bg-[#f7fafd]"] .bg-white,
+html.dark body[class*="bg-[#f7fafd]"] .bg-white\/80,
+html.dark body[class*="bg-[#f7fafd]"] .bg-white\/90,
+html.dark body[class*="bg-[#f7fafd]"] .bg-white\/95,
+html.dark body[class*="bg-[#F4F7FB]"] .bg-white {
+    background-color: #122337 !important;
+    border-color: #2d4962 !important;
+}
+
+html.dark .text-blue-600,
+html.dark .text-blue-700,
+html.dark .text-blue-800,
+html.dark .text-cyan-600,
+html.dark .text-cyan-700,
+html.dark .text-cyan-800,
+html.dark .text-sky-600,
+html.dark .text-finora-blue {
+    color: #67d8ec !important;
+}
+
+html.dark .text-emerald-600,
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+    color: #72e0ae !important;
+}
+
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-amber-800 {
+    color: #ffd27a !important;
+}
+
+html.dark .text-red-600,
+html.dark .text-red-700,
+html.dark .text-red-800,
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800 {
+    color: #ff9b9b !important;
+}
+
+html.dark .text-purple-600,
+html.dark .text-purple-700,
+html.dark .text-purple-800 {
+    color: #c4b5fd !important;
+}
+
+html.dark .text-indigo-600,
+html.dark .text-indigo-700,
+html.dark .text-indigo-800 {
+    color: #a5b4fc !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/60 {
+    background-color: #123b36 !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/40 {
+    background-color: #45351e !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/40,
+html.dark .bg-red-50 {
+    background-color: #482936 !important;
+}
+
+html.dark .bg-purple-50,
+html.dark .bg-purple-50\/40 {
+    background-color: #332d52 !important;
+}
+
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/40 {
+    background-color: #29345e !important;
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-sky-50 {
+    background-color: #16394d !important;
+}
+
+html.dark .border-emerald-200,
+html.dark .border-emerald-300,
+html.dark .border-emerald-500,
+html.dark .border-cyan-200,
+html.dark .border-sky-100,
+html.dark .border-blue-200,
+html.dark .border-purple-200,
+html.dark .border-indigo-200,
+html.dark .border-amber-200,
+html.dark .border-rose-200,
+html.dark .border-red-200 {
+    border-color: #41657d !important;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-white:hover {
+    background-color: #24425a !important;
+}
+
+html.dark .hover\:text-slate-800:hover,
+html.dark .hover\:text-slate-700:hover,
+html.dark .hover\:text-finora-navy:hover {
+    color: #ffffff !important;
+}
+
+/* Login: elimina la franja clara del contenedor del formulario en oscuro. */
+html.dark .login-page,
+html.dark .login-page > div,
+html.dark .login-page > div > main {
+    background-color: #0b1624 !important;
+    color: #f2f8fc !important;
+}
+
+html.dark .login-page > div > main > header {
+    background-color: transparent !important;
+    color: #f2f8fc !important;
+}
+
+html.dark .login-page > div > main > header .text-finora-navy,
+html.dark .login-page > div > main h1,
+html.dark .login-page > div > main label {
+    color: #f5fbff !important;
+}
+
+html.dark .login-page > div > main .text-finora-subtle {
+    color: #a9c0d0 !important;
+}
+
+html.dark .login-page > div > main input,
+html.dark .login-page > div > main input[class*="bg-[#F8FAFC]"] {
+    background-color: #19334c !important;
+    border-color: #365b77 !important;
+    color: #f5fbff !important;
+}
+
+html.dark .login-page > div > main input::placeholder {
+    color: #91aabd !important;
+}
+
+html.dark .login-page > div > main input:focus {
+    background-color: #20415e !important;
+    border-color: #67d8ec !important;
+    box-shadow: 0 0 0 4px rgba(103, 216, 236, 0.18) !important;
+}
+
+html.dark .login-page > div > main .text-slate-400,
+html.dark .login-page > div > main #togglePassword {
+    color: #a9c0d0 !important;
+}
+
+html.dark .login-page > div > main #togglePassword:hover {
+    color: #f5fbff !important;
+}
+
+html.dark .login-page > div > main footer {
+    background-color: transparent !important;
+    border-color: #29465e !important;
+    color: #91aabd !important;
+}
+
+html.dark .login-page > div > aside {
+    border-color: #2d4962 !important;
+}
+
+/*
+ * Evita el destello blanco durante navegación SPA y navegación completa.
+ * El navegador pinta primero el elemento raíz y las pseudo-vistas de
+ * transición, antes de reemplazar el contenido de <main>.
+ */
+html {
+    background-color: #f7fafd;
+}
+
+html.dark {
+    background-color: #0b1624 !important;
+}
+
+html.dark::view-transition-old(root),
+html.dark::view-transition-new(root),
+html.dark::view-transition-old(main-header),
+html.dark::view-transition-new(main-header),
+html.dark::view-transition-old(panel-main),
+html.dark::view-transition-new(panel-main) {
+    background-color: #0b1624 !important;
+    mix-blend-mode: normal !important;
+}
+
+html.dark::view-transition-group(root),
+html.dark::view-transition-group(main-header),
+html.dark::view-transition-group(panel-main) {
+    background-color: #0b1624 !important;
+}
+
+html.dark body,
+html.dark body::before,
+html.dark body::after {
+    background-color: #0b1624;
+}
+
+@media (max-width: 767px) {
+    html.dark #mainHeader {
+        background-color: #0f1f30 !important;
+    }
+
+    html.dark nav[aria-label="Navegación móvil rápida"] {
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+}
+
+/*
+ * Patrón responsive común para los encabezados de todos los paneles.
+ * Evita que la marca, el subtítulo y las acciones compitan en una sola
+ * línea en teléfonos estrechos.
+ */
+@media (max-width: 767px) {
+    body.bg-finora-surface > header {
+        height: auto;
+        min-height: 4.5rem;
+    }
+
+    body.bg-finora-surface > header > div {
+        height: auto;
+        min-height: 4.5rem;
+        padding-block: 0.55rem;
+    }
+
+    body.bg-finora-surface > header > div > div:first-child {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    body.bg-finora-surface > header > div > div:first-child a {
+        min-width: 0;
+    }
+
+    body.bg-finora-surface > header > div > div:first-child a > div:last-child {
+        min-width: 0;
+    }
+
+    body.bg-finora-surface > header > div > div:first-child a > div:last-child > span:first-child {
+        font-size: 1rem;
+        line-height: 1.15;
+    }
+
+    body.bg-finora-surface > header > div > div:first-child a > div:last-child > span:last-child {
+        display: none;
+    }
+
+    body.bg-finora-surface > header > div > div:last-child {
+        min-width: 0;
+        max-width: 60%;
+        flex: 0 1 auto;
+        justify-content: flex-end;
+    }
+
+    body.bg-finora-surface > header > div > div:last-child > a,
+    body.bg-finora-surface > header > div > div:last-child > button {
+        min-width: 0;
+        max-width: 100%;
+        min-height: 2.5rem;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.62rem;
+        line-height: 1.2;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    body.bg-finora-surface > header > div > div:last-child > a > span:not(.material-symbols-outlined),
+    body.bg-finora-surface > header > div > div:last-child > button > span:not(.material-symbols-outlined) {
+        min-width: 0;
+        white-space: nowrap;
+    }
+
+    #panelNavbarContainer {
+        top: 4.5rem;
+    }
+
+    #panelNavbarContainer > div {
+        min-width: 0;
+    }
+
+    #panelNavbarContainer .flex.md\:hidden {
+        min-height: 3.75rem;
+        padding-block: 0.65rem;
+    }
+
+    #panelNavbarContainer #openPanelDrawerBtn,
+    #panelNavbarContainer #mobileSubnavToggle {
+        min-height: 2.4rem;
+        max-width: 48%;
+        padding-inline: 0.8rem;
+    }
+
+    #panelNavbarContainer #mobileSubnavToggle {
+        min-width: 0;
+    }
+
+    #panelNavbarContainer .flex.md\:hidden > .relative {
+        min-width: 0;
+        flex: 1 1 auto;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    #panelNavbarContainer #mobileSubnavToggle {
+        width: 100%;
+        max-width: 15rem;
+        justify-content: space-between;
+        white-space: nowrap;
+    }
+
+    #panelNavbarContainer #mobileSubnavToggle span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 380px) {
+    body.bg-finora-surface > header > div {
+        gap: 0.5rem;
+        padding-inline: 0.75rem;
+    }
+
+    body.bg-finora-surface > header > div > div:last-child {
+        max-width: 60%;
+    }
+
+    body.bg-finora-surface > header > div > div:last-child > a,
+    body.bg-finora-surface > header > div > div:last-child > button {
+        padding-inline: 0.55rem;
+        font-size: 0.58rem;
+    }
+
+    #panelNavbarContainer #openPanelDrawerBtn,
+    #panelNavbarContainer #mobileSubnavToggle {
+        padding-inline: 0.65rem;
+        font-size: 0.68rem;
+    }
+}
+
+/* Paleta del drawer móvil en modo oscuro: azul marino, no grises lavados. */
+html.dark #panelDrawer {
+    background-color: #0d1d2e !important;
+    border-color: #294860 !important;
+    color: #edf7fb;
+}
+
+html.dark #panelDrawer > div:first-child {
+    background-color: #10263b !important;
+    border-color: #294860 !important;
+}
+
+html.dark #panelDrawer > div:first-child .bg-cyan-50 {
+    background-color: #163d53 !important;
+}
+
+html.dark #panelDrawer [data-drawer-group] {
+    background-color: #142a40 !important;
+    border-color: #2b4b63 !important;
+}
+
+html.dark #panelDrawer .drawer-accordion-toggle {
+    color: #dceaf1 !important;
+}
+
+html.dark #panelDrawer .drawer-accordion-toggle:hover {
+    background-color: #1b3d55 !important;
+}
+
+html.dark #panelDrawer .drawer-accordion-toggle.bg-cyan-50\/80 {
+    background: linear-gradient(105deg, #14506a 0%, #176078 100%) !important;
+    color: #9af0f5 !important;
+}
+
+html.dark #panelDrawer .drawer-accordion-toggle.bg-cyan-50\/80 .material-symbols-outlined,
+html.dark #panelDrawer .drawer-accordion-toggle .text-\[\#00c1de\] {
+    color: #7ee8f2 !important;
+}
+
+html.dark #panelDrawer .drawer-accordion-panel {
+    background-color: #10263a !important;
+    border-color: #2b4b63 !important;
+}
+
+html.dark #panelDrawer .drawer-accordion-panel a {
+    color: #a9c2d0 !important;
+}
+
+html.dark #panelDrawer .drawer-accordion-panel a:hover {
+    background-color: #1c4058 !important;
+    color: #f4fbff !important;
+}
+
+html.dark #panelDrawer .drawer-accordion-panel a.bg-cyan-50 {
+    background-color: #164f66 !important;
+    color: #a3f2f4 !important;
+}
+
+html.dark #panelDrawer .drawer-accordion-panel a.bg-cyan-50 .material-symbols-outlined {
+    color: #7ee8f2 !important;
+}
+
+html.dark #panelDrawer > nav > a {
+    color: #dceaf1 !important;
+}
+
+html.dark #panelDrawer > nav > a:hover {
+    background-color: #1b3d55 !important;
+}
+
+html.dark #panelDrawer > div:last-child {
+    background-color: #0a1929 !important;
+    border-color: #294860 !important;
+}
+
+html.dark #panelDrawer > div:last-child a {
+    background-color: #142f46 !important;
+    border-color: #31556e !important;
+    color: #dceaf1 !important;
+}
+
+html.dark #panelDrawer > div:last-child a:hover {
+    background-color: #1d4a63 !important;
+    color: #ffffff !important;
+}
+
+/* Acabado final del sistema de datos, después de los overrides de tema. */
+body.bg-finora-surface main .finora-data-card {
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 28px -18px rgba(14, 27, 46, 0.32);
+}
+
+body.bg-finora-surface main .finora-data-card table {
+    min-width: 42rem;
+}
+
+body.bg-finora-surface main .finora-data-card thead th {
+    background-color: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    color: #64748b !important;
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.075em;
+    padding-block: 0.85rem;
+}
+
+body.bg-finora-surface main .finora-data-card tbody td {
+    border-bottom: 1px solid #f1f5f9;
+    padding-block: 0.9rem;
+}
+
+body.bg-finora-surface main .finora-data-card tbody tr:hover {
+    background-color: #f8fbfd !important;
+    box-shadow: inset 3px 0 0 #00c1de;
+}
+
+html.dark body.bg-finora-surface main .finora-data-card {
+    background-color: var(--finora-dark-surface) !important;
+    border-color: var(--finora-dark-border) !important;
+    box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.75);
+}
+
+html.dark body.bg-finora-surface main .finora-data-card thead th {
+    background-color: var(--finora-dark-surface-raised) !important;
+    border-bottom-color: var(--finora-dark-border) !important;
+    color: var(--finora-dark-text-muted) !important;
+}
+
+html.dark body.bg-finora-surface main .finora-data-card tbody td {
+    border-bottom-color: var(--finora-dark-border) !important;
+}
+
+html.dark body.bg-finora-surface main .finora-data-card tbody tr:hover {
+    background-color: #21405a !important;
+    box-shadow: inset 3px 0 0 var(--finora-dark-accent);
 }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Finora | Períodos Contables | Módulo Contable</title>
+    <title>Finora | Períodos Contables</title>
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -15,7 +15,7 @@
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
             <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
-                <img src="{{ asset('images/branding/finora-isotipo.png') }}" alt="Finora" class="h-9 w-auto object-contain"/>
+                <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain"/>
                 <div class="flex flex-col">
                     <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
                     <span class="text-[10px] font-medium text-finora-subtle -mt-1">Períodos Contables</span>
@@ -25,7 +25,7 @@
     </header>
     @include('partials.panel-nav')
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
         @include('panel.contabilidad.header-nav', [
             'titulo' => 'Períodos Contables (Gestión ' . $anio . ')',
             'subtitulo' => 'Control mensual de apertura y cierre (12 meses). En un mes cerrado no se pueden registrar ni anular asientos.'
