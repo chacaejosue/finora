@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Finora | Apertura y Cierre de Caja</title>
+    <title>Finora | Caja</title>
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -17,7 +17,7 @@
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
             <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
-                <img src="{{ asset('images/branding/finora-isotipo.png') }}" alt="Finora" class="h-9 w-auto object-contain"/>
+                <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain"/>
                 <div class="flex flex-col">
                     <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
                     <span class="text-[10px] font-medium text-finora-subtle -mt-1">Control y Arqueo de Caja</span>

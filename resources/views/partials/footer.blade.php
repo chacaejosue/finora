@@ -2,50 +2,45 @@
 <footer class="bg-white border-t border-sky-100/70 pt-6 sm:pt-12 pb-20 sm:pb-8 text-sm mt-6 sm:mt-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Top Columns Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 pb-6 sm:pb-10 border-b border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-10 border-b border-slate-100 items-start">
             <!-- Col 1: Marca e Identidad (4 cols) -->
-            <div class="lg:col-span-4 flex flex-col justify-between">
-                <div>
-                    <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2 mb-2 sm:mb-3">
-                        <a aria-label="Catálogo Digital Inicio" class="flex items-center gap-2" href="{{ route('landing') }}">
-                            <img src="{{ asset('images/branding/finora-isotipo.png') }}" class="w-7 h-7 sm:w-8 sm:h-8 object-contain" alt="Catálogo Digital">
-                            <div class="flex flex-col">
-                                <span class="text-lg sm:text-xl font-bold tracking-tight text-[#0e1b2e] leading-tight">Catálogo Digital</span>
-                                <span class="text-[9px] sm:text-[10px] font-semibold text-finora-cyan -mt-0.5">Consultora Independiente Natura</span>
-                            </div>
-                        </a>
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-50 border border-cyan-100 text-[10px] sm:text-[11px] font-semibold text-cyan-800">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>Autorizada</span>
-                        </div>
+            <div class="sm:col-span-2 lg:col-span-4">
+                <div class="min-h-[2rem] flex items-center gap-2.5 mb-2.5">
+                    <a aria-label="Catálogo Digital Inicio" class="flex items-center gap-2" href="{{ route('landing') }}">
+                        <img src="{{ asset('images/branding/finora-isotipo.svg') }}" class="w-7 h-7 sm:w-8 sm:h-8 object-contain" alt="Catálogo Digital">
+                        <span class="text-lg sm:text-xl font-bold tracking-tight text-[#0e1b2e] leading-tight">Catálogo Digital</span>
+                    </a>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-50 border border-cyan-100 text-[10px] sm:text-[11px] font-semibold text-cyan-800 shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Autorizada</span>
                     </div>
-                    <p class="hidden sm:block text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm mb-3">
-                        Catálogo interactivo de productos 100% originales Natura. Asesoramiento de belleza, cuidado personal y entregas coordinadas directamente por tu consultora independiente.
-                    </p>
                 </div>
+                <p class="hidden sm:block text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xs">
+                    Productos originales Natura con asesoría de belleza y entregas coordinadas.
+                </p>
             </div>
 
-            <!-- Col 2 y 3: Enlaces y Ayuda (En móvil se muestran en 2 columnas lado a lado super compactas) -->
-            <div class="sm:col-span-2 lg:col-span-5 grid grid-cols-2 gap-4 sm:gap-8">
+            <!-- Col 2 y 3: Enlaces y Ayuda -->
+            <div class="lg:col-span-5 grid grid-cols-2 gap-6 sm:gap-8">
                 <!-- Enlaces Rápidos -->
                 <div>
-                    <div class="h-6 sm:h-8 flex items-center mb-1.5 sm:mb-2">
+                    <div class="h-8 flex items-center mb-2.5">
                         <h3 class="font-bold text-[#0e1b2e] text-[11px] sm:text-xs uppercase tracking-wider">Enlaces</h3>
                     </div>
-                    <ul class="space-y-1.5 text-xs text-slate-500">
+                    <ul class="space-y-2 text-xs text-slate-500">
                         <li><a class="hover:text-finora-cyan transition-colors" href="{{ request()->routeIs('landing') ? '#inicio' : route('landing') }}">Inicio</a></li>
                         <li><a class="hover:text-finora-cyan transition-colors" href="{{ route('categorias') }}">Categorías</a></li>
-                        <li><a class="hover:text-finora-cyan transition-colors" href="{{ request()->routeIs('landing') ? '#ofertas' : route('landing') . '/#ofertas' }}">Ofertas de ciclo</a></li>
+                        <li><a class="hover:text-finora-cyan transition-colors" href="{{ request()->routeIs('landing') ? '#ofertas' : route('ofertas') }}">Ofertas de ciclo</a></li>
                         <li><a class="hover:text-finora-cyan transition-colors" href="{{ request()->routeIs('landing') ? '#contacto' : route('landing') . '/#contacto' }}">Contacto y Revista</a></li>
                     </ul>
                 </div>
 
                 <!-- Ayuda y Soporte -->
                 <div>
-                    <div class="h-6 sm:h-8 flex items-center mb-1.5 sm:mb-2">
+                    <div class="h-8 flex items-center mb-2.5">
                         <h3 class="font-bold text-[#0e1b2e] text-[11px] sm:text-xs uppercase tracking-wider">Ayuda</h3>
                     </div>
-                    <ul class="space-y-1.5 text-xs text-slate-500">
+                    <ul class="space-y-2 text-xs text-slate-500">
                         <li><button type="button" onclick="window.finoraOpenPolicy?.('faq')" class="hover:text-finora-cyan transition-colors cursor-pointer text-left">Preguntas frecuentes</button></li>
                         <li><button type="button" onclick="window.finoraOpenPolicy?.('envios')" class="hover:text-finora-cyan transition-colors cursor-pointer text-left">Envíos y entregas</button></li>
                         <li><button type="button" onclick="window.finoraOpenPolicy?.('terminos')" class="hover:text-finora-cyan transition-colors cursor-pointer text-left">Términos</button></li>
@@ -56,18 +51,18 @@
 
             <!-- Col 4: Atención y Pedidos Directos (3 cols) -->
             <div class="lg:col-span-3">
-                <div class="h-6 sm:h-8 flex items-center mb-1.5 sm:mb-2">
+                <div class="h-8 flex items-center mb-2.5">
                     <h3 class="font-bold text-[#0e1b2e] text-[11px] sm:text-xs uppercase tracking-wider">Atención</h3>
                 </div>
-                <div class="space-y-2 text-xs text-slate-500">
+                <div class="space-y-2.5 text-xs text-slate-500">
                     <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.whatsapp.phone')) }}" target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/80 font-semibold transition-all">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>Consultar por WhatsApp</span>
                     </a>
-                    <div class="flex items-center gap-2 text-slate-500 text-[11px]">
-                        <span>Coordinación en Bolivia • Lun - Sáb</span>
-                    </div>
+                    <p class="text-slate-500 text-[11px]">
+                        Coordinación en Bolivia • Lun - Sáb
+                    </p>
                 </div>
             </div>
         </div>
@@ -140,3 +135,56 @@
         <p>Los datos ingresados en el formulario de pedido (nombre y teléfono) son utilizados exclusivamente para la coordinación de la entrega por WhatsApp. No compartimos tu información con terceros.</p>
     </div>
 </dialog>
+
+<script>
+    (function() {
+        const startPublicAnimations = () => {
+            const enterEls = Array.from(document.querySelectorAll('.finora-enter'));
+            const revealEls = Array.from(document.querySelectorAll('.finora-reveal'));
+
+            // Garantizar que el navegador haya pintado el estado inicial (opacity: 0) antes de transicionar
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    enterEls.forEach((el, index) => {
+                        const customDelay = el.dataset.delay;
+                        el.style.transitionDelay = customDelay !== undefined ? `${customDelay}ms` : `${Math.min(index * 95, 450)}ms`;
+                        el.classList.add('is-entered');
+                    });
+                });
+            });
+
+            // Fallback de seguridad por si algún evento se retrasa
+            setTimeout(() => {
+                enterEls.forEach((el) => el.classList.add('is-entered'));
+            }, 1400);
+
+            if ('IntersectionObserver' in window && revealEls.length) {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    let batchIndex = 0;
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            const el = entry.target;
+                            const delay = el.dataset.revealDelay !== undefined
+                                ? Number(el.dataset.revealDelay)
+                                : Math.min(batchIndex * 90, 360);
+                            el.style.transitionDelay = `${delay}ms`;
+                            el.classList.add('is-visible');
+                            obs.unobserve(el);
+                            batchIndex++;
+                        }
+                    });
+                }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+
+                revealEls.forEach((el) => observer.observe(el));
+            } else {
+                revealEls.forEach((el) => el.classList.add('is-visible'));
+            }
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', startPublicAnimations);
+        } else {
+            startPublicAnimations();
+        }
+    })();
+</script>

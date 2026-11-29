@@ -23,8 +23,8 @@ class PedidoPublicoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nombre' => ['required', 'string', 'max:100', 'regex:/^[\p{L}\s\'’-]+$/u'],
-            'apellido' => ['nullable', 'string', 'max:100', 'regex:/^[\p{L}\s\'’-]+$/u'],
+            'nombre' => ['required', 'string', 'min:3', 'max:100', 'regex:/^[\p{L}\s\x{2019}\x27\x2D]+$/u'],
+            'apellido' => ['nullable', 'string', 'min:3', 'max:100', 'regex:/^[\p{L}\s\x{2019}\x27\x2D]+$/u'],
             'telefono' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\s-]+$/'],
             'email' => ['nullable', 'email', 'max:255'],
             'direccion' => ['nullable', 'string', 'max:255'],
@@ -41,16 +41,18 @@ class PedidoPublicoRequest extends FormRequest
         return [
             'nombre' => 'nombre',
             'apellido' => 'apellido',
-            'telefono' => 'teléfono',
+            'telefono' => 'telefono',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'nombre.regex' => 'El nombre solo puede contener letras, espacios, apóstrofes y guiones.',
-            'apellido.regex' => 'El apellido solo puede contener letras, espacios, apóstrofes y guiones.',
-            'telefono.regex' => 'El teléfono contiene caracteres no válidos.',
+            'nombre.min' => 'El nombre debe tener al menos 3 caracteres.',
+            'apellido.min' => 'El apellido debe tener al menos 3 caracteres.',
+            'nombre.regex' => 'El nombre solo puede contener letras, espacios, apostrofes y guiones.',
+            'apellido.regex' => 'El apellido solo puede contener letras, espacios, apostrofes y guiones.',
+            'telefono.regex' => 'El telefono contiene caracteres no validos.',
         ];
     }
 }

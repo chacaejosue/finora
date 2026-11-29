@@ -1,9 +1,8 @@
 <?php
 
-use App\Http\Middleware\EnsureClienteRole;
-use App\Http\Middleware\EnsureConsultorRole;
-use App\Http\Middleware\EnsureOperativoRole;
-use Illuminate\Console\Scheduling\Schedule;
+use App\Http\Middleware\VerificarRolCliente;
+use App\Http\Middleware\VerificarRolConsultor;
+use App\Http\Middleware\VerificarRolOperativo;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,9 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         );
         $middleware->alias([
-            'rol.consultor' => EnsureConsultorRole::class,
-            'rol.operativo' => EnsureOperativoRole::class,
-            'rol.cliente' => EnsureClienteRole::class,
+            'rol.consultor' => VerificarRolConsultor::class,
+            'rol.operativo' => VerificarRolOperativo::class,
+            'rol.cliente' => VerificarRolCliente::class,
         ]);
         $middleware->validateCsrfTokens(except: [
             'productos/*/like',

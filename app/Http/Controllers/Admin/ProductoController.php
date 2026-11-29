@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductoRequest;
 use App\Models\Asiento;
 use App\Models\Categoria;
+use App\Models\DetallePedido;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
 use App\Models\Proveedor;
+use App\Services\ServicioImagenProducto;
 use Illuminate\Http\Request;
 
 class ProductoController extends Controller
@@ -21,7 +23,7 @@ class ProductoController extends Controller
         $query = Producto::with(['proveedor', 'categoria'])
             ->withSum('movimientosInventario as stock_fisico_calc', 'cantidad')
             ->selectSub(
-                \App\Models\DetallePedido::selectRaw('COALESCE(SUM(cantidad_reservada), 0)')
+                DetallePedido::selectRaw('COALESCE(SUM(cantidad_reservada), 0)')
                     ->whereColumn('producto_id', 'productos.id')
                     ->whereHas('pedido', function ($q) {
                         $q->whereIn('estado', ['PENDIENTE', 'RESERVADO', 'PENDIENTE_ABASTECIMIENTO', 'LISTO_ENTREGA']);
@@ -109,10 +111,9 @@ class ProductoController extends Controller
                 ]);
         }
 
-        // Manejo de la carga de imagen en almacenamiento público local (guardando ruta relativa)
+        // Manejo de la carga de imagen optimizada (detalle + miniatura WebP)
         if ($request->hasFile('imagen')) {
-            $path = $request->file('imagen')->store('productos', 'public');
-            $datos['imagen_principal'] = $path;
+            $datos['imagen_principal'] = app(ServicioImagenProducto::class)->storeOptimized($request->file('imagen'));
         } elseif ($request->filled('imagen_url')) {
             $datos['imagen_principal'] = $request->input('imagen_url');
         }
@@ -175,8 +176,8 @@ class ProductoController extends Controller
         unset($datos['imagen'], $datos['imagen_url'], $datos['stock_inicial'], $datos['costo_inicial']);
 
         if ($request->hasFile('imagen')) {
-            // Nuevo archivo subido: reemplazar imagen
-            $datos['imagen_principal'] = $request->file('imagen')->store('productos', 'public');
+            // Nuevo archivo subido: optimizar y reemplazar imagen
+            $datos['imagen_principal'] = app(ServicioImagenProducto::class)->storeOptimized($request->file('imagen'));
         } elseif ($request->filled('imagen_url')) {
             // URL externa provista: usar como imagen
             $datos['imagen_principal'] = $request->input('imagen_url');

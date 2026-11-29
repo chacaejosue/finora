@@ -129,16 +129,26 @@ class PanelController extends Controller
 
         $cliente = $usuario;
         $pedidos = $cliente->pedidos()
-            ->with('detalles.producto')
+            ->with('detalles.producto.categoria')
             ->latest('fecha')
-            ->limit(5)
+            ->limit(8)
             ->get();
         $ventas = $cliente->ventas()
             ->with(['detalles.producto', 'cuotas', 'pagos'])
             ->latest('fecha')
-            ->limit(5)
+            ->limit(8)
             ->get();
 
-        return view('cliente.index', compact('usuario', 'cliente', 'pedidos', 'ventas'));
+        $recomendados = Producto::with(['categoria', 'proveedor'])
+            ->where('activo', true)
+            ->where('publicado', true)
+            ->whereHas('categoria', fn ($query) => $query->where('activo', true))
+            ->orderByDesc('en_oferta')
+            ->orderByDesc('likes')
+            ->orderByDesc('id')
+            ->take(4)
+            ->get();
+
+        return view('cliente.index', compact('usuario', 'cliente', 'pedidos', 'ventas', 'recomendados'));
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-final class Money
+final class FormateadorMoneda
 {
     public static function format(float|int|string|null $amount): string
     {

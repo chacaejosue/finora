@@ -118,11 +118,31 @@ class Producto extends Model
 
         // Imágenes demostrativas versionadas en public/images/demo/
         if (str_starts_with($this->imagen_principal, 'demo/')) {
-            return asset('images/' . ltrim($this->imagen_principal, '/'));
+            return asset('images/'.ltrim($this->imagen_principal, '/'));
         }
 
         // Imágenes subidas por el usuario en storage/app/public/
-        return asset('storage/' . ltrim($this->imagen_principal, '/'));
+        return asset('storage/'.ltrim($this->imagen_principal, '/'));
+    }
+
+    /**
+     * Obtiene la URL de la miniatura optimizada para tarjetas del catálogo (con fallback a imagen_url).
+     */
+    public function getImagenThumbUrlAttribute(): ?string
+    {
+        if (empty($this->imagen_principal)) {
+            return null;
+        }
+
+        $relative = ltrim($this->imagen_principal, '/');
+        if (str_starts_with($relative, 'productos/') && ! str_starts_with($relative, 'productos/thumbs/')) {
+            $thumbPath = 'productos/thumbs/'.basename($relative);
+            if (Storage::disk('public')->exists($thumbPath)) {
+                return asset('storage/'.$thumbPath);
+            }
+        }
+
+        return $this->imagen_url;
     }
 
     /**

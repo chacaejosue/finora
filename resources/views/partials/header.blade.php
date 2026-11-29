@@ -29,7 +29,48 @@
         color: #00c1de !important;
     }
 
-    /* Enlaces del drawer móvil */
+    /* Enlaces del drawer móvil y animación soft de apertura */
+    .finora-mobile-drawer {
+        max-height: 0;
+        opacity: 0;
+        transform: translateY(-8px);
+        overflow: hidden;
+        pointer-events: none;
+        visibility: hidden;
+        transition:
+            max-height 340ms cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 240ms ease,
+            transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+            visibility 0s linear 340ms;
+        will-change: max-height, opacity, transform;
+    }
+    .finora-mobile-drawer.is-open {
+        max-height: 560px;
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+        visibility: visible;
+        transition:
+            max-height 360ms cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 260ms ease,
+            transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+            visibility 0s linear 0s;
+    }
+    .finora-mobile-drawer .finora-mobile-drawer-item {
+        opacity: 0;
+        transform: translateY(-6px);
+        transition: opacity 260ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .finora-mobile-drawer.is-open .finora-mobile-drawer-item {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .finora-mobile-drawer.is-open .finora-mobile-drawer-item:nth-child(1) { transition-delay: 40ms; }
+    .finora-mobile-drawer.is-open .finora-mobile-drawer-item:nth-child(2) { transition-delay: 80ms; }
+    .finora-mobile-drawer.is-open .finora-mobile-drawer-item:nth-child(3) { transition-delay: 120ms; }
+    .finora-mobile-drawer.is-open .finora-mobile-drawer-item:nth-child(4) { transition-delay: 160ms; }
+    .finora-mobile-drawer.is-open .finora-mobile-drawer-item:nth-child(5) { transition-delay: 200ms; }
+    .finora-mobile-drawer.is-open .finora-mobile-drawer-item:nth-child(6) { transition-delay: 240ms; }
     .finora-mobile-nav-link {
         transition: all 0.2s ease-in-out;
     }
@@ -38,17 +79,44 @@
         background-color: rgba(0, 193, 222, 0.08) !important;
         font-weight: 700 !important;
     }
+
+    /* Sistema global de entrada soft y cascada al scrollear (Páginas Públicas) */
+    .finora-enter {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 750ms cubic-bezier(0.16, 1, 0.3, 1), transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: opacity, transform;
+    }
+    .finora-enter.is-entered {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .finora-reveal {
+        opacity: 0;
+        transform: translateY(26px);
+        transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1), transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: opacity, transform;
+    }
+    .finora-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .finora-enter,
+        .finora-reveal {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+        }
+    }
 </style>
 
 <header class="w-full bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-sky-100/60 transition-all" id="mainHeader">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         <!-- Brand Logo (Portal de Catálogo de Consultoría) -->
         <a aria-label="Catálogo Digital Inicio" class="flex items-center gap-2.5 shrink-0 group cursor-pointer" href="{{ request()->routeIs('landing') ? '#inicio' : route('landing') }}" id="nav-inicio" data-nav-target="inicio">
-            <img src="{{ asset('images/branding/finora-isotipo.png') }}" class="w-9 h-9 object-contain group-hover:scale-105 transition-transform" alt="Catálogo Digital">
-            <div class="flex flex-col">
-                <span class="text-xl sm:text-2xl font-bold tracking-tight text-[#0e1b2e] leading-tight">Catálogo Digital</span>
-                <span class="text-[10px] font-semibold text-finora-cyan tracking-normal -mt-0.5">Consultora Independiente Natura</span>
-            </div>
+            <img src="{{ asset('images/branding/finora-isotipo.svg') }}" class="w-9 h-9 object-contain group-hover:scale-105 transition-transform" alt="Catálogo Digital">
+            <span class="text-xl sm:text-2xl font-bold tracking-tight text-[#0e1b2e] leading-tight">Catálogo Digital</span>
         </a>
 
         <!-- Primary Navigation Links (Desktop) -->
@@ -79,7 +147,16 @@
                         </a>
                         <div class="h-px bg-slate-100 my-1"></div>
                         @php
-                            $headerCategorias = $categorias ?? \App\Models\Categoria::where('activo', true)->orderBy('nombre')->get();
+                            $headerCategorias = $categorias ?? \Illuminate\Support\Facades\Cache::remember(
+                                'finora.header.categorias',
+                                60,
+                                fn () => \App\Models\Categoria::where('activo', true)->orderBy('nombre')->get()
+                            );
+                            // Garantizar que los items sean objetos Eloquent (no strings)
+                            if ($headerCategorias instanceof \Illuminate\Support\Collection && $headerCategorias->isNotEmpty() && is_string($headerCategorias->first())) {
+                                \Illuminate\Support\Facades\Cache::forget('finora.header.categorias');
+                                $headerCategorias = \App\Models\Categoria::where('activo', true)->orderBy('nombre')->get();
+                            }
                         @endphp
                         @foreach($headerCategorias as $cat)
                             @php $catSlug = \Illuminate\Support\Str::slug($cat->nombre); @endphp
@@ -94,12 +171,15 @@
                 </div>
             </div>
 
-            <a class="finora-nav-link text-slate-600 hover:text-finora-cyan transition-colors" href="{{ request()->routeIs('landing') ? '#ofertas' : route('landing') . '/#ofertas' }}" data-nav-target="ofertas">Ofertas</a>
+            @php
+                $isOffersActive = request()->routeIs('ofertas') || request()->boolean('ofertas') || request('categoria') === 'ofertas';
+            @endphp
+            <a class="finora-nav-link {{ $isOffersActive ? 'finora-nav-active text-finora-cyan font-semibold' : 'text-slate-600 hover:text-finora-cyan' }} transition-colors" href="{{ request()->routeIs('landing') ? '#ofertas' : route('ofertas') }}" data-nav-target="ofertas">Ofertas</a>
             <a class="finora-nav-link text-slate-600 hover:text-finora-cyan transition-colors" href="{{ request()->routeIs('landing') ? '#contacto' : route('landing') . '/#contacto' }}" data-nav-target="contacto">Contacto</a>
         </nav>
 
         <!-- Search and Header User Actions -->
-        <div class="flex items-center gap-3 sm:gap-5">
+        <div class="flex items-center gap-2 sm:gap-5 shrink-0">
             <!-- Search Bar with centered icon -->
             <form action="{{ route('categorias') }}" method="GET" class="relative hidden sm:flex items-center w-48 lg:w-64 m-0 p-0" id="headerSearchForm">
                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -107,7 +187,7 @@
                         <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                     </svg>
                 </span>
-                <input name="buscar" id="headerSearchInput" value="{{ request('buscar') }}" class="w-full pl-10 pr-4 py-2 text-xs lg:text-sm leading-normal bg-slate-50 border border-slate-200/80 rounded-full focus:outline-none focus:ring-2 focus:ring-finora-cyan focus:border-transparent text-slate-700 placeholder-slate-400" placeholder="Buscar por código de revista o nombre..." type="search">
+                <input name="buscar" id="headerSearchInput" value="{{ request('buscar') }}" class="w-full pl-10 pr-4 py-2 text-xs lg:text-sm leading-normal bg-slate-50 border border-slate-200/80 rounded-full focus:outline-none focus:ring-2 focus:ring-finora-cyan focus:border-transparent text-slate-700 placeholder-slate-400" placeholder="Buscar producto o código..." type="search">
             </form>
 
             <span class="theme-toggle-slot hidden" aria-hidden="true"></span>
@@ -138,40 +218,41 @@
             </a>
 
             <!-- Mobile menu toggle button -->
-            <button type="button" id="mobileMenuToggle" class="md:hidden p-1.5 text-slate-700 hover:text-finora-cyan focus:outline-none cursor-pointer" aria-label="Abrir menú de navegación">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <button type="button" id="mobileMenuToggle" class="md:hidden shrink-0 p-2 rounded-xl text-slate-700 hover:text-finora-cyan hover:bg-slate-100/80 focus:outline-none transition-colors cursor-pointer" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="mobileMenuDrawer">
+                <svg class="w-6 h-6 transition-transform duration-300" id="mobileMenuSvg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path id="mobileMenuIcon" d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                 </svg>
             </button>
         </div>
     </div>
 
-    <!-- Mobile Menu Drawer (Responsive) -->
-    <div id="mobileMenuDrawer" class="hidden md:hidden border-t border-slate-100 bg-white/95 backdrop-blur-md px-4 py-4 space-y-3 shadow-lg">
-        <form action="{{ route('categorias') }}" method="GET" class="relative w-full flex items-center" id="mobileHeaderSearchForm">
+    <!-- Mobile Menu Drawer (Responsive con animación soft) -->
+    <div id="mobileMenuDrawer" class="finora-mobile-drawer md:hidden border-t border-slate-100 bg-white/95 backdrop-blur-md shadow-lg" aria-hidden="true">
+        <div class="px-4 py-4 space-y-3">
+        <form action="{{ route('categorias') }}" method="GET" class="finora-mobile-drawer-item relative w-full flex items-center" id="mobileHeaderSearchForm">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                 </svg>
             </span>
-            <input name="buscar" id="mobileHeaderSearchInput" value="{{ request('buscar') }}" class="w-full pl-10 pr-4 py-2 text-xs leading-normal bg-slate-50 border border-slate-200 rounded-full text-slate-700 placeholder-slate-400" placeholder="Buscar por código de revista o nombre..." type="search">
+            <input name="buscar" id="mobileHeaderSearchInput" value="{{ request('buscar') }}" class="w-full pl-10 pr-4 py-2 text-xs leading-normal bg-slate-50 border border-slate-200 rounded-full text-slate-700 placeholder-slate-400" placeholder="Buscar producto o código..." type="search">
         </form>
         <nav class="flex flex-col gap-2 text-sm font-medium text-slate-700">
             @if(request()->routeIs('landing'))
-                <a class="finora-mobile-nav-link py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors finora-nav-active" href="#inicio" data-nav-target="inicio">Inicio</a>
+                <a class="finora-mobile-drawer-item finora-mobile-nav-link py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors finora-nav-active" href="#inicio" data-nav-target="inicio">Inicio</a>
             @else
-                <a class="finora-mobile-nav-link py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors" href="{{ route('landing') }}">Inicio</a>
+                <a class="finora-mobile-drawer-item finora-mobile-nav-link py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors" href="{{ route('landing') }}">Inicio</a>
             @endif
 
             @if(request()->routeIs('categorias'))
-                <a class="finora-mobile-nav-link py-2 px-3 rounded-lg font-semibold text-finora-cyan bg-cyan-50/50" href="{{ route('categorias') }}" aria-current="page">Categorías</a>
+                <a class="finora-mobile-drawer-item finora-mobile-nav-link py-2 px-3 rounded-lg font-semibold text-finora-cyan bg-cyan-50/50" href="{{ route('categorias') }}" aria-current="page">Categorías</a>
             @else
-                <a class="finora-mobile-nav-link py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors" href="{{ request()->routeIs('landing') ? '#categorias' : route('categorias') }}" data-nav-target="categorias">Categorías</a>
+                <a class="finora-mobile-drawer-item finora-mobile-nav-link py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors" href="{{ request()->routeIs('landing') ? '#categorias' : route('categorias') }}" data-nav-target="categorias">Categorías</a>
             @endif
 
-            <a class="finora-mobile-nav-link py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors" href="{{ request()->routeIs('landing') ? '#ofertas' : route('landing') . '/#ofertas' }}" data-nav-target="ofertas">Ofertas</a>
-            <a class="finora-mobile-nav-link py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors" href="{{ request()->routeIs('landing') ? '#contacto' : route('landing') . '/#contacto' }}" data-nav-target="contacto">Contacto</a>
-            <div class="border-t border-slate-100 pt-2 mt-1">
+            <a class="finora-mobile-drawer-item finora-mobile-nav-link py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors {{ (request()->routeIs('ofertas') || request()->boolean('ofertas') || request('categoria') === 'ofertas') ? 'finora-nav-active' : '' }}" href="{{ request()->routeIs('landing') ? '#ofertas' : route('ofertas') }}" data-nav-target="ofertas">Ofertas</a>
+            <a class="finora-mobile-drawer-item finora-mobile-nav-link py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors" href="{{ request()->routeIs('landing') ? '#contacto' : route('landing') . '/#contacto' }}" data-nav-target="contacto">Contacto</a>
+            <div class="finora-mobile-drawer-item border-t border-slate-100 pt-2 mt-1">
                 @auth
                     <a href="{{ auth()->user()->rol === 'CLIENTE' ? route('mi-cuenta') : route('panel') }}" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-finora-cyan text-white text-xs font-bold shadow-sm">
                         Mi Cuenta / Panel
@@ -183,6 +264,7 @@
                 @endauth
             </div>
         </nav>
+        </div>
     </div>
 </header>
 
@@ -212,19 +294,52 @@
 <script>
     (function() {
         function initFinoraHeader() {
-            // Toggle menú móvil
+            // Toggle menú móvil con animación soft y protección contra doble binding SPA
             const mobileMenuToggle = document.getElementById('mobileMenuToggle');
             const mobileMenuDrawer = document.getElementById('mobileMenuDrawer');
+            const mobileMenuIcon = document.getElementById('mobileMenuIcon');
+            const mobileMenuSvg = document.getElementById('mobileMenuSvg');
 
-            if (mobileMenuToggle && mobileMenuDrawer) {
+            function setMobileMenuState(open) {
+                if (!mobileMenuDrawer || !mobileMenuToggle) return;
+                mobileMenuDrawer.classList.toggle('is-open', open);
+                mobileMenuDrawer.setAttribute('aria-hidden', String(!open));
+                mobileMenuToggle.setAttribute('aria-expanded', String(open));
+                if (mobileMenuIcon) {
+                    mobileMenuIcon.setAttribute('d', open ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16');
+                }
+                if (mobileMenuSvg) {
+                    mobileMenuSvg.classList.toggle('rotate-90', open);
+                }
+                if (open) {
+                    window.dispatchEvent(new CustomEvent('finora:mobile-menu-open'));
+                }
+            }
+
+            if (mobileMenuToggle && mobileMenuDrawer && mobileMenuToggle.dataset.bound !== '1') {
+                mobileMenuToggle.dataset.bound = '1';
                 mobileMenuToggle.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    mobileMenuDrawer.classList.toggle('hidden');
+                    const isOpen = mobileMenuDrawer.classList.contains('is-open');
+                    setMobileMenuState(!isOpen);
                 });
+            }
 
+            if (!window.__finoraHeaderDocClickBound) {
+                window.__finoraHeaderDocClickBound = true;
                 document.addEventListener('click', (e) => {
-                    if (!mobileMenuDrawer.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
-                        mobileMenuDrawer.classList.add('hidden');
+                    const drawer = document.getElementById('mobileMenuDrawer');
+                    const toggle = document.getElementById('mobileMenuToggle');
+                    if (drawer && toggle && drawer.classList.contains('is-open')) {
+                        if (!drawer.contains(e.target) && !toggle.contains(e.target)) {
+                            drawer.classList.remove('is-open');
+                            drawer.setAttribute('aria-hidden', 'true');
+                            toggle.setAttribute('aria-expanded', 'false');
+                            const icon = document.getElementById('mobileMenuIcon');
+                            const svg = document.getElementById('mobileMenuSvg');
+                            if (icon) icon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+                            if (svg) svg.classList.remove('rotate-90');
+                        }
                     }
                 });
             }
@@ -268,8 +383,8 @@
                     const target = link.getAttribute('data-nav-target');
                     const href = link.getAttribute('href');
 
-                    if (mobileMenuDrawer && !mobileMenuDrawer.classList.contains('hidden')) {
-                        mobileMenuDrawer.classList.add('hidden');
+                    if (mobileMenuDrawer && mobileMenuDrawer.classList.contains('is-open')) {
+                        setMobileMenuState(false);
                     }
 
                     // Determinar el identificador de destino del ancla

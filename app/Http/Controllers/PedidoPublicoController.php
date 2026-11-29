@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PedidoPublicoRequest;
+use App\Models\Categoria;
 use App\Models\DetallePedido;
 use App\Models\Pedido;
 use App\Models\Producto;
@@ -22,7 +23,9 @@ class PedidoPublicoController extends Controller
             ->orderBy('nombre')
             ->get();
 
-        return view('pedidos.publico.create', compact('productos'));
+        $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();
+
+        return view('pedidos.publico.create', compact('productos', 'categorias'));
     }
 
     public function store(PedidoPublicoRequest $request): View|RedirectResponse

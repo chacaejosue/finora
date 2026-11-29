@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1098 1073" role="img" aria-labelledby="title description">
+    <title id="title">Finora</title>
+    <desc id="description">Isotipo oficial de Finora</desc>
+    <defs>
+        <linearGradient id="finora-top" x1="0%" y1="90%" x2="100%" y2="10%">
+            <stop offset="0%" stop-color="#00f8e7"/>
+            <stop offset="35%" stop-color="#00e4da"/>
+            <stop offset="70%" stop-color="#00c2c3"/>
+            <stop offset="100%" stop-color="#05a9af"/>
+        </linearGradient>
+        <linearGradient id="finora-stem" x1="30%" y1="0%" x2="45%" y2="100%">
+            <stop offset="0%" stop-color="#0238b8"/>
+            <stop offset="20%" stop-color="#0146cb"/>
+            <stop offset="45%" stop-color="#015ede"/>
+            <stop offset="75%" stop-color="#0076f7"/>
+            <stop offset="100%" stop-color="#008fff"/>
+        </linearGradient>
+        <linearGradient id="finora-arm" x1="0%" y1="20%" x2="100%" y2="75%">
+            <stop offset="0%" stop-color="#0096fa"/>
+            <stop offset="30%" stop-color="#00beff"/>
+            <stop offset="70%" stop-color="#00deff"/>
+            <stop offset="100%" stop-color="#05eef8"/>
+        </linearGradient>
+    </defs>
+    <path d="M 488 0 L 1056 0 C 1088 0, 1098 27, 1081 87 C 1046 177, 916 316, 798 316 L 350 316 C 216 316, 66 407, 0 543 C -4 297, 216 0, 488 0 Z" fill="url(#finora-top)"/>
+    <path d="M 7 747 C 7 517, 186 439, 358 439 L 358 862 C 358 977, 276 1073, 149 1073 L 7 1073 Z" fill="url(#finora-stem)"/>
+    <path d="M 358 439 L 801 439 C 836 439, 851 462, 851 497 C 851 597, 746 723, 626 723 L 358 723 Z" fill="url(#finora-arm)"/>
+</svg>

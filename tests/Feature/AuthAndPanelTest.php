@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -70,6 +71,27 @@ class AuthAndPanelTest extends TestCase
 
         $response->assertSessionHasErrors('identity');
         $this->assertGuest();
+    }
+
+    public function test_usuario_puede_recordar_su_sesion_en_el_dispositivo(): void
+    {
+        Usuario::create([
+            'nombre' => 'Recordado',
+            'email' => 'recordado@finora.test',
+            'password' => Hash::make('Password123!@#'),
+            'rol' => 'CONSULTOR',
+            'activo' => true,
+        ]);
+
+        $response = $this->post('/login', [
+            'identity' => 'recordado@finora.test',
+            'password' => 'Password123!@#',
+            'remember' => '1',
+        ]);
+
+        $response->assertRedirect('/panel');
+        $response->assertCookie(Auth::getRecallerName());
+        $this->assertAuthenticated();
     }
 
     /**
@@ -196,9 +218,9 @@ class AuthAndPanelTest extends TestCase
         $response = $this->actingAs($usuario)->get(route('mi-cuenta'));
 
         $response->assertStatus(200);
-        $response->assertSee('¡Bienvenido, Ana!');
+        $response->assertSee('¡Hola, Ana!');
         $response->assertSee('Mi Cuenta');
-        $response->assertSee('Portal de Cliente en Desarrollo');
+        $response->assertSee('Mis pedidos');
     }
 
     /**

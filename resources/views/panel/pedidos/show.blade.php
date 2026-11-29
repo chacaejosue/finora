@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html class="h-full" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Finora | Detalle de Pedido #{{ $pedido->id }} | Panel del Consultor</title>
+    <title>Finora | Pedido #{{ $pedido->id }}</title>
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -18,7 +18,7 @@
             <div class="flex items-center gap-3">
                 <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
-                        <img src="{{ asset('images/branding/finora-isotipo.png') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
+                        <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
                     <div class="flex flex-col">
                         <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
@@ -97,6 +97,20 @@
                         <span class="material-symbols-outlined text-[18px]">point_of_sale</span>
                         <span>Facturar / Generar Venta desde Pedido</span>
                     </a>
+                @endif
+
+                @if (!in_array($pedido->estado, ['CANCELADO', 'COMPLETADO']))
+                    <form action="{{ route('panel.pedidos.cambiarEstado', $pedido) }}" method="POST"
+                          onsubmit="return confirm('¿Cancelar el pedido #{{ $pedido->id }} de {{ $pedido->cliente->persona->nombre }}? Se liberará el stock reservado.')">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="estado" value="CANCELADO">
+                        <button type="submit"
+                                class="px-3.5 py-2 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-bold rounded-xl transition-all inline-flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px]">cancel</span>
+                            <span>Cancelar pedido</span>
+                        </button>
+                    </form>
                 @endif
 
                 @if ($pedido->venta)

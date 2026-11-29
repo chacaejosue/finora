@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html class="h-full" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Finora | Iniciar Sesión | Sistema de Gestión Comercial y Financiera</title>
+    <title>Finora | Iniciar Sesión</title>
 
     <!-- Favicon de Finora -->
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
@@ -31,7 +31,7 @@
             <header class="w-full">
                 <a class="inline-flex items-center gap-3.5 group" href="{{ route('landing') }}" title="Finora - Portal Principal">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
-                        <img src="{{ asset('images/branding/finora-isotipo.png') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
+                        <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
                     <div class="flex flex-col">
                         <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
@@ -79,12 +79,25 @@
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                 <span class="material-symbols-outlined text-[20px]">lock</span>
                             </div>
-                            <input autocomplete="current-password" class="block w-full pl-10 pr-11 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm placeholder:text-slate-400 text-finora-navy focus:bg-white focus:outline-none focus:ring-2 focus:ring-finora-blue focus:border-transparent transition-all" id="password" name="password" placeholder="••••••••••••" required="" type="password"/>
-                            <button aria-label="Mostrar u ocultar contraseña" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-finora-navy transition-colors focus:outline-none cursor-pointer" id="togglePassword" type="button">
+                            <input autocomplete="current-password" class="block w-full pl-10 pr-11 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm placeholder:text-slate-400 text-finora-navy focus:bg-white focus:outline-none focus:ring-2 focus:ring-finora-blue focus:border-transparent transition-all" id="password" name="password" placeholder="Ingresa tu contraseña" required="" type="password"/>
+                            <button aria-label="Mostrar contraseña" class="absolute inset-y-0 right-0 z-10 pr-3.5 flex items-center text-slate-400 hover:text-finora-navy transition-colors focus:outline-none cursor-pointer" id="togglePassword" type="button">
                                 <span class="material-symbols-outlined text-[20px]" id="eyeIcon">visibility</span>
                             </button>
                         </div>
                     </div>
+
+                    <label class="inline-flex items-start gap-2.5 cursor-pointer select-none">
+                        <input
+                            type="checkbox"
+                            name="remember"
+                            value="1"
+                            class="mt-0.5 h-4 w-4 rounded border-slate-300 text-finora-blue focus:ring-2 focus:ring-finora-blue/30 cursor-pointer"
+                        />
+                        <span class="text-xs text-finora-subtle leading-5">
+                            <span class="font-semibold text-finora-navy">Recordarme en este dispositivo</span>
+                            <span class="block text-[11px]">No lo actives en equipos compartidos.</span>
+                        </span>
+                    </label>
 
                     {{-- Mensajes de error de autenticación --}}
                     <div id="loginErrorBox" class="{{ $errors->any() ? '' : 'hidden' }} rounded-xl border border-red-200 bg-red-50 p-3.5" role="alert">

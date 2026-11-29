@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Blade::directive('money', function (string $expression): string {
-            return "<?php echo e(\\App\\Support\\Money::format($expression)); ?>";
+            return "<?php echo e(\\App\\Support\\FormateadorMoneda::format($expression)); ?>";
         });
 
         // Observers Contables (Normativa Bolivia - Integración Desacoplada)
