@@ -92,16 +92,16 @@ El sistema implementa un control de acceso basado en roles con middlewares dedic
 
 ## Modelo de Base de Datos y Entidades Consolidadas
 
-El esquema de base de datos se encuentra completamente consolidado en sus migraciones maestras, organizando 16 entidades relacionales clave:
+El esquema de base de datos se encuentra completamente consolidado en sus migraciones maestras, organizando **22 entidades de dominio** (más 3 tablas de soporte nativo de Laravel):
 
 | Módulo | Tablas | Descripción y Propósito |
 | :--- | :--- | :--- |
-| **Catálogo & Productos** | `categorias`, `productos` | Categorías de productos, catálogo general con precios de venta, costos, ofertas de ciclo y contador comunitario de `likes`. |
+| **Catálogo & Productos** | `categorias`, `productos` | Categorías de productos, catálogo general con `marca_linea`, precios de venta, costos, ofertas de ciclo y contador comunitario de `likes`. |
 | **Ventas & Pedidos** | `pedidos`, `detalle_pedidos`, `ventas`, `detalle_ventas` | Pedidos públicos con datos de entrega/delivery, emisión de ventas al contado y crédito, detalle de ítems y métodos de pago. |
 | **Créditos & Cobranzas** | `cuotas`, `pagos` | Fechas de vencimiento y saldos de créditos otorgados, con registro de cobros y pagos parciales. |
-| **Abastecimiento & Stock** | `proveedores`, `compras`, `detalle_compras`, `movimientos_inventario` | Proveedores registrados, compras de mercadería y kardex histórico de movimientos de inventario (entradas, salidas y ajustes). |
-| **Contabilidad General** | `cuentas_contables`, `asientos`, `detalles_asiento` | Plan contable estructurado y asientos del libro diario con débitos y créditos bajo el principio de partida doble. |
-| **Seguridad & Acceso** | `usuarios`, `cache`, `sessions` | Cuentas de usuario con roles (`CONSULTOR`, `COLABORADOR`, `CLIENTE`), gestión de sesiones seguras y caché del sistema. |
+| **Abastecimiento & Stock** | `proveedores`, `compras`, `detalle_compras`, `lotes_inventario`, `movimientos_inventario` | Proveedores registrados, compras con recepción manual, trazabilidad por lotes/ciclo Natura y kárdex histórico de inventario. |
+| **Caja & Contabilidad** | `sesiones_caja`, `movimientos_caja`, `cuentas_contables`, `asientos`, `detalles_asiento`, `configuracion_contable`, `configuracion_empresa`, `periodos_contables` | Arqueos y sesiones de caja, plan contable de 5 niveles, asientos por partida doble (Ley 843), períodos contables y firmas transparentes. |
+| **Seguridad & Acceso** | `usuarios`, `cache`, `cache_locks`, `sessions` | Cuentas de usuario con roles (`CONSULTOR`, `COLABORADOR`, `CLIENTE`), gestión de sesiones seguras y caché del sistema. |
 
 ---
 
@@ -125,21 +125,22 @@ El esquema de base de datos se encuentra completamente consolidado en sus migrac
 │   ├── GET   /panel/colaborador  -> Dashboard operativo
 │   ├── CRUD  /panel/productos    -> Catálogo, edición y toggle de estado
 │   ├── CRUD  /panel/categorias   -> Categorías de productos
-│   ├── CRUD  /panel/lineas       -> Líneas de marca
 │   ├── CRUD  /panel/proveedores  -> Directorio de proveedores
 │   ├── CRUD  /panel/clientes     -> Clientes, historial y habilitación de accesos
-│   ├── CRUD  /panel/compras      -> Abastecimiento y detalle de compras
-│   ├── GET   /panel/inventario   -> Monitor de stock
+│   ├── CRUD  /panel/compras      -> Abastecimiento, recepción manual y detalle
+│   ├── GET   /panel/inventario   -> Monitor de stock y lotes por ciclo
 │   │   ├── GET  /movimientos     -> Kardex histórico
 │   │   └── POST /ajuste          -> Ajustes de stock
 │   ├── CRUD  /panel/pedidos      -> Gestión, reserva y entrega de pedidos
 │   ├── CRUD  /panel/ventas       -> Ventas al contado y crédito
-│   └── CRUD  /panel/pagos        -> Registro de cobranzas y cuotas
+│   ├── CRUD  /panel/pagos        -> Registro de cobranzas y cuotas
+│   └── GET   /panel/caja         -> Apertura, movimientos y cierre de caja
 │
 └── Panel Exclusivo Consultor (rol.consultor)
     ├── GET   /panel              -> Dashboard ejecutivo y analítica
     ├── GET   /panel/reportes     -> Reportes comerciales y financieros
     │   └── GET  /exportar        -> Exportación de datos
+    ├── GET   /contabilidad/*     -> Diario, Mayor, Plan de Cuentas, Períodos y Empresa
     └── CRUD  /panel/usuarios     -> Administración de accesos del sistema
 ```
 
@@ -189,7 +190,7 @@ finora/
 ├── config/
 │   └── finora.php              # Configuración de moneda y cuentas demo
 ├── database/
-│   ├── migrations/             # Esquema consolidado de la base de datos (18 migraciones)
+│   ├── migrations/             # Esquema consolidado de la base de datos (26 migraciones)
 │   └── seeders/                # Datos de prueba para catálogo y usuarios
 ├── resources/
 │   ├── views/                  # Vistas Blade (landing, catálogo, cliente y panel)
@@ -307,7 +308,7 @@ git switch -c feature/huXX-descripcion
 
 ## Licencia y Créditos
 
-Proyecto desarrollado con fines académicos y de apoyo a emprendimientos comerciales independientes.
+Software propietario (**Todos los derechos reservados**). Consulta los términos y titulares del derecho de autor en el archivo [LICENSE](LICENSE).
 
 <p align="center">
   <strong>Finora</strong> &mdash; Sistema de Información Web para la Gestión Comercial y Financiera<br>
