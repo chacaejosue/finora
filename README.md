@@ -20,7 +20,20 @@
   <img src="https://img.shields.io/badge/MySQL-8.0%2B-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL 8.0+">
   <img src="https://img.shields.io/badge/TailwindCSS-4.0-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
   <img src="https://img.shields.io/badge/Metodología-Scrum-6DB33F?style=for-the-badge" alt="Scrum">
+  <img src="https://img.shields.io/badge/PHPUnit-91%20Tests-0EA5E9?style=for-the-badge" alt="PHPUnit 91 Tests">
+  <img src="https://img.shields.io/badge/Licencia-Propietaria-1E293B?style=for-the-badge" alt="Licencia Propietaria">
   <img src="https://img.shields.io/badge/Estado-Operativo%20%2F%20En%20evoluci%C3%B3n-10B981?style=for-the-badge" alt="Operativo">
+</p>
+
+<p align="center">
+  <a href="#sobre-el-proyecto">Sobre el proyecto</a> &bull;
+  <a href="#vista-previa">Vista previa</a> &bull;
+  <a href="#módulos-y-funcionalidades-del-sistema">Módulos</a> &bull;
+  <a href="#modelo-de-base-de-datos-y-entidades-consolidadas">Base de datos</a> &bull;
+  <a href="#mapa-de-rutas-principales">Rutas</a> &bull;
+  <a href="#puesta-en-marcha-local">Instalación</a> &bull;
+  <a href="#pruebas-y-calidad-de-código">Pruebas</a> &bull;
+  <a href="#licencia-y-créditos">Licencia</a>
 </p>
 
 ---
@@ -37,6 +50,16 @@ El sistema resuelve integralmente la dispersión operativa reemplazando anotacio
 
 > **Título académico:** *Sistema de Información Web para la Gestión Comercial y Financiera de un Emprendimiento de Venta por Catálogo.*  
 > **Nota:** Finora es un proyecto académico e independiente. No mantiene afiliación oficial con Natura Cosméticos ni con otras marcas comerciales utilizadas como caso de estudio.
+
+---
+
+## Vista Previa
+
+| Landing Pública | Catálogo Interactivo |
+| :---: | :---: |
+| <img src="docs/assets/capturas/01_landing.png" alt="Landing Pública de Finora" width="100%"> | <img src="docs/assets/capturas/02_catalogo.png" alt="Catálogo Interactivo de Finora" width="100%"> |
+| **Panel Ejecutivo (Consultor)** | **Módulo Contable (Ley 843)** |
+| <img src="docs/assets/capturas/05_panel_consultor.png" alt="Panel del Consultor" width="100%"> | <img src="docs/assets/capturas/08_contabilidad.png" alt="Módulo Contable" width="100%"> |
 
 ---
 
@@ -290,6 +313,20 @@ npm run build
 
 # 9. Iniciar servidores de desarrollo
 composer run dev
+```
+
+---
+
+## Pruebas y Calidad de Código
+
+El proyecto cuenta con **19 archivos de prueba** (18 suites funcionales y 1 unitaria) que verifican el flujo comercial, inventario, lotes, caja y contabilidad (**91 pruebas y 375 aserciones**), junto con formateo estandarizado mediante **Laravel Pint**:
+
+```bash
+# Ejecutar toda la suite de pruebas
+php artisan test --compact
+
+# Verificar y corregir el estilo de código PHP
+vendor/bin/pint
 ```
 
 ---
