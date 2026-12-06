@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Categoria;
 use App\Models\Compra;
+use App\Models\LoteInventario;
 use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\Usuario;
@@ -111,5 +112,43 @@ class CompraEInventarioTest extends TestCase
         ]);
 
         $this->assertEquals(15, $this->producto->fresh()->stock_fisico);
+    }
+
+    public function test_recepcion_guarda_datos_manuales_del_lote(): void
+    {
+        $compra = Compra::create([
+            'proveedor_id' => $this->proveedor->id,
+            'registrado_por_usuario_id' => $this->consultor->id,
+            'estado' => 'EN_CAMINO',
+        ]);
+
+        $detalle = $compra->detalles()->create([
+            'producto_id' => $this->producto->id,
+            'cantidad' => 8,
+            'costo_unitario' => 20.00,
+        ]);
+
+        $response = $this->actingAs($this->consultor)->patch(route('panel.compras.estado', $compra), [
+            'estado' => 'RECIBIDA',
+            'recepcion' => [
+                $detalle->id => [
+                    'cantidad' => 8,
+                    'ciclo_natura' => 'CICLO-16',
+                    'codigo_lote' => 'LOTE-PROV-123',
+                    'fecha_vencimiento' => '2027-12-31',
+                ],
+            ],
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('lotes_inventario', [
+            'detalle_compra_id' => $detalle->id,
+            'ciclo_natura' => 'CICLO-16',
+            'codigo_lote' => 'LOTE-PROV-123',
+            'tipo_lote' => 'PROVEEDOR',
+        ]);
+
+        $lote = LoteInventario::where('detalle_compra_id', $detalle->id)->firstOrFail();
+        $this->assertSame('2027-12-31', $lote->fecha_vencimiento->format('Y-m-d'));
     }
 }

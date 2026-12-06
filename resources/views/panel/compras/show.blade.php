@@ -199,7 +199,12 @@
                     </div>
                 </div>
 
-                <div class="space-y-2 text-xs">
+                <form action="{{ route('panel.compras.estado', $compra) }}" method="POST">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="estado" value="RECIBIDA">
+
+                    <div class="space-y-2 text-xs">
                     <span class="font-bold text-slate-700 uppercase tracking-wider text-[11px] block">Productos que ingresarán al almacén</span>
                     <div class="max-h-48 overflow-y-auto space-y-1.5 pr-1">
                         @foreach ($compra->detalles as $det)
@@ -233,21 +238,18 @@
                             </div>
                         @endforeach
                     </div>
-                </div>
+                    </div>
 
-                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                    <button type="button" class="btnCloseModal px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
-                        Cancelar
-                    </button>
-                    <form action="{{ route('panel.compras.estado', $compra) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="estado" value="RECIBIDA">
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                        <button type="button" class="btnCloseModal px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                            Cancelar
+                        </button>
                         <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md transition-colors cursor-pointer inline-flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-[16px]">check_circle</span>
                             <span>Sí, Confirmar Recepción</span>
                         </button>
-                    </form>
+                    </div>
+                </form>
                 </div>
             </div>
         </div>
