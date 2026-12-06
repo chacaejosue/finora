@@ -38,7 +38,6 @@
 
         /* Ocultar elementos secundarios preservados para no interferir con la réplica visual */
         .finora-theme-toggle,
-        #aiChatLauncher,
         #floating-buttons,
         #fullCatalogSection {
             display: none !important;
@@ -642,20 +641,6 @@
             <p id="landingEmptyMessage">No encontramos productos.</p>
         </div>
     </div>
-
-    <!-- Asistente de IA (Preservado y oculto) -->
-    <div id="aiChatLauncher" class="hidden" aria-hidden="true">
-        <span id="aiChatPrompt">¿Necesitas ayuda para elegir?</span>
-        <button id="aiChatBtn" type="button" onclick="document.getElementById('aiChatDialog')?.showModal()" aria-label="Asistente de compra"></button>
-    </div>
-    <dialog id="aiChatDialog" class="hidden fixed inset-0 m-auto w-[min(92vw,28rem)] rounded-3xl bg-white p-5 shadow-2xl backdrop:bg-black/50" aria-hidden="true">
-        <div class="flex items-center justify-between border-b pb-3">
-            <h3 class="text-sm font-bold text-slate-800">Asistente Finora</h3>
-            <button type="button" onclick="document.getElementById('aiChatDialog').close()">✕</button>
-        </div>
-        <div id="aiChatMessages" class="py-4 text-xs"></div>
-        <div id="aiChatOptions" class="flex flex-wrap gap-2 pt-2 border-t"></div>
-    </dialog>
 
     <!-- Botones flotantes (Preservados y ocultos) -->
     <div id="floating-buttons" class="hidden" aria-hidden="true">

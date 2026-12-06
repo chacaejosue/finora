@@ -70,7 +70,7 @@
         <!-- Transparencia comercial y atribución de marca (Ultra sintético de 1 línea) -->
         <div class="mt-4 pt-3 border-t border-slate-100 text-[10px] text-slate-400 leading-normal flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <p>
-                <strong class="text-slate-500">Aviso de transparencia comercial:</strong> Catálogo independiente gestionado por Consultora Natura en Bolivia. Marcas propiedad de Natura Cosméticos S.A.
+                <strong class="text-slate-500">Aviso de transparencia comercial:</strong> Catálogo independiente gestionado por Consultora Independiente Natura en Bolivia. Marcas propiedad de Natura Cosméticos S.A.
             </p>
             <div class="flex items-center gap-2 shrink-0">
                 <span>© {{ date('Y') }} Catálogo Digital</span>

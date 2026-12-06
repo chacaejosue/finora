@@ -8,8 +8,6 @@ use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class CompraEInventarioTest extends TestCase
@@ -25,11 +23,6 @@ class CompraEInventarioTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Cache::forget('finora.tipo-cambio.usd-bob.oficial');
-        Http::fake([
-            config('finora.exchange_rate_url') => Http::response('ESTADOS UNIDOS DÓLAR USD 12.00'),
-        ]);
-
         $this->consultor = Usuario::create([
             'nombre' => 'Admin',
             'email' => 'admin@finora.test',

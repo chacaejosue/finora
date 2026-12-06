@@ -25,6 +25,7 @@ class CompraRequest extends FormRequest
             'detalles.*.cantidad' => ['required', 'integer', 'min:1'],
             'detalles.*.costo_unitario' => ['required_without:detalles.*.costo_unitario_usd', 'nullable', 'numeric', 'min:0'],
             'detalles.*.costo_unitario_usd' => ['nullable', 'numeric', 'min:0'],
+            'detalles.*.ciclo_natura' => ['nullable', 'string', 'max:30'],
         ];
     }
 

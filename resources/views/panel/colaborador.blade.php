@@ -85,7 +85,7 @@
                         ¡{{ $usuario->persona->saludo }}, {{ $usuario->persona->nombre }}!
                     </h1>
                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                        Gestiona ventas, pedidos, inventario y cobros.
+                        Operaciones disponibles: ventas, pedidos, inventario y cobros.
                     </p>
                 </div>
 

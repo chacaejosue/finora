@@ -17,7 +17,6 @@ use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\PedidoPublicoController;
 use App\Http\Controllers\ReporteController;
-use App\Http\Controllers\TipoCambioController;
 use Illuminate\Support\Facades\Route;
 
 // Landing pública
@@ -28,7 +27,6 @@ Route::get('/categorias', [CatalogoController::class, 'index'])->name('categoria
 Route::get('/ofertas', [CatalogoController::class, 'ofertas'])->name('ofertas');
 Route::post('/productos/{producto}/like', [CatalogoController::class, 'toggleLike'])->name('productos.like');
 Route::get('/carrito', [PedidoPublicoController::class, 'create'])->name('carrito');
-Route::get('/tipo-cambio', TipoCambioController::class)->name('tipo-cambio');
 Route::post('/carrito/pedido', [PedidoPublicoController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('carrito.pedido');
@@ -66,8 +64,6 @@ Route::middleware('auth')->prefix('panel')->group(function () {
             Route::get('/index', [PanelController::class, 'index'])->name('index');
             Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
             Route::get('/reportes/exportar', [ReporteController::class, 'exportar'])->name('reportes.exportar');
-            Route::patch('/tipo-cambio', [TipoCambioController::class, 'update'])->name('tipo-cambio.update');
-            Route::post('/tipo-cambio/actualizar', [TipoCambioController::class, 'refresh'])->name('tipo-cambio.refresh');
 
             // Usuarios (Reservado exclusivamente a CONSULTOR)
             Route::patch('usuarios/{usuario}/toggle', [UsuarioController::class, 'toggleStatus'])->name('usuarios.toggle');
@@ -109,7 +105,7 @@ Route::middleware('auth')->prefix('panel')->group(function () {
         Route::get('pedidos/ultimos', [PedidoController::class, 'ultimos'])->name('pedidos.ultimos');
         Route::post('pedidos/{pedido}/reservar', [PedidoController::class, 'reservarStock'])->name('pedidos.reservar');
         Route::patch('pedidos/{pedido}/entregar', [PedidoController::class, 'entregar'])->name('pedidos.entregar');
-        Route::patch('pedidos/{pedido}/estado', [PedidoController::class, 'cambiarEstado'])->name('pedidos.estado');
+        Route::patch('pedidos/{pedido}/estado', [PedidoController::class, 'cambiarEstado'])->name('pedidos.cambiarEstado');
         Route::resource('pedidos', PedidoController::class)->except(['destroy', 'edit', 'update']);
 
         // Ventas (Registro, Edición de Borrador y Confirmación)

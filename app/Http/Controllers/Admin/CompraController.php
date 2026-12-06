@@ -8,17 +8,15 @@ use App\Models\Categoria;
 use App\Models\Compra;
 use App\Models\DetalleCompra;
 use App\Models\MovimientoInventario;
+use App\Models\LoteInventario;
 use App\Models\Producto;
 use App\Models\Proveedor;
-use App\Services\TipoCambioService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class CompraController extends Controller
 {
-    public function __construct(private TipoCambioService $tipoCambio) {}
-
     public function index(Request $request)
     {
         $query = Compra::with(['proveedor', 'registradoPor', 'detalles']);
@@ -97,6 +95,7 @@ class CompraController extends Controller
                     'producto_id' => $productoId,
                     'cantidad' => $item['cantidad'],
                     'costo_unitario' => $costo,
+                    'ciclo_natura' => $item['ciclo_natura'] ?? null,
                 ]);
             }
 
@@ -109,7 +108,7 @@ class CompraController extends Controller
 
     private function convertirDolaresABolivianos(float|string $precioEnDolares): float
     {
-        return round((float) $precioEnDolares * $this->tipoCambio->bolivianosPorDolar(), 2);
+        return round((float) $precioEnDolares * (float) config('finora.usd_to_bob_rate', 12.00), 2);
     }
 
     public function show(Compra $compra)
@@ -132,8 +131,20 @@ class CompraController extends Controller
             return redirect()->back()->withErrors(['error' => 'Una compra que ya ha sido recibida no puede modificar su estado.']);
         }
 
+        if ($nuevoEstado === 'RECIBIDA' && $request->has('recepcion')) {
+            $request->validate([
+                'recepcion' => ['array'],
+                'recepcion.*.cantidad' => ['required', 'integer', 'min:1'],
+                'recepcion.*.ciclo_natura' => ['nullable', 'string', 'max:30'],
+                'recepcion.*.codigo_lote' => ['nullable', 'string', 'max:120'],
+                'recepcion.*.fecha_vencimiento' => ['nullable', 'date'],
+                'recepcion.*.observaciones' => ['nullable', 'string', 'max:500'],
+            ]);
+        }
+
         DB::transaction(function () use ($compra, $nuevoEstado, $request) {
             if ($nuevoEstado === 'RECIBIDA') {
+                $compra->loadMissing('detalles.producto');
                 $compra->update([
                     'estado' => 'RECIBIDA',
                     'fecha_recepcion' => now(),
@@ -142,9 +153,42 @@ class CompraController extends Controller
                 foreach ($compra->detalles as $detalle) {
                     Producto::whereKey($detalle->producto_id)->lockForUpdate()->firstOrFail();
 
+                    $datosRecepcion = $request->input("recepcion.{$detalle->id}", []);
+                    $cantidadRecibida = (int) ($datosRecepcion['cantidad'] ?? $detalle->cantidad);
+                    if ($cantidadRecibida !== (int) $detalle->cantidad) {
+                        throw ValidationException::withMessages([
+                            "recepcion.{$detalle->id}.cantidad" => "La recepción parcial de {$detalle->producto->nombre} todavía no está habilitada. Debe recibir la cantidad completa: {$detalle->cantidad}.",
+                        ]);
+                    }
+
+                    $ciclo = trim((string) ($datosRecepcion['ciclo_natura'] ?? $detalle->ciclo_natura ?? '')) ?: null;
+                    $codigoLote = trim((string) ($datosRecepcion['codigo_lote'] ?? ''));
+                    if ($codigoLote === '') {
+                        $codigoLote = sprintf('INT-C%s-COMP%04d-P%s', $ciclo ?: 'SN', $compra->id, str_pad((string) $detalle->id, 2, '0', STR_PAD_LEFT));
+                        $tipoLote = 'INTERNO';
+                    } else {
+                        $tipoLote = 'PROVEEDOR';
+                    }
+
                     $costoNetoUnitario = round((float) $detalle->costo_unitario * 0.87, 2);
+                    $lote = LoteInventario::create([
+                        'producto_id' => $detalle->producto_id,
+                        'detalle_compra_id' => $detalle->id,
+                        'ciclo_natura' => $ciclo,
+                        'codigo_lote' => $codigoLote,
+                        'tipo_lote' => $tipoLote,
+                        'fecha_recepcion' => now()->toDateString(),
+                        'fecha_vencimiento' => $datosRecepcion['fecha_vencimiento'] ?? null,
+                        'cantidad_inicial' => $cantidadRecibida,
+                        'cantidad_disponible' => $cantidadRecibida,
+                        'costo_unitario' => $costoNetoUnitario,
+                        'estado' => 'DISPONIBLE',
+                        'observaciones' => $datosRecepcion['observaciones'] ?? null,
+                    ]);
+
                     MovimientoInventario::create([
                         'producto_id' => $detalle->producto_id,
+                        'lote_inventario_id' => $lote->id,
                         'registrado_por_usuario_id' => $request->user()->id,
                         'detalle_compra_id' => $detalle->id,
                         'tipo' => 'ENTRADA_COMPRA',

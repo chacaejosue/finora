@@ -33,7 +33,7 @@ El caso de estudio principal toma como referencia el modelo operativo de una con
 
 El sistema resuelve integralmente la dispersión operativa reemplazando anotaciones en papel, chats desorganizados de WhatsApp y hojas de cálculo manuales por una plataforma moderna y unificada:
 1. **Hacia el cliente:** Ofrece un catálogo digital interactivo, un sistema comunitario de recomendaciones (*likes* con corazones), promociones de ciclo y una bolsa de compras moderna tipo *luxury checkout* con formulario minimalista y confirmación directa por WhatsApp o en línea.
-2. **Hacia la consultora (Trastienda):** Administra el inventario en tiempo real con kardex físico, el abastecimiento de compras, ventas al contado y planes de crédito en cuotas, cobranzas con cálculo del tipo de cambio oficial del BCB y contabilidad formal por partida doble.
+2. **Hacia la consultora (Trastienda):** Administra el inventario en tiempo real con kardex físico, el abastecimiento de compras, ventas al contado y planes de crédito en cuotas, cobranzas y contabilidad formal por partida doble.
 
 > **Título académico:** *Sistema de Información Web para la Gestión Comercial y Financiera de un Emprendimiento de Venta por Catálogo.*  
 > **Nota:** Finora es un proyecto académico e independiente. No mantiene afiliación oficial con Natura Cosméticos ni con otras marcas comerciales utilizadas como caso de estudio.
@@ -46,7 +46,7 @@ El sistema implementa un control de acceso basado en roles con middlewares dedic
 
 | Rol | Middleware | Responsabilidad y alcance en el sistema |
 | :--- | :--- | :--- |
-| **Consultor (`CONSULTOR`)** | `rol.consultor` | **Propietario / Asesor principal del emprendimiento.** Posee acceso global: panel de control ejecutivo, reportes financieros y comerciales con exportación, configuración del tipo de cambio (Bs / USD con integración al BCB), módulo contable de partida doble, auditoría del sistema y administración exclusiva de usuarios. |
+| **Consultor (`CONSULTOR`)** | `rol.consultor` | **Propietario / Asesor principal del emprendimiento.** Posee acceso global: panel de control ejecutivo, reportes financieros y comerciales con exportación, módulo contable de partida doble, auditoría del sistema y administración exclusiva de usuarios. |
 | **Colaborador (`COLABORADOR`)** | `rol.operativo` | **Asistente operativo.** Acceso al panel operativo para la gestión diaria: catálogo de productos, categorías, proveedores, clientes, recepción de compras/abastecimiento, control de inventario (kardex y ajustes), pedidos (reserva y entrega), ventas y registro de pagos. No accede a reportes financieros confidenciales ni a la administración de usuarios. |
 | **Cliente (`CLIENTE`)** | `rol.cliente` | **Comprador final.** Acceso a la landing page pública, catálogo interactivo con conversión de moneda, sistema de me gusta (corazones), bolsa de compras para solicitar pedidos y portal privado (*Mi Cuenta*) para consultar su historial de pedidos y saldo de créditos. |
 
@@ -74,8 +74,7 @@ El sistema implementa un control de acceso basado en roles con middlewares dedic
 * **Kardex de movimientos:** Trazabilidad completa de ingresos (compras), salidas (ventas) y ajustes de stock.
 * **Ajustes justificados de inventario:** Regularización documentada por mermas, pérdidas o inventario físico.
 
-### 4. Finanzas, Cobranzas y Tipo de Cambio
-* **Tipo de cambio dinámico:** Consulta automatizada del tipo de cambio oficial ante el Banco Central de Bolivia (BCB) con tasa de contingencia (*fallback*) y posibilidad de ajuste manual por parte del Consultor.
+### 4. Finanzas y Cobranzas
 * **Gestión de cobranzas:** Registro de pagos aplicados directamente a cuotas específicas o al saldo general de créditos.
 
 ### 5. Contabilidad General por Partida Doble
@@ -116,7 +115,6 @@ El esquema de base de datos se encuentra completamente consolidado en sus migrac
 │   ├── POST /productos/{id}/like -> Votación reactiva comunitaria de 'Me Gusta'
 │   ├── GET  /carrito             -> Bolsa de compras y checkout directo
 │   ├── POST /carrito/pedido      -> Envío de pedido público
-│   ├── GET  /tipo-cambio         -> Consulta pública del tipo de cambio
 │   ├── GET  /login               -> Formulario de inicio de sesión
 │   └── POST /logout              -> Cierre de sesión seguro
 │
@@ -142,7 +140,6 @@ El esquema de base de datos se encuentra completamente consolidado en sus migrac
     ├── GET   /panel              -> Dashboard ejecutivo y analítica
     ├── GET   /panel/reportes     -> Reportes comerciales y financieros
     │   └── GET  /exportar        -> Exportación de datos
-    ├── PATCH /panel/tipo-cambio  -> Actualización del tipo de cambio
     └── CRUD  /panel/usuarios     -> Administración de accesos del sistema
 ```
 
@@ -169,7 +166,6 @@ El seeder inicial genera usuarios listos para pruebas en cada uno de los roles:
 | **Frontend** | **Blade Templates** | Renderizado del lado del servidor rápido y modular. |
 | **Estilos** | **Tailwind CSS v4** | Diseño responsivo moderno con `@tailwindcss/vite`. |
 | **Build Tool** | **Vite** | Empaquetado optimizado de assets en caliente (HMR). |
-| **Integraciones** | **API BCB** | Consulta automatizada del tipo de cambio oficial de Bolivia. |
 | **Metodología** | **Scrum** | Sprints, gestión de historias de usuario y desarrollo iterativo. |
 | **Control de versiones** | **Git & GitHub** | Control de código fuente y flujo colaborativo de ramas. |
 
@@ -191,7 +187,7 @@ finora/
 │   │   └── Requests/           # Validaciones de formularios (FormRequests)
 │   └── Models/                 # Modelos Eloquent y relaciones relacionales
 ├── config/
-│   └── finora.php              # Configuración de moneda, BCB y cuentas demo
+│   └── finora.php              # Configuración de moneda y cuentas demo
 ├── database/
 │   ├── migrations/             # Esquema consolidado de la base de datos (18 migraciones)
 │   └── seeders/                # Datos de prueba para catálogo y usuarios

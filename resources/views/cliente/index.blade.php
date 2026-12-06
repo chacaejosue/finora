@@ -126,7 +126,7 @@
                 <div class="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
                     <div>
                         <h2 id="orders-title" class="text-lg sm:text-xl font-extrabold text-[#0e1b2e]">Mis pedidos</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Consulta el estado o vuelve a pedir con un clic.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Pedidos recientes · consulta el estado o vuelve a pedir con un clic.</p>
                     </div>
                     <a href="{{ route('categorias') }}" class="text-xs font-bold text-[#00c1de] hover:underline shrink-0">Ver catálogo →</a>
                 </div>
