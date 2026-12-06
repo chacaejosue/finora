@@ -86,37 +86,69 @@
     <rect width="1600" height="520" fill="url(#glow-left)" />
     <rect width="1600" height="520" fill="url(#glow-right)" />
 
-    <!-- Halo sutil detrás del isotipo central -->
-    <circle cx="800" cy="210" r="180" fill="url(#glow-center)" />
+    <!-- Halo sutil detrás del isotipo central (respiración suave) -->
+    <circle cx="800" cy="210" r="180" fill="url(#glow-center)">
+      <animate attributeName="r" values="170;205;170" dur="6s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0.75;1;0.75" dur="6s" repeatCount="indefinite" />
+    </circle>
 
     <!-- 3. Ondas y curvas orgánicas de luz -->
     <path d="M -100 520 C 250 490, 480 340, 800 390 C 1120 440, 1340 300, 1720 340 L 1720 520 Z" fill="#ffffff" fill-opacity="0.30" />
-    <path d="M -80 390 C 220 350, 420 200, 750 260 C 1080 320, 1360 160, 1680 200" fill="none" stroke="url(#wave-stroke)" stroke-width="2.5" />
-    <path d="M -100 240 C 300 190, 620 60, 960 130 C 1300 200, 1460 70, 1720 90" fill="none" stroke="#bae6fd" stroke-width="1.8" stroke-opacity="0.4" />
+    <path d="M -80 390 C 220 350, 420 200, 750 260 C 1080 320, 1360 160, 1680 200" fill="none" stroke="url(#wave-stroke)" stroke-width="2.5" stroke-dasharray="14 10">
+      <animate attributeName="stroke-dashoffset" values="0;-48" dur="5s" repeatCount="indefinite" />
+    </path>
+    <path d="M -100 240 C 300 190, 620 60, 960 130 C 1300 200, 1460 70, 1720 90" fill="none" stroke="#bae6fd" stroke-width="1.8" stroke-opacity="0.4" stroke-dasharray="10 8">
+      <animate attributeName="stroke-dashoffset" values="0;36" dur="7s" repeatCount="indefinite" />
+    </path>
     <path d="M 100 520 C 350 420, 700 460, 1050 360 C 1350 280, 1500 340, 1700 260" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.6" />
 
-    <!-- 4. Destellos sutiles de luz / bokeh -->
-    <circle cx="270" cy="130" r="3" fill="#38bdf8" opacity="0.65" />
-    <circle cx="270" cy="130" r="8" fill="#bae6fd" opacity="0.25" />
-    <circle cx="160" cy="350" r="2.5" fill="#38bdf8" opacity="0.55" />
-    <circle cx="160" cy="350" r="6" fill="#bae6fd" opacity="0.2" />
-    <circle cx="1040" cy="100" r="3" fill="#0ea5e9" opacity="0.5" />
-    <circle cx="1040" cy="100" r="7" fill="#bae6fd" opacity="0.2" />
-    <circle cx="1470" cy="310" r="3.5" fill="#38bdf8" opacity="0.6" />
-    <circle cx="1470" cy="310" r="9" fill="#bae6fd" opacity="0.2" />
+    <!-- 4. Destellos sutiles de luz / bokeh animados -->
+    <circle cx="270" cy="130" r="3" fill="#38bdf8" opacity="0.65">
+      <animate attributeName="opacity" values="0.3;0.85;0.3" dur="4s" repeatCount="indefinite" />
+      <animate attributeName="cy" values="130;122;130" dur="4s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="270" cy="130" r="8" fill="#bae6fd" opacity="0.25">
+      <animate attributeName="r" values="7;12;7" dur="4s" repeatCount="indefinite" />
+      <animate attributeName="cy" values="130;122;130" dur="4s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="160" cy="350" r="2.5" fill="#38bdf8" opacity="0.55">
+      <animate attributeName="opacity" values="0.25;0.75;0.25" dur="5.5s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="160" cy="350" r="6" fill="#bae6fd" opacity="0.2">
+      <animate attributeName="r" values="5;10;5" dur="5.5s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="1040" cy="100" r="3" fill="#0ea5e9" opacity="0.5">
+      <animate attributeName="opacity" values="0.2;0.8;0.2" dur="4.8s" repeatCount="indefinite" />
+      <animate attributeName="cy" values="100;108;100" dur="4.8s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="1040" cy="100" r="7" fill="#bae6fd" opacity="0.2">
+      <animate attributeName="cy" values="100;108;100" dur="4.8s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="1470" cy="310" r="3.5" fill="#38bdf8" opacity="0.6">
+      <animate attributeName="opacity" values="0.3;0.85;0.3" dur="5.2s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="1470" cy="310" r="9" fill="#bae6fd" opacity="0.2">
+      <animate attributeName="r" values="8;13;8" dur="5.2s" repeatCount="indefinite" />
+    </circle>
 
-    <!-- 5. Marca de agua lateral (Isotipo gigante con curvas limpias) -->
-    <g transform="translate(1120, -50) scale(0.53)" fill="url(#watermark-grad)">
-      <path d="M 488 0 L 1056 0 C 1088 0, 1098 27, 1081 87 C 1046 177, 916 316, 798 316 L 350 316 C 216 316, 66 407, 0 543 C -4 297, 216 0, 488 0 Z" />
-      <path d="M 7 747 C 7 517, 186 439, 358 439 L 358 862 C 358 977, 276 1073, 149 1073 L 7 1073 Z" />
-      <path d="M 358 439 L 801 439 C 836 439, 851 462, 851 497 C 851 597, 746 723, 626 723 L 358 723 Z" />
+    <!-- 5. Marca de agua lateral (Isotipo gigante con flotación sutil) -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 0 -10; 0 0" dur="8s" repeatCount="indefinite" />
+      <g transform="translate(1120, -50) scale(0.53)" fill="url(#watermark-grad)">
+        <path d="M 488 0 L 1056 0 C 1088 0, 1098 27, 1081 87 C 1046 177, 916 316, 798 316 L 350 316 C 216 316, 66 407, 0 543 C -4 297, 216 0, 488 0 Z" />
+        <path d="M 7 747 C 7 517, 186 439, 358 439 L 358 862 C 358 977, 276 1073, 149 1073 L 7 1073 Z" />
+        <path d="M 358 439 L 801 439 C 836 439, 851 462, 851 497 C 851 597, 746 723, 626 723 L 358 723 Z" />
+      </g>
     </g>
 
-    <!-- 6. Isotipo de Finora con degradados enriquecidos y de alto contraste -->
-    <g transform="translate(740.7, 154.0) scale(0.108)">
-      <path d="M 488 0 L 1056 0 C 1088 0, 1098 27, 1081 87 C 1046 177, 916 316, 798 316 L 350 316 C 216 316, 66 407, 0 543 C -4 297, 216 0, 488 0 Z" fill="url(#finora-top)" />
-      <path d="M 7 747 C 7 517, 186 439, 358 439 L 358 862 C 358 977, 276 1073, 149 1073 L 7 1073 Z" fill="url(#finora-stem)" />
-      <path d="M 358 439 L 801 439 C 836 439, 851 462, 851 497 C 851 597, 746 723, 626 723 L 358 723 Z" fill="url(#finora-arm)" />
+    <!-- 6. Isotipo de Finora con degradados enriquecidos y flotación elegante -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 0 -8; 0 0" dur="5s" repeatCount="indefinite" />
+      <g transform="translate(740.7, 154.0) scale(0.108)">
+        <path d="M 488 0 L 1056 0 C 1088 0, 1098 27, 1081 87 C 1046 177, 916 316, 798 316 L 350 316 C 216 316, 66 407, 0 543 C -4 297, 216 0, 488 0 Z" fill="url(#finora-top)" />
+        <path d="M 7 747 C 7 517, 186 439, 358 439 L 358 862 C 358 977, 276 1073, 149 1073 L 7 1073 Z" fill="url(#finora-stem)" />
+        <path d="M 358 439 L 801 439 C 836 439, 851 462, 851 497 C 851 597, 746 723, 626 723 L 358 723 Z" fill="url(#finora-arm)" />
+      </g>
     </g>
 
     <!-- 7. Subtítulo oficial centrado debajo del isotipo -->
