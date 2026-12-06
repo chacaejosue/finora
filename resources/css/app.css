@@ -1464,6 +1464,18 @@ body.bg-finora-surface main table {
     scrollbar-width: none;
 }
 
+/*
+ * En escritorio los submenús se despliegan fuera de la barra de navegación.
+ * El desplazamiento horizontal del <nav> los recortaba verticalmente, por lo
+ * que se conserva el comportamiento responsive del móvil y se permite que
+ * los menús hover sobresalgan en la vista desktop.
+ */
+@media (min-width: 768px) {
+    #panelNavbarContainer nav {
+        overflow: visible;
+    }
+}
+
 #panelNavbarContainer nav::-webkit-scrollbar {
     display: none;
 }

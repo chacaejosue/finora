@@ -157,6 +157,7 @@ Route::middleware(['auth', 'rol.consultor'])->prefix('contabilidad')->name('cont
     Route::post('/mapeo-cuentas', [ContabilidadController::class, 'updateMapeoCuentas'])->name('mapeo-cuentas.update');
     Route::get('/configuracion-empresa', [ContabilidadController::class, 'configuracionEmpresa'])->name('configuracion-empresa');
     Route::post('/configuracion-empresa', [ContabilidadController::class, 'updateConfiguracionEmpresa'])->name('configuracion-empresa.update');
+    Route::post('/configuracion-empresa/firma', [ContabilidadController::class, 'updateFirma'])->name('configuracion-empresa.firma');
     Route::get('/periodos', [ContabilidadController::class, 'periodos'])->name('periodos');
     Route::patch('/periodos/{periodo}/toggle', [ContabilidadController::class, 'togglePeriodo'])->name('periodos.toggle');
 });
