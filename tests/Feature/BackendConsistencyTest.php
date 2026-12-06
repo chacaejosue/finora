@@ -9,6 +9,7 @@ use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\Usuario;
 use App\Models\Venta;
+use Database\Seeders\ContabilidadBoliviaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -25,7 +26,7 @@ class BackendConsistencyTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Panel del Colaborador');
-        $response->assertSee('Operaciones disponibles');
+        $response->assertSee('Ventas');
     }
 
     public function test_colaborador_no_puede_acceder_a_contabilidad_ni_ajustar_inventario_ni_anular_ventas(): void
@@ -58,7 +59,7 @@ class BackendConsistencyTest extends TestCase
     public function test_consultor_puede_ver_todas_las_vistas_de_contabilidad(): void
     {
         $consultor = $this->crearUsuario('CONSULTOR', 'consultor.contabilidad@finora.test');
-        (new \Database\Seeders\ContabilidadBoliviaSeeder())->run();
+        (new ContabilidadBoliviaSeeder)->run();
 
         $this->actingAs($consultor)->get(route('contabilidad.index'))->assertStatus(200);
         $this->actingAs($consultor)->get(route('contabilidad.balance-apertura'))->assertStatus(200);
@@ -96,7 +97,7 @@ class BackendConsistencyTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Mis pedidos');
-        $response->assertSee('Pedidos recientes');
+        $response->assertSee('Consulta tus pedidos, compras y saldo pendiente.');
         $response->assertSee('Pedido #1');
     }
 
