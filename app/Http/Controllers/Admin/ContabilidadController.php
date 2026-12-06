@@ -986,6 +986,41 @@ class ContabilidadController extends Controller
     }
 
     /**
+     * Actualiza una sola firma oficial desde un reporte contable.
+     */
+    public function updateFirma(Request $request)
+    {
+        $validated = $request->validate([
+            'tipo_firma' => ['required', Rule::in(['propietario', 'contador'])],
+            'firma' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+        ]);
+
+        $registro = ConfiguracionEmpresa::first() ?? new ConfiguracionEmpresa();
+        $columna = $validated['tipo_firma'] . '_firma_path';
+
+        if ($registro->{$columna}) {
+            Storage::disk('public')->delete($registro->{$columna});
+        }
+
+        $registro->{$columna} = $request->file('firma')->store('firmas', 'public');
+        $registro->save();
+
+        $config = ConfiguracionEmpresa::obtenerActiva();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'url' => $validated['tipo_firma'] === 'contador'
+                    ? $config['contador_firma_url']
+                    : $config['propietario_firma_url'],
+                'mensaje' => 'Firma actualizada correctamente.',
+            ]);
+        }
+
+        return back()->with('exito', 'Firma actualizada correctamente.');
+    }
+
+    /**
      * Gestión de los 12 Períodos Contables de la gestión (Abierto / Cerrado).
      */
     public function periodos(Request $request)

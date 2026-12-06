@@ -513,7 +513,7 @@ if (!window.__finoraPasswordToggleBound) {
 
 document.addEventListener('DOMContentLoaded', () => {
     // Evitar cualquier duplicación del botón de cambio de tema (luna/sol)
-    if (document.querySelector('.finora-theme-toggle')) {
+    if (document.querySelector('.finora-theme-toggle:not(.hidden)')) {
         return;
     }
 

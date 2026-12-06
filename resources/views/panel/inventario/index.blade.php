@@ -58,10 +58,27 @@
             </div>
         </div>
 
-        <form method="GET" action="{{ route('panel.inventario.index') }}" class="finora-filter-bar bg-white p-4 rounded-2xl border border-slate-200/80 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-            <div class="sm:col-span-2">
+        <form method="GET" action="{{ route('panel.inventario.index') }}" class="finora-filter-bar bg-white p-4 rounded-2xl border border-slate-200/80 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div class="sm:col-span-2 lg:col-span-2">
                 <label for="search" class="block text-xs font-bold text-finora-navy mb-1">Buscar por producto o código</label>
                 <input type="text" id="search" name="search" value="{{ request('search') }}" placeholder="Ej. Ekos o NAT-001" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
+            </div>
+            <div>
+                <label for="ciclo" class="block text-xs font-bold text-finora-navy mb-1">Ciclo</label>
+                <input type="text" id="ciclo" name="ciclo" value="{{ request('ciclo') }}" placeholder="Ej. 16" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
+            </div>
+            <div>
+                <label for="lote" class="block text-xs font-bold text-finora-navy mb-1">Lote</label>
+                <input type="text" id="lote" name="lote" value="{{ request('lote') }}" placeholder="Código de lote" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
+            </div>
+            <div>
+                <label for="vencimiento" class="block text-xs font-bold text-finora-navy mb-1">Vencimiento</label>
+                <select id="vencimiento" name="vencimiento" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
+                    <option value="">Todos</option>
+                    <option value="proximos" @selected(request('vencimiento') === 'proximos')>Próximos 90 días</option>
+                    <option value="vencidos" @selected(request('vencimiento') === 'vencidos')>Vencidos</option>
+                    <option value="sin_fecha" @selected(request('vencimiento') === 'sin_fecha')>Sin fecha</option>
+                </select>
             </div>
             <div class="flex gap-2">
                 <button type="submit" class="w-full py-2 px-3 bg-finora-navy text-white text-xs font-semibold rounded-xl hover:bg-finora-dark transition-colors inline-flex items-center justify-center gap-1">
@@ -82,6 +99,7 @@
                             <th class="py-3.5 px-4 text-center">Stock Físico</th>
                             <th class="py-3.5 px-4 text-center">Reservado</th>
                             <th class="py-3.5 px-4 text-center">Disponible</th>
+                            <th class="py-3.5 px-4">Lotes</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-finora-navy">
@@ -101,10 +119,40 @@
                                         {{ $prod->stock_disponible }}
                                     </span>
                                 </td>
+                                <td class="py-3 px-4 min-w-[280px]">
+                                    @if ($prod->lotesInventario->isNotEmpty())
+                                        <details class="group">
+                                            <summary class="cursor-pointer list-none inline-flex items-center gap-1 text-[11px] font-extrabold text-finora-blue">
+                                                <span class="material-symbols-outlined text-sm">inventory_2</span>
+                                                Ver {{ $prod->lotesInventario->count() }} lote(s)
+                                            </summary>
+                                            <div class="mt-2 space-y-1.5">
+                                                @foreach ($prod->lotesInventario as $lote)
+                                                    @php $alertaLote = $lote->alerta_vencimiento; @endphp
+                                                    <div class="rounded-lg border border-slate-200 bg-slate-50 p-2 text-[10px]">
+                                                        <div class="flex items-center justify-between gap-2 font-bold text-slate-700">
+                                                            <span class="truncate" title="{{ $lote->codigo_lote }}">{{ $lote->codigo_lote }}</span>
+                                                            <span class="shrink-0 text-emerald-700">{{ $lote->cantidad_disponible }} disp.</span>
+                                                        </div>
+                                                        <div class="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-slate-500">
+                                                            <span>Ciclo: {{ $lote->ciclo_natura ?: 'No informado' }}</span>
+                                                            <span>Vence: {{ $lote->etiqueta_vencimiento }}</span>
+                                                        </div>
+                                                        @if($alertaLote)
+                                                            <span class="mt-1 inline-flex rounded-full px-1.5 py-0.5 font-extrabold {{ $alertaLote === 'VENCIDO' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800' }}">{{ $alertaLote }}</span>
+                                                        @endif
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </details>
+                                    @else
+                                        <span class="text-[10px] text-slate-400">Sin lotes registrados</span>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-finora-subtle">
+                                <td colspan="7" class="py-8 text-center text-finora-subtle">
                                     <span class="material-symbols-outlined text-3xl text-slate-300 block mb-1">inventory</span>
                                     <span>No se encontraron productos en el inventario.</span>
                                 </td>

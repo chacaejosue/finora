@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\VentaRequest;
 use App\Models\DetalleVenta;
 use App\Models\MovimientoInventario;
+use App\Models\LoteInventario;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\Producto;
@@ -246,22 +247,74 @@ class VentaController extends Controller
 
             $venta->update(['estado' => 'CONFIRMADA']);
 
-            // Generar salidas de inventario evitando duplicados (congelando el CPP histórico)
+            // Generar salidas por lote usando FEFO. Los vencidos se advierten en
+            // Existencias, pero por ahora no bloquean la venta.
             foreach ($venta->detalles as $det) {
                 $yaExisteMovimiento = MovimientoInventario::where('detalle_venta_id', $det->id)->exists();
                 if (! $yaExisteMovimiento) {
-                    $costoCpp = round((float) ($det->producto?->costo_promedio ?? 0), 2);
-                    MovimientoInventario::create([
-                        'producto_id' => $det->producto_id,
-                        'registrado_por_usuario_id' => $request->user()->id,
-                        'detalle_venta_id' => $det->id,
-                        'tipo' => 'SALIDA_VENTA',
-                        'cantidad' => -1 * abs($det->cantidad),
-                        'costo_unitario' => $costoCpp,
-                        'costo_total' => round(abs($det->cantidad) * $costoCpp, 2),
-                        'fecha' => now(),
-                        'observacion' => "Salida por confirmación de venta #{$venta->id}",
-                    ]);
+                    $cantidadPendiente = abs((int) $det->cantidad);
+                    $stockActual = (int) MovimientoInventario::where('producto_id', $det->producto_id)->sum('cantidad');
+                    $lotes = LoteInventario::where('producto_id', $det->producto_id)
+                        ->where('cantidad_disponible', '>', 0)
+                        ->orderByRaw('fecha_vencimiento IS NULL')
+                        ->orderBy('fecha_vencimiento')
+                        ->orderBy('id')
+                        ->lockForUpdate()
+                        ->get();
+
+                    if ($lotes->isEmpty() && $stockActual > 0) {
+                        $lotes = collect([LoteInventario::create([
+                            'producto_id' => $det->producto_id,
+                            'codigo_lote' => 'LOTE-AUTO-'.str_pad((string) $det->producto_id, 5, '0', STR_PAD_LEFT),
+                            'tipo_lote' => 'INTERNO',
+                            'cantidad_inicial' => $stockActual,
+                            'cantidad_disponible' => $stockActual,
+                            'costo_unitario' => round((float) ($det->producto?->costo_promedio ?? 0), 2),
+                            'estado' => 'DISPONIBLE',
+                            'observaciones' => 'Lote interno generado para existencias anteriores.',
+                        ])]);
+                    }
+
+                    $costoTotalVenta = 0;
+                    foreach ($lotes as $lote) {
+                        if ($cantidadPendiente <= 0) break;
+
+                        $cantidadSalida = min($cantidadPendiente, (int) $lote->cantidad_disponible);
+                        if ($cantidadSalida <= 0) continue;
+
+                        $costoUnitario = round((float) $lote->costo_unitario, 2);
+                        MovimientoInventario::create([
+                            'producto_id' => $det->producto_id,
+                            'lote_inventario_id' => $lote->id,
+                            'registrado_por_usuario_id' => $request->user()->id,
+                            'detalle_venta_id' => $det->id,
+                            'tipo' => 'SALIDA_VENTA',
+                            'cantidad' => -1 * $cantidadSalida,
+                            'costo_unitario' => $costoUnitario,
+                            'costo_total' => round($cantidadSalida * $costoUnitario, 2),
+                            'fecha' => now(),
+                            'observacion' => "Salida por confirmación de venta #{$venta->id} · Lote {$lote->codigo_lote}",
+                        ]);
+
+                        $lote->decrement('cantidad_disponible', $cantidadSalida);
+                        $lote->refresh();
+                        if ($lote->cantidad_disponible <= 0) {
+                            $lote->update(['estado' => 'AGOTADO']);
+                        }
+
+                        $costoTotalVenta += $cantidadSalida * $costoUnitario;
+                        $cantidadPendiente -= $cantidadSalida;
+                    }
+
+                    if ($cantidadPendiente > 0) {
+                        throw ValidationException::withMessages([
+                            'stock' => "No se pudo asignar el lote completo para la venta #{$venta->id}.",
+                        ]);
+                    }
+
+                    if ($det->cantidad > 0) {
+                        $det->update(['costo_unitario' => round($costoTotalVenta / $det->cantidad, 2)]);
+                    }
                 }
             }
 
@@ -338,24 +391,45 @@ class VentaController extends Controller
             if ($eraConfirmada) {
                 // Registrar reverso en movimientos de inventario preservando el costo histórico
                 foreach ($venta->detalles as $det) {
-                    $salidaOriginal = MovimientoInventario::where('detalle_venta_id', $det->id)
+                    $salidasOriginales = MovimientoInventario::where('detalle_venta_id', $det->id)
                         ->where('tipo', 'SALIDA_VENTA')
-                        ->first();
-                    $costoCpp = $salidaOriginal && (float) $salidaOriginal->costo_unitario > 0
-                        ? (float) $salidaOriginal->costo_unitario
-                        : round((float) ($det->producto?->costo_promedio ?? 0), 2);
+                        ->get();
 
-                    MovimientoInventario::create([
-                        'producto_id' => $det->producto_id,
-                        'registrado_por_usuario_id' => auth()->id(),
-                        'detalle_venta_id' => $det->id,
-                        'tipo' => 'REVERSO',
-                        'cantidad' => abs($det->cantidad),
-                        'costo_unitario' => $costoCpp,
-                        'costo_total' => round(abs($det->cantidad) * $costoCpp, 2),
-                        'fecha' => now(),
-                        'observacion' => "Reverso por anulación de venta #{$venta->id}",
-                    ]);
+                    foreach ($salidasOriginales as $salidaOriginal) {
+                        $costoUnitario = round((float) $salidaOriginal->costo_unitario, 2);
+                        MovimientoInventario::create([
+                            'producto_id' => $det->producto_id,
+                            'lote_inventario_id' => $salidaOriginal->lote_inventario_id,
+                            'registrado_por_usuario_id' => auth()->id(),
+                            'detalle_venta_id' => $det->id,
+                            'tipo' => 'REVERSO',
+                            'cantidad' => abs($salidaOriginal->cantidad),
+                            'costo_unitario' => $costoUnitario,
+                            'costo_total' => round(abs($salidaOriginal->cantidad) * $costoUnitario, 2),
+                            'fecha' => now(),
+                            'observacion' => "Reverso por anulación de venta #{$venta->id} · Lote ".($salidaOriginal->loteInventario?->codigo_lote ?? 'anterior'),
+                        ]);
+
+                        if ($salidaOriginal->lote_inventario_id) {
+                            LoteInventario::whereKey($salidaOriginal->lote_inventario_id)->increment('cantidad_disponible', abs($salidaOriginal->cantidad));
+                            LoteInventario::whereKey($salidaOriginal->lote_inventario_id)->update(['estado' => 'DISPONIBLE']);
+                        }
+                    }
+
+                    if ($salidasOriginales->isEmpty()) {
+                        $costoUnitario = round((float) ($det->producto?->costo_promedio ?? 0), 2);
+                        MovimientoInventario::create([
+                            'producto_id' => $det->producto_id,
+                            'registrado_por_usuario_id' => auth()->id(),
+                            'detalle_venta_id' => $det->id,
+                            'tipo' => 'REVERSO',
+                            'cantidad' => abs($det->cantidad),
+                            'costo_unitario' => $costoUnitario,
+                            'costo_total' => round(abs($det->cantidad) * $costoUnitario, 2),
+                            'fecha' => now(),
+                            'observacion' => "Reverso por anulación de venta #{$venta->id}",
+                        ]);
+                    }
                 }
 
                 // Revertir los asientos contables aprobados vinculados a la venta

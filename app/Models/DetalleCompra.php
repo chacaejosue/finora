@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DetalleCompra extends Model
 {
@@ -14,6 +15,7 @@ class DetalleCompra extends Model
         'producto_id',
         'cantidad',
         'costo_unitario',
+        'ciclo_natura',
     ];
 
     protected function casts(): array
@@ -32,6 +34,11 @@ class DetalleCompra extends Model
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class, 'producto_id');
+    }
+
+    public function lotesInventario(): HasMany
+    {
+        return $this->hasMany(LoteInventario::class, 'detalle_compra_id');
     }
 
     public function getSubtotalAttribute(): float

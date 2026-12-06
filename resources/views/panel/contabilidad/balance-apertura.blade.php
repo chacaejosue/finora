@@ -291,7 +291,12 @@
                     <!-- 1. Firma Profesional Contable -->
                     <div class="flex flex-col items-center">
                         <div class="relative h-16 w-52 flex items-end justify-center mb-1">
-                            <img src="{{ $empresaConfig['contador_firma_url'] }}" alt="Firma Asesor Contable" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                            <button type="button" onclick="abrirModalFirmaBalance('contador')" class="group relative flex h-16 w-52 items-center justify-center rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-finora-blue focus:ring-offset-2 print:pointer-events-none" title="Clic para subir o cambiar la firma del asesor contable">
+                                <img id="balanceFirmaContador" src="{{ $empresaConfig['contador_firma_url'] }}" alt="Firma Asesor Contable. Clic para subir o cambiar" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs transition-transform group-hover:scale-105"/>
+                                <span class="absolute bottom-0 right-0 inline-flex items-center gap-1 rounded-full bg-finora-blue px-2 py-1 text-[10px] font-extrabold text-white shadow-md print:hidden">
+                                    <span class="material-symbols-outlined text-sm">upload</span>
+                                </span>
+                            </button>
                         </div>
                         <div class="border-b border-slate-400 w-52 mb-2"></div>
                         <div class="w-full max-w-[240px]">
@@ -315,7 +320,12 @@
                     <!-- 2. Firma {{ $empresaConfig['es_unipersonal'] ? 'Propietaria / Titular' : 'Representante Legal' }} -->
                     <div class="flex flex-col items-center">
                         <div class="relative h-16 w-52 flex items-end justify-center mb-1">
-                            <img src="{{ $empresaConfig['propietario_firma_url'] }}" alt="Firma Titular" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs"/>
+                            <button type="button" onclick="abrirModalFirmaBalance('propietario')" class="group relative flex h-16 w-52 items-center justify-center rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-finora-blue focus:ring-offset-2 print:pointer-events-none" title="Clic para subir o cambiar la firma del titular">
+                                <img id="balanceFirmaPropietario" src="{{ $empresaConfig['propietario_firma_url'] }}" alt="Firma Titular. Clic para subir o cambiar" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs transition-transform group-hover:scale-105"/>
+                                <span class="absolute bottom-0 right-0 inline-flex items-center gap-1 rounded-full bg-finora-blue px-2 py-1 text-[10px] font-extrabold text-white shadow-md print:hidden">
+                                    <span class="material-symbols-outlined text-sm">upload</span>
+                                </span>
+                            </button>
                         </div>
                         <div class="border-b border-slate-400 w-52 mb-2"></div>
                         <div class="w-full max-w-[240px]">
@@ -354,9 +364,50 @@
                     </button>
                 </div>
             </div>
-        @endif
+    @endif
 
     </main>
+
+    <div id="modalFirmaBalance" class="fixed inset-0 z-[10000] hidden items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalFirmaBalanceTitulo">
+        <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-3 shadow-2xl sm:p-5">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-finora-blue">Firma del balance</p>
+                    <h2 id="modalFirmaBalanceTitulo" class="mt-1 font-heading text-lg font-extrabold text-finora-navy">Subir firma</h2>
+                    <p class="mt-1 text-xs text-slate-500">La imagen se guardará para este balance y los reportes financieros.</p>
+                </div>
+            </div>
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
+                    <span class="material-symbols-outlined text-4xl text-finora-blue">draw</span>
+                    <p class="mt-2 text-xs font-extrabold text-finora-navy">Firma en papel blanco</p>
+                </div>
+                <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
+                    <span class="material-symbols-outlined text-4xl text-finora-blue">photo_camera</span>
+                    <p class="mt-2 text-xs font-extrabold text-finora-navy">Foto desde arriba</p>
+                </div>
+                <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
+                    <span class="material-symbols-outlined text-4xl text-finora-blue">upload</span>
+                    <p class="mt-2 text-xs font-extrabold text-finora-navy">Sube la imagen</p>
+                </div>
+            </div>
+            <div id="zonaArrastreFirmaBalance" class="mt-4 rounded-2xl border-2 border-dashed border-cyan-300 bg-cyan-50/40 p-4 text-center transition-colors hover:bg-cyan-50">
+                <span class="material-symbols-outlined text-5xl text-finora-blue">cloud_upload</span>
+                <p class="mt-2 text-sm font-extrabold text-finora-navy">Arrastra tu firma aquí</p>
+                <p class="mt-1 text-xs text-slate-500">o selecciona una imagen desde tu dispositivo</p>
+                <button type="button" onclick="document.getElementById('modalFirmaBalanceInput').click()" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-finora-blue px-4 py-2.5 text-xs font-extrabold text-white hover:bg-blue-700">
+                    <span class="material-symbols-outlined text-base">folder_open</span> Seleccionar imagen
+                </button>
+                <input id="modalFirmaBalanceInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"/>
+                <input id="modalFirmaBalanceToken" type="hidden" value="{{ csrf_token() }}"/>
+                <p class="mt-3 text-[10px] font-semibold text-slate-400">PNG, JPG, JPEG o WebP · máximo 2 MB</p>
+            </div>
+            <div id="modalFirmaBalanceEstado" class="mt-3 hidden rounded-xl px-3 py-2 text-xs font-semibold"></div>
+            <div class="mt-4 flex justify-end">
+                <button type="button" onclick="cerrarModalFirmaBalance()" class="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100">Cerrar</button>
+            </div>
+        </div>
+    </div>
 
     @include('partials.panel-footer')
 
@@ -566,6 +617,123 @@
 
     <script>
         let indicePartida = 2;
+        let firmaBalanceTipo = null;
+
+        function abrirModalFirmaBalance(tipo) {
+            firmaBalanceTipo = tipo;
+            document.getElementById('modalFirmaBalanceTitulo').textContent = tipo === 'contador'
+                ? 'Subir firma del asesor contable'
+                : 'Subir firma del propietario o representante legal';
+            document.getElementById('modalFirmaBalanceInput').value = '';
+            const estado = document.getElementById('modalFirmaBalanceEstado');
+            estado.className = 'mt-3 hidden rounded-xl px-3 py-2 text-xs font-semibold';
+            const modal = document.getElementById('modalFirmaBalance');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function cerrarModalFirmaBalance() {
+            const modal = document.getElementById('modalFirmaBalance');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            firmaBalanceTipo = null;
+        }
+
+        function mostrarEstadoFirmaBalance(texto, error = false) {
+            const estado = document.getElementById('modalFirmaBalanceEstado');
+            estado.textContent = texto;
+            estado.className = error
+                ? 'mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700'
+                : 'mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700';
+        }
+
+        function prepararFirmaBalance(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+                reader.onload = event => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('La imagen no es válida.'));
+                    img.onload = () => {
+                        const maxW = 700;
+                        const scale = img.width > maxW ? maxW / img.width : 1;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(img.width * scale));
+                        canvas.height = Math.max(1, Math.round(img.height * scale));
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        const data = imageData.data;
+                        const umbral = 205;
+
+                        for (let i = 0; i < data.length; i += 4) {
+                            const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                            if (lum >= umbral) {
+                                data[i + 3] = 0;
+                            } else if (lum >= umbral - 35) {
+                                data[i + 3] = Math.round(data[i + 3] * ((umbral - lum) / 35));
+                            }
+                        }
+
+                        ctx.putImageData(imageData, 0, 0);
+                        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo procesar la imagen.')), 'image/png');
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function procesarFirmaBalance(file) {
+            if (!file || !firmaBalanceTipo) return;
+            const tipos = ['image/png', 'image/jpeg', 'image/webp'];
+            if (!tipos.includes(file.type) || file.size > 2 * 1024 * 1024) {
+                mostrarEstadoFirmaBalance('Selecciona una imagen PNG, JPG o WebP de máximo 2 MB.', true);
+                return;
+            }
+
+            mostrarEstadoFirmaBalance('Procesando y guardando la firma…');
+            try {
+                const blob = await prepararFirmaBalance(file);
+                const datos = new FormData();
+                datos.append('_token', document.getElementById('modalFirmaBalanceToken').value);
+                datos.append('tipo_firma', firmaBalanceTipo);
+                datos.append('firma', blob, `firma-${firmaBalanceTipo}.png`);
+
+                const respuesta = await fetch(@json(route('contabilidad.configuracion-empresa.firma')), {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: datos,
+                });
+                const resultado = await respuesta.json();
+                if (!respuesta.ok) throw new Error(resultado.message || 'No se pudo guardar la firma.');
+
+                const imagen = document.getElementById(firmaBalanceTipo === 'contador' ? 'balanceFirmaContador' : 'balanceFirmaPropietario');
+                imagen.src = `${resultado.url}${resultado.url.includes('?') ? '&' : '?'}v=${Date.now()}`;
+                mostrarEstadoFirmaBalance('Firma guardada correctamente.');
+                setTimeout(cerrarModalFirmaBalance, 900);
+            } catch (error) {
+                mostrarEstadoFirmaBalance(error.message || 'No se pudo guardar la firma.', true);
+            }
+        }
+
+        document.getElementById('modalFirmaBalanceInput').addEventListener('change', event => procesarFirmaBalance(event.target.files[0]));
+        const zonaArrastreFirmaBalance = document.getElementById('zonaArrastreFirmaBalance');
+        ['dragenter', 'dragover'].forEach(nombre => zonaArrastreFirmaBalance.addEventListener(nombre, event => {
+            event.preventDefault();
+            zonaArrastreFirmaBalance.classList.add('bg-cyan-100');
+        }));
+        ['dragleave', 'drop'].forEach(nombre => zonaArrastreFirmaBalance.addEventListener(nombre, event => {
+            event.preventDefault();
+            zonaArrastreFirmaBalance.classList.remove('bg-cyan-100');
+        }));
+        zonaArrastreFirmaBalance.addEventListener('drop', event => procesarFirmaBalance(event.dataTransfer.files[0]));
+        document.getElementById('modalFirmaBalance').addEventListener('click', event => {
+            if (event.target.id === 'modalFirmaBalance') cerrarModalFirmaBalance();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') cerrarModalFirmaBalance();
+        });
 
         // ==========================================
         // CONTROL Y VALIDACIÓN DE NIT BOLIVIA (SIN)

@@ -12,6 +12,7 @@ class MovimientoInventario extends Model
 
     protected $fillable = [
         'producto_id',
+        'lote_inventario_id',
         'registrado_por_usuario_id',
         'detalle_compra_id',
         'detalle_venta_id',
@@ -36,6 +37,11 @@ class MovimientoInventario extends Model
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class, 'producto_id');
+    }
+
+    public function loteInventario(): BelongsTo
+    {
+        return $this->belongsTo(LoteInventario::class, 'lote_inventario_id');
     }
 
     public function registradoPor(): BelongsTo

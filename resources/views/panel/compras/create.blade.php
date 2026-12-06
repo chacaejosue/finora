@@ -145,6 +145,10 @@
                                     <input type="number" step="0.01" min="0" name="detalles[0][costo_unitario]" value="0.00" required class="input-costo-bob w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-finora-navy outline-none">
                                     <p class="mt-1 text-[10px] text-finora-subtle">Precio final pagado a Natura en Bs.</p>
                                 </div>
+                                <div class="sm:col-span-3">
+                                    <label class="block text-[10px] font-bold text-finora-subtle mb-1">Ciclo Natura previsto</label>
+                                    <input type="text" name="detalles[0][ciclo_natura]" placeholder="Ej. 16" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -292,11 +296,15 @@
                             <label class="block text-[10px] font-bold text-finora-subtle mb-1">Cantidad</label>
                             <input type="number" min="1" name="detalles[${itemIdx}][cantidad]" value="1" required class="input-cantidad w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
                         </div>
-                        <div class="sm:col-span-3">
-                            <label class="block text-[10px] font-bold text-finora-subtle mb-1">Costo Unitario (Bs) *</label>
-                            <input type="number" step="0.01" min="0" name="detalles[${itemIdx}][costo_unitario]" value="0.00" required class="input-costo-bob w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-finora-navy outline-none">
-                            <p class="mt-1 text-[10px] text-finora-subtle">Precio final pagado a Natura en Bs.</p>
-                        </div>
+                            <div class="sm:col-span-3">
+                                <label class="block text-[10px] font-bold text-finora-subtle mb-1">Costo Unitario (Bs) *</label>
+                                <input type="number" step="0.01" min="0" name="detalles[${itemIdx}][costo_unitario]" value="0.00" required class="input-costo-bob w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-finora-navy outline-none">
+                                <p class="mt-1 text-[10px] text-finora-subtle">Precio final pagado a Natura en Bs.</p>
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="block text-[10px] font-bold text-finora-subtle mb-1">Ciclo Natura previsto</label>
+                                <input type="text" name="detalles[${itemIdx}][ciclo_natura]" placeholder="Ej. 16" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
+                            </div>
                     </div>
                 `;
                 container.appendChild(div);

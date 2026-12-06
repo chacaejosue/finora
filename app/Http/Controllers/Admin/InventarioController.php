@@ -13,7 +13,7 @@ class InventarioController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Producto::with(['categoria', 'proveedor'])
+        $query = Producto::with(['categoria', 'proveedor', 'lotesInventario' => fn ($q) => $q->orderByRaw('fecha_vencimiento IS NULL')->orderBy('fecha_vencimiento')->orderBy('id')])
             ->withSum('movimientosInventario as stock_fisico_calc', 'cantidad')
             ->selectSub(
                 \App\Models\DetallePedido::selectRaw('COALESCE(SUM(cantidad_reservada), 0)')
@@ -31,6 +31,22 @@ class InventarioController extends Controller
                 $q->where('nombre', 'like', "%{$search}%")
                     ->orWhere('codigo', 'like', "%{$search}%");
             });
+        }
+
+        if ($request->filled('ciclo')) {
+            $query->whereHas('lotesInventario', fn ($q) => $q->where('ciclo_natura', $request->input('ciclo')));
+        }
+
+        if ($request->filled('lote')) {
+            $query->whereHas('lotesInventario', fn ($q) => $q->where('codigo_lote', 'like', '%'.$request->input('lote').'%'));
+        }
+
+        if ($request->input('vencimiento') === 'vencidos') {
+            $query->whereHas('lotesInventario', fn ($q) => $q->whereNotNull('fecha_vencimiento')->whereDate('fecha_vencimiento', '<', now()->toDateString()));
+        } elseif ($request->input('vencimiento') === 'proximos') {
+            $query->whereHas('lotesInventario', fn ($q) => $q->whereBetween('fecha_vencimiento', [now()->toDateString(), now()->addDays(90)->toDateString()]));
+        } elseif ($request->input('vencimiento') === 'sin_fecha') {
+            $query->whereHas('lotesInventario', fn ($q) => $q->whereNull('fecha_vencimiento'));
         }
 
         $productos = $query->orderBy('nombre')->paginate(15)->withQueryString();

@@ -190,7 +190,7 @@
                 <input name="buscar" id="headerSearchInput" value="{{ request('buscar') }}" class="w-full pl-10 pr-4 py-2 text-xs lg:text-sm leading-normal bg-slate-50 border border-slate-200/80 rounded-full focus:outline-none focus:ring-2 focus:ring-finora-cyan focus:border-transparent text-slate-700 placeholder-slate-400" placeholder="Buscar producto o código..." type="search">
             </form>
 
-            <span class="theme-toggle-slot hidden" aria-hidden="true"></span>
+            <span class="theme-toggle-slot" aria-hidden="true"></span>
 
             <!-- Account Profile Link -->
             @auth

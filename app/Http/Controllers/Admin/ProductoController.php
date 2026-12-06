@@ -8,6 +8,7 @@ use App\Models\Asiento;
 use App\Models\Categoria;
 use App\Models\DetallePedido;
 use App\Models\MovimientoInventario;
+use App\Models\LoteInventario;
 use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Services\ServicioImagenProducto;
@@ -134,8 +135,20 @@ class ProductoController extends Controller
         $producto = Producto::create($datos);
 
         if ($stockInicial > 0) {
+            $lote = LoteInventario::create([
+                'producto_id' => $producto->id,
+                'codigo_lote' => 'LOTE-INICIAL-'.str_pad((string) $producto->id, 5, '0', STR_PAD_LEFT),
+                'tipo_lote' => 'INTERNO',
+                'cantidad_inicial' => $stockInicial,
+                'cantidad_disponible' => $stockInicial,
+                'costo_unitario' => $costoInicial,
+                'estado' => 'DISPONIBLE',
+                'observaciones' => 'Saldo inicial de existencias al comenzar el uso de Finora',
+            ]);
+
             MovimientoInventario::create([
                 'producto_id' => $producto->id,
+                'lote_inventario_id' => $lote->id,
                 'registrado_por_usuario_id' => $request->user()?->id,
                 'tipo' => 'SALDO_INICIAL',
                 'cantidad' => $stockInicial,

@@ -76,49 +76,6 @@
             </div>
         @endif
 
-        <!-- Plantilla animada de instrucciones para digitalizar firmas -->
-        <section class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs">
-            <div class="flex items-center gap-2 mb-4">
-                <span class="material-symbols-outlined text-finora-blue">auto_fix_high</span>
-                <h2 class="font-heading font-extrabold text-sm text-finora-navy">Guía Rápida para Digitalizar tu Firma con Fondo Transparente</h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 flex items-center gap-4">
-                    <div class="w-16 h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 shadow-xs">
-                        <svg viewBox="0 0 80 40" class="w-14 h-9">
-                            <path d="M10 28 C18 8, 28 34, 38 14 C46 28, 56 12, 70 22" fill="none" stroke="#0e1b2e" stroke-width="2.5" stroke-linecap="round" class="anim-draw"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="text-[11px] font-extrabold text-finora-blue uppercase">1. Firma en Hoja Blanca</div>
-                        <p class="text-[11px] text-slate-600 mt-0.5">Usa bolígrafo o marcador oscuro sobre papel blanco liso sin rayas ni cuadrícula.</p>
-                    </div>
-                </div>
-                <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 flex items-center gap-4">
-                    <div class="w-16 h-14 rounded-xl bg-white border border-slate-200 relative overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
-                        <span class="material-symbols-outlined text-slate-400 text-2xl">photo_camera</span>
-                        <div class="absolute inset-x-1 top-1 h-0.5 bg-finora-cyan anim-scan"></div>
-                    </div>
-                    <div>
-                        <div class="text-[11px] font-extrabold text-finora-blue uppercase">2. Foto con Buena Luz</div>
-                        <p class="text-[11px] text-slate-600 mt-0.5">Toma una foto nítida desde arriba evitando sombras fuertes sobre el papel.</p>
-                    </div>
-                </div>
-                <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 flex items-center gap-4">
-                    <div class="w-16 h-14 rounded-xl checkerboard border border-slate-200 relative overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
-                        <div class="absolute inset-0 anim-bg-clear"></div>
-                        <svg viewBox="0 0 80 40" class="w-14 h-9 relative z-10">
-                            <path d="M10 28 C18 8, 28 34, 38 14 C46 28, 56 12, 70 22" fill="none" stroke="#0e1b2e" stroke-width="2.5" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="text-[11px] font-extrabold text-finora-blue uppercase">3. Fondo Transparente</div>
-                        <p class="text-[11px] text-slate-600 mt-0.5">Finora elimina el blanco automáticamente en tu navegador y guarda un PNG limpio.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <form id="formConfigEmpresa" action="{{ route('contabilidad.configuracion-empresa.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
 
@@ -178,12 +135,14 @@
                         </div>
 
                         <div class="rounded-2xl border border-slate-200 p-4 checkerboard flex flex-col items-center justify-center min-h-32">
-                            <img id="preview_{{ $p }}" src="{{ $bloque['url'] }}" alt="Vista previa firma {{ $p }}" class="max-h-24 w-auto object-contain"/>
+                            <button type="button" onclick="abrirModalFirma('{{ $p }}')" class="group relative flex min-h-24 w-full items-center justify-center rounded-2xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-finora-blue focus:ring-offset-2" title="Clic para subir o cambiar la firma">
+                                <img id="preview_{{ $p }}" src="{{ $bloque['url'] }}" alt="Firma {{ $p }}. Clic para subir o cambiar" class="max-h-24 w-auto object-contain transition-transform group-hover:scale-105"/>
+                            </button>
                         </div>
 
                         <div class="space-y-2">
                             <label class="block text-xs font-bold text-slate-700">Subir Imagen de Firma (JPG / PNG / WebP)</label>
-                            <input id="input_{{ $p }}" type="file" name="{{ $p }}_firma" accept="image/png,image/jpeg,image/webp" onchange="cargarFirmaCanvas('{{ $p }}', this)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-finora-blue hover:file:bg-blue-100 cursor-pointer"/>
+                            <input id="input_{{ $p }}" type="file" name="{{ $p }}_firma" accept="image/png,image/jpeg,image/webp" onchange="cargarFirmaCanvas('{{ $p }}', this)" class="hidden"/>
                             <div id="controles_{{ $p }}" class="hidden pt-2 space-y-1">
                                 <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
                                     <span>Sensibilidad de fondo blanco (Umbral)</span>
@@ -205,10 +164,89 @@
         </form>
     </main>
 
+    <div id="modalFirma" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalFirmaTitulo">
+        <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-3 shadow-2xl sm:p-5">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-finora-blue">Carga de firma</p>
+                    <h2 id="modalFirmaTitulo" class="mt-1 font-heading text-lg font-extrabold text-finora-navy">Subir firma</h2>
+                    <p class="mt-1 text-xs text-slate-500">Usa únicamente una firma sobre papel blanco limpio.</p>
+                </div>
+            </div>
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
+                    <span class="material-symbols-outlined text-4xl text-finora-blue">draw</span>
+                    <p class="mt-2 text-xs font-extrabold text-finora-navy">1. Firma</p>
+                    <p class="mt-1 text-[11px] text-slate-600">Firma con tinta oscura sobre una hoja blanca.</p>
+                </div>
+                <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
+                    <span class="material-symbols-outlined text-4xl text-finora-blue">photo_camera</span>
+                    <p class="mt-2 text-xs font-extrabold text-finora-navy">2. Fotografía</p>
+                    <p class="mt-1 text-[11px] text-slate-600">Toma la foto desde arriba y con buena iluminación.</p>
+                </div>
+                <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
+                    <span class="material-symbols-outlined text-4xl text-finora-blue">upload</span>
+                    <p class="mt-2 text-xs font-extrabold text-finora-navy">3. Sube</p>
+                    <p class="mt-1 text-[11px] text-slate-600">Selecciona o arrastra la imagen aquí.</p>
+                </div>
+            </div>
+            <div id="zonaArrastreFirma" class="mt-4 rounded-2xl border-2 border-dashed border-cyan-300 bg-cyan-50/40 p-4 text-center transition-colors hover:bg-cyan-50">
+                <span class="material-symbols-outlined text-5xl text-finora-blue">cloud_upload</span>
+                <p class="mt-2 text-sm font-extrabold text-finora-navy">Arrastra tu firma aquí</p>
+                <p class="mt-1 text-xs text-slate-500">o selecciona una imagen desde tu dispositivo</p>
+                <button type="button" onclick="document.getElementById('modalFirmaInput').click()" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-finora-blue px-4 py-2.5 text-xs font-extrabold text-white hover:bg-blue-700">
+                    <span class="material-symbols-outlined text-base">folder_open</span> Seleccionar imagen
+                </button>
+                <input id="modalFirmaInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"/>
+                <p class="mt-3 text-[10px] font-semibold text-slate-400">PNG, JPG, JPEG o WebP · máximo 2 MB</p>
+            </div>
+            <div id="modalFirmaEstado" class="mt-3 hidden rounded-xl px-3 py-2 text-xs font-semibold"></div>
+            <div class="mt-4 flex justify-end gap-2">
+                <button type="button" onclick="cerrarModalFirma()" class="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
     @include('partials.panel-footer')
 
     <script>
         const firmasOriginales = {};
+        let firmaModalPrefijo = null;
+
+        function abrirModalFirma(prefijo) {
+            firmaModalPrefijo = prefijo;
+            document.getElementById('modalFirmaTitulo').textContent = prefijo === 'contador' ? 'Subir firma del asesor contable' : 'Subir firma del propietario o representante legal';
+            document.getElementById('modalFirmaInput').value = '';
+            document.getElementById('modalFirmaEstado').classList.add('hidden');
+            const modal = document.getElementById('modalFirma');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function cerrarModalFirma() {
+            const modal = document.getElementById('modalFirma');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            firmaModalPrefijo = null;
+        }
+
+        function procesarArchivoModal(file) {
+            if (!file || !firmaModalPrefijo) return;
+            const tipos = ['image/png', 'image/jpeg', 'image/webp'];
+            const estado = document.getElementById('modalFirmaEstado');
+            if (!tipos.includes(file.type) || file.size > 2 * 1024 * 1024) {
+                estado.textContent = 'Selecciona una imagen PNG, JPG o WebP de máximo 2 MB.';
+                estado.className = 'mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700';
+                return;
+            }
+            const input = document.getElementById(`input_${firmaModalPrefijo}`);
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            cargarFirmaCanvas(firmaModalPrefijo, input);
+            estado.textContent = 'Imagen procesada. Revisa la vista previa y pulsa “Guardar Configuración y Firmas”.';
+            estado.className = 'mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700';
+        }
 
         function cargarFirmaCanvas(prefijo, inputEl) {
             const file = inputEl.files && inputEl.files[0];
@@ -298,6 +336,26 @@
                 document.getElementById(`input_${prefijo}`).files = dt.files;
             }, 'image/png');
         }
+
+        document.getElementById('modalFirmaInput').addEventListener('change', function () {
+            procesarArchivoModal(this.files[0]);
+        });
+        const zonaArrastreFirma = document.getElementById('zonaArrastreFirma');
+        ['dragenter', 'dragover'].forEach(eventName => zonaArrastreFirma.addEventListener(eventName, event => {
+            event.preventDefault();
+            zonaArrastreFirma.classList.add('bg-cyan-100');
+        }));
+        ['dragleave', 'drop'].forEach(eventName => zonaArrastreFirma.addEventListener(eventName, event => {
+            event.preventDefault();
+            zonaArrastreFirma.classList.remove('bg-cyan-100');
+        }));
+        zonaArrastreFirma.addEventListener('drop', event => procesarArchivoModal(event.dataTransfer.files[0]));
+        document.getElementById('modalFirma').addEventListener('click', event => {
+            if (event.target.id === 'modalFirma') cerrarModalFirma();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') cerrarModalFirma();
+        });
     </script>
 </body>
 </html>

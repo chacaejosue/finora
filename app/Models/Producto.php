@@ -174,6 +174,11 @@ class Producto extends Model
         return $this->hasMany(MovimientoInventario::class, 'producto_id');
     }
 
+    public function lotesInventario()
+    {
+        return $this->hasMany(LoteInventario::class, 'producto_id');
+    }
+
     public function detallesPedido()
     {
         return $this->hasMany(DetallePedido::class, 'producto_id');

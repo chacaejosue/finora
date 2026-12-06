@@ -199,34 +199,57 @@
                     </div>
                 </div>
 
-                <div class="space-y-2 text-xs">
+                <form action="{{ route('panel.compras.estado', $compra) }}" method="POST">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="estado" value="RECIBIDA">
+
+                    <div class="space-y-2 text-xs">
                     <span class="font-bold text-slate-700 uppercase tracking-wider text-[11px] block">Productos que ingresarán al almacén</span>
                     <div class="max-h-48 overflow-y-auto space-y-1.5 pr-1">
                         @foreach ($compra->detalles as $det)
-                            <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50">
-                                <div class="truncate mr-2">
-                                    <span class="font-bold text-slate-800 block truncate">{{ $det->producto->nombre }}</span>
-                                    <span class="text-[10px] text-slate-400">Costo Unit.: Bs {{ number_format($det->costo_unitario, 2) }}</span>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="truncate mr-2">
+                                        <span class="font-bold text-slate-800 block truncate">{{ $det->producto->nombre }}</span>
+                                        <span class="text-[10px] text-slate-400">Costo Unit.: Bs {{ number_format($det->costo_unitario, 2) }} · Cantidad: {{ $det->cantidad }}</span>
+                                    </div>
+                                    <span class="material-symbols-outlined text-emerald-600 shrink-0">inventory_2</span>
                                 </div>
-                                <span class="font-heading font-extrabold text-emerald-600 shrink-0">+{{ $det->cantidad }} un.</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-600 mb-1">Ciclo recibido</label>
+                                        <input type="text" name="recepcion[{{ $det->id }}][ciclo_natura]" value="{{ $det->ciclo_natura }}" placeholder="Ej. 16" class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-finora-blue"/>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-600 mb-1">Lote del proveedor <span class="font-normal text-slate-400">(opcional)</span></label>
+                                        <input type="text" name="recepcion[{{ $det->id }}][codigo_lote]" placeholder="Si no existe, se genera uno interno" class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-finora-blue"/>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-600 mb-1">Vencimiento <span class="font-normal text-slate-400">(opcional)</span></label>
+                                        <input type="date" name="recepcion[{{ $det->id }}][fecha_vencimiento]" class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-finora-blue"/>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-600 mb-1">Cantidad recibida</label>
+                                        <input type="number" name="recepcion[{{ $det->id }}][cantidad]" value="{{ $det->cantidad }}" min="1" max="{{ $det->cantidad }}" required class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold outline-none focus:border-finora-blue"/>
+                                    </div>
+                                </div>
+                                <input type="text" name="recepcion[{{ $det->id }}][observaciones]" placeholder="Observaciones del lote (opcional)" class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-finora-blue"/>
                             </div>
                         @endforeach
                     </div>
-                </div>
+                    </div>
 
-                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                    <button type="button" class="btnCloseModal px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
-                        Cancelar
-                    </button>
-                    <form action="{{ route('panel.compras.estado', $compra) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="estado" value="RECIBIDA">
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                        <button type="button" class="btnCloseModal px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                            Cancelar
+                        </button>
                         <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md transition-colors cursor-pointer inline-flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-[16px]">check_circle</span>
                             <span>Sí, Confirmar Recepción</span>
                         </button>
-                    </form>
+                    </div>
+                </form>
                 </div>
             </div>
         </div>
