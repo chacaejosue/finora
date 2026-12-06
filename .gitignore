@@ -7,8 +7,14 @@
 .phpunit.result.cache
 /.agents/
 /AGENTS.md
+/.claude/
+/CLAUDE.md
 /.codex
+/CODEX.md
 /.cursor/
+/.gemini/
+/GEMINI.md
+/boost.json
 /.idea
 /.nova
 /.phpunit.cache
