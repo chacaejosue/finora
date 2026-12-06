@@ -20,7 +20,20 @@
   <img src="https://img.shields.io/badge/MySQL-8.0%2B-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL 8.0+">
   <img src="https://img.shields.io/badge/TailwindCSS-4.0-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
   <img src="https://img.shields.io/badge/Metodología-Scrum-6DB33F?style=for-the-badge" alt="Scrum">
+  <img src="https://img.shields.io/badge/PHPUnit-91%20Tests-0EA5E9?style=for-the-badge" alt="PHPUnit 91 Tests">
+  <img src="https://img.shields.io/badge/Licencia-Propietaria-1E293B?style=for-the-badge" alt="Licencia Propietaria">
   <img src="https://img.shields.io/badge/Estado-Operativo%20%2F%20En%20evoluci%C3%B3n-10B981?style=for-the-badge" alt="Operativo">
+</p>
+
+<p align="center">
+  <a href="#sobre-el-proyecto">Sobre el proyecto</a> &bull;
+  <a href="#vista-previa">Vista previa</a> &bull;
+  <a href="#módulos-y-funcionalidades-del-sistema">Módulos</a> &bull;
+  <a href="#modelo-de-base-de-datos-y-entidades-consolidadas">Base de datos</a> &bull;
+  <a href="#mapa-de-rutas-principales">Rutas</a> &bull;
+  <a href="#puesta-en-marcha-local">Instalación</a> &bull;
+  <a href="#pruebas-y-calidad-de-código">Pruebas</a> &bull;
+  <a href="#licencia-y-créditos">Licencia</a>
 </p>
 
 ---
@@ -37,6 +50,16 @@ El sistema resuelve integralmente la dispersión operativa reemplazando anotacio
 
 > **Título académico:** *Sistema de Información Web para la Gestión Comercial y Financiera de un Emprendimiento de Venta por Catálogo.*  
 > **Nota:** Finora es un proyecto académico e independiente. No mantiene afiliación oficial con Natura Cosméticos ni con otras marcas comerciales utilizadas como caso de estudio.
+
+---
+
+## Vista Previa
+
+| Landing Pública | Catálogo Interactivo |
+| :---: | :---: |
+| <img src="docs/assets/capturas/01_landing.png" alt="Landing Pública de Finora" width="100%"> | <img src="docs/assets/capturas/02_catalogo.png" alt="Catálogo Interactivo de Finora" width="100%"> |
+| **Panel Ejecutivo (Consultor)** | **Módulo Contable (Ley 843)** |
+| <img src="docs/assets/capturas/05_panel_consultor.png" alt="Panel del Consultor" width="100%"> | <img src="docs/assets/capturas/08_contabilidad.png" alt="Módulo Contable" width="100%"> |
 
 ---
 
@@ -92,16 +115,16 @@ El sistema implementa un control de acceso basado en roles con middlewares dedic
 
 ## Modelo de Base de Datos y Entidades Consolidadas
 
-El esquema de base de datos se encuentra completamente consolidado en sus migraciones maestras, organizando 16 entidades relacionales clave:
+El esquema de base de datos se encuentra completamente consolidado en sus migraciones maestras, organizando **22 entidades de dominio** (más 3 tablas de soporte nativo de Laravel):
 
 | Módulo | Tablas | Descripción y Propósito |
 | :--- | :--- | :--- |
-| **Catálogo & Productos** | `categorias`, `productos` | Categorías de productos, catálogo general con precios de venta, costos, ofertas de ciclo y contador comunitario de `likes`. |
+| **Catálogo & Productos** | `categorias`, `productos` | Categorías de productos, catálogo general con `marca_linea`, precios de venta, costos, ofertas de ciclo y contador comunitario de `likes`. |
 | **Ventas & Pedidos** | `pedidos`, `detalle_pedidos`, `ventas`, `detalle_ventas` | Pedidos públicos con datos de entrega/delivery, emisión de ventas al contado y crédito, detalle de ítems y métodos de pago. |
 | **Créditos & Cobranzas** | `cuotas`, `pagos` | Fechas de vencimiento y saldos de créditos otorgados, con registro de cobros y pagos parciales. |
-| **Abastecimiento & Stock** | `proveedores`, `compras`, `detalle_compras`, `movimientos_inventario` | Proveedores registrados, compras de mercadería y kardex histórico de movimientos de inventario (entradas, salidas y ajustes). |
-| **Contabilidad General** | `cuentas_contables`, `asientos`, `detalles_asiento` | Plan contable estructurado y asientos del libro diario con débitos y créditos bajo el principio de partida doble. |
-| **Seguridad & Acceso** | `usuarios`, `cache`, `sessions` | Cuentas de usuario con roles (`CONSULTOR`, `COLABORADOR`, `CLIENTE`), gestión de sesiones seguras y caché del sistema. |
+| **Abastecimiento & Stock** | `proveedores`, `compras`, `detalle_compras`, `lotes_inventario`, `movimientos_inventario` | Proveedores registrados, compras con recepción manual, trazabilidad por lotes/ciclo Natura y kárdex histórico de inventario. |
+| **Caja & Contabilidad** | `sesiones_caja`, `movimientos_caja`, `cuentas_contables`, `asientos`, `detalles_asiento`, `configuracion_contable`, `configuracion_empresa`, `periodos_contables` | Arqueos y sesiones de caja, plan contable de 5 niveles, asientos por partida doble (Ley 843), períodos contables y firmas transparentes. |
+| **Seguridad & Acceso** | `usuarios`, `cache`, `cache_locks`, `sessions` | Cuentas de usuario con roles (`CONSULTOR`, `COLABORADOR`, `CLIENTE`), gestión de sesiones seguras y caché del sistema. |
 
 ---
 
@@ -125,21 +148,22 @@ El esquema de base de datos se encuentra completamente consolidado en sus migrac
 │   ├── GET   /panel/colaborador  -> Dashboard operativo
 │   ├── CRUD  /panel/productos    -> Catálogo, edición y toggle de estado
 │   ├── CRUD  /panel/categorias   -> Categorías de productos
-│   ├── CRUD  /panel/lineas       -> Líneas de marca
 │   ├── CRUD  /panel/proveedores  -> Directorio de proveedores
 │   ├── CRUD  /panel/clientes     -> Clientes, historial y habilitación de accesos
-│   ├── CRUD  /panel/compras      -> Abastecimiento y detalle de compras
-│   ├── GET   /panel/inventario   -> Monitor de stock
+│   ├── CRUD  /panel/compras      -> Abastecimiento, recepción manual y detalle
+│   ├── GET   /panel/inventario   -> Monitor de stock y lotes por ciclo
 │   │   ├── GET  /movimientos     -> Kardex histórico
 │   │   └── POST /ajuste          -> Ajustes de stock
 │   ├── CRUD  /panel/pedidos      -> Gestión, reserva y entrega de pedidos
 │   ├── CRUD  /panel/ventas       -> Ventas al contado y crédito
-│   └── CRUD  /panel/pagos        -> Registro de cobranzas y cuotas
+│   ├── CRUD  /panel/pagos        -> Registro de cobranzas y cuotas
+│   └── GET   /panel/caja         -> Apertura, movimientos y cierre de caja
 │
 └── Panel Exclusivo Consultor (rol.consultor)
     ├── GET   /panel              -> Dashboard ejecutivo y analítica
     ├── GET   /panel/reportes     -> Reportes comerciales y financieros
     │   └── GET  /exportar        -> Exportación de datos
+    ├── GET   /contabilidad/*     -> Diario, Mayor, Plan de Cuentas, Períodos y Empresa
     └── CRUD  /panel/usuarios     -> Administración de accesos del sistema
 ```
 
@@ -189,7 +213,7 @@ finora/
 ├── config/
 │   └── finora.php              # Configuración de moneda y cuentas demo
 ├── database/
-│   ├── migrations/             # Esquema consolidado de la base de datos (18 migraciones)
+│   ├── migrations/             # Esquema consolidado de la base de datos (26 migraciones)
 │   └── seeders/                # Datos de prueba para catálogo y usuarios
 ├── resources/
 │   ├── views/                  # Vistas Blade (landing, catálogo, cliente y panel)
@@ -293,6 +317,20 @@ composer run dev
 
 ---
 
+## Pruebas y Calidad de Código
+
+El proyecto cuenta con **19 archivos de prueba** (18 suites funcionales y 1 unitaria) que verifican el flujo comercial, inventario, lotes, caja y contabilidad (**91 pruebas y 375 aserciones**), junto con formateo estandarizado mediante **Laravel Pint**:
+
+```bash
+# Ejecutar toda la suite de pruebas
+php artisan test --compact
+
+# Verificar y corregir el estilo de código PHP
+vendor/bin/pint
+```
+
+---
+
 ## Flujo de Trabajo
 
 El desarrollo se organiza mediante **Scrum** y ramas de trabajo independientes creadas a partir de `main`:
@@ -307,7 +345,7 @@ git switch -c feature/huXX-descripcion
 
 ## Licencia y Créditos
 
-Proyecto desarrollado con fines académicos y de apoyo a emprendimientos comerciales independientes.
+Software propietario (**Todos los derechos reservados**). Consulta los términos y titulares del derecho de autor en el archivo [LICENSE](LICENSE).
 
 <p align="center">
   <strong>Finora</strong> &mdash; Sistema de Información Web para la Gestión Comercial y Financiera<br>
