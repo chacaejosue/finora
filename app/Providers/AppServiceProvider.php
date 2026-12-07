@@ -11,6 +11,7 @@ use App\Observers\MovimientoInventarioObserver;
 use App\Observers\PagoObserver;
 use App\Observers\VentaObserver;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +29,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         Blade::directive('money', function (string $expression): string {
             return "<?php echo e(\\App\\Support\\FormateadorMoneda::format($expression)); ?>";
         });
