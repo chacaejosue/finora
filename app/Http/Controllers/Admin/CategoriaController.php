@@ -49,13 +49,20 @@ class CategoriaController extends Controller
     }
 
     /**
-     * Desactiva lógicamente la categoría.
+     * Elimina la categoría si no tiene productos asociados, o la desactiva si ya tiene.
      */
     public function destroy(Categoria $categoria)
     {
-        $categoria->update(['activo' => false]);
+        if ($categoria->productos()->exists()) {
+            $categoria->update(['activo' => false]);
+
+            return redirect()->route('panel.categorias.index')
+                ->with('exito', 'Categoría desactivada porque tiene productos asociados.');
+        }
+
+        $categoria->delete();
 
         return redirect()->route('panel.categorias.index')
-            ->with('exito', 'Categoría desactivada correctamente.');
+            ->with('exito', 'Categoría eliminada correctamente.');
     }
 }
