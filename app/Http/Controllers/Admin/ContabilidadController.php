@@ -944,7 +944,20 @@ class ContabilidadController extends Controller
             'eliminar_firma_contador' => ['nullable', 'boolean'],
         ]);
 
-        $registro = ConfiguracionEmpresa::first() ?? new ConfiguracionEmpresa();
+        $registro = ConfiguracionEmpresa::first();
+        if (! $registro) {
+            $activa = ConfiguracionEmpresa::obtenerActiva();
+            $registro = new ConfiguracionEmpresa([
+                'tipo_empresa' => $activa['tipo'],
+                'razon_social' => $activa['razon_social'],
+                'nit' => $activa['nit'],
+                'ciudad' => $activa['ciudad'],
+                'propietario_nombre' => $activa['propietario_nombre'],
+                'propietario_cargo' => $activa['propietario_cargo'],
+                'contador_nombre' => $activa['contador_nombre'],
+                'contador_cargo' => $activa['contador_cargo'],
+            ]);
+        }
         $registro->fill([
             'tipo_empresa' => $validated['tipo_empresa'],
             'razon_social' => trim($validated['razon_social']),
@@ -995,7 +1008,20 @@ class ContabilidadController extends Controller
             'firma' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
-        $registro = ConfiguracionEmpresa::first() ?? new ConfiguracionEmpresa();
+        $registro = ConfiguracionEmpresa::first();
+        if (! $registro) {
+            $activa = ConfiguracionEmpresa::obtenerActiva();
+            $registro = new ConfiguracionEmpresa([
+                'tipo_empresa' => $activa['tipo'],
+                'razon_social' => $activa['razon_social'],
+                'nit' => $activa['nit'],
+                'ciudad' => $activa['ciudad'],
+                'propietario_nombre' => $activa['propietario_nombre'],
+                'propietario_cargo' => $activa['propietario_cargo'],
+                'contador_nombre' => $activa['contador_nombre'],
+                'contador_cargo' => $activa['contador_cargo'],
+            ]);
+        }
         $columna = $validated['tipo_firma'] . '_firma_path';
 
         if ($registro->{$columna}) {

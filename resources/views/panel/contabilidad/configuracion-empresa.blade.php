@@ -162,9 +162,8 @@
                 </button>
             </div>
         </form>
-    </main>
 
-    <div id="modalFirma" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalFirmaTitulo">
+    <div id="modalFirma" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="modalFirmaTitulo">
         <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-3 shadow-2xl sm:p-5">
             <div class="flex items-start justify-between gap-4">
                 <div>
@@ -202,16 +201,14 @@
             </div>
             <div id="modalFirmaEstado" class="mt-3 hidden rounded-xl px-3 py-2 text-xs font-semibold"></div>
             <div class="mt-4 flex justify-end gap-2">
-                <button type="button" onclick="cerrarModalFirma()" class="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100">Cerrar</button>
+                <button type="button" onclick="cerrarModalFirma()" class="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cerrar</button>
             </div>
         </div>
     </div>
 
-    @include('partials.panel-footer')
-
     <script>
-        const firmasOriginales = {};
-        let firmaModalPrefijo = null;
+        var firmasOriginales = {};
+        var firmaModalPrefijo = null;
 
         function abrirModalFirma(prefijo) {
             firmaModalPrefijo = prefijo;
@@ -219,14 +216,26 @@
             document.getElementById('modalFirmaInput').value = '';
             document.getElementById('modalFirmaEstado').classList.add('hidden');
             const modal = document.getElementById('modalFirma');
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+            });
         }
 
         function cerrarModalFirma() {
             const modal = document.getElementById('modalFirma');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            if (!modal) return;
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
             firmaModalPrefijo = null;
         }
 
@@ -350,12 +359,15 @@
             zonaArrastreFirma.classList.remove('bg-cyan-100');
         }));
         zonaArrastreFirma.addEventListener('drop', event => procesarArchivoModal(event.dataTransfer.files[0]));
-        document.getElementById('modalFirma').addEventListener('click', event => {
-            if (event.target.id === 'modalFirma') cerrarModalFirma();
-        });
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') cerrarModalFirma();
-        });
+        if (!window._finoraEmpresaEscBound) {
+            window._finoraEmpresaEscBound = true;
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') cerrarModalFirma();
+            });
+        }
     </script>
+    </main>
+
+    @include('partials.panel-footer')
 </body>
 </html>
