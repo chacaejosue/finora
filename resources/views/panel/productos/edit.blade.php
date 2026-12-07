@@ -108,46 +108,36 @@
                 </div>
             </div>
 
-            <!-- Precio Catálogo, Nivel de Consultora y Costo a Pagar -->
+            <!-- Precio de Venta y Costo -->
             <div class="rounded-2xl border border-blue-100 bg-blue-50/40 p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-100/70 pb-3">
                     <div>
                         <h3 class="font-heading font-bold text-sm text-finora-navy flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-base text-finora-blue">calculate</span>
-                            Calculadora de Nivel Natura y Costo Consultora
+                            <span class="material-symbols-outlined text-base text-finora-blue">sell</span>
+                            Precio de Venta y Costo
                         </h3>
-                        <p class="text-[11px] text-finora-subtle">Ingresa el precio oficial que aparece en la revista y elige tu nivel para calcular automáticamente cuánto le pagas a Natura y tu ganancia.</p>
+                        <p class="text-[11px] text-finora-subtle">Actualiza el precio al público o el costo promedio referencial del producto.</p>
                     </div>
                     <div id="badge-ganancia-live" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">
                         <span class="material-symbols-outlined text-sm">trending_up</span>
-                        <span id="texto-ganancia-live">Ganancia: Bs 0.00 (0%)</span>
+                        <span id="texto-ganancia-live">Precio de venta: Bs 0.00</span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Precio de venta actual al cliente (Revista) -->
+                    <!-- Precio de venta actual al cliente -->
                     <div>
-                        <label for="precio_venta_actual" class="block text-xs font-bold text-finora-navy mb-1.5">Precio Oficial en Revista (Bs) *</label>
-                        <input type="number" step="0.01" min="0" id="precio_venta_actual" name="precio_venta_actual" value="{{ old('precio_venta_actual', $producto->precio_venta_actual) }}" required placeholder="Ej. 610.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-bold text-finora-blue">
-                        <p class="text-[10px] text-slate-500 mt-1">Precio oficial al público según catálogo Natura.</p>
+                        <label for="precio_venta_actual" class="block text-xs font-bold text-finora-navy mb-1.5">Precio de Venta (Bs) *</label>
+                        <input type="number" step="0.01" min="0" id="precio_venta_actual" name="precio_venta_actual" value="{{ old('precio_venta_actual', $producto->precio_venta_actual) }}" required placeholder="Ej. 430.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-bold text-finora-blue">
+                        <p class="text-[10px] text-slate-500 mt-1">Precio al público (ej. precio de revista).</p>
                     </div>
 
                     <!-- Costo Referencial / Actual (Bs) -->
                     <div>
-                        <label for="costo_promedio" class="block text-xs font-bold text-finora-navy mb-1.5">Tu Costo Natura a Pagar (Bs)</label>
-                        <input type="number" step="0.01" min="0" id="costo_promedio" name="costo_promedio" value="{{ old('costo_promedio', $producto->costo_promedio) }}" placeholder="Ej. 427.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-semibold">
-                        <p class="text-[10px] text-slate-500 mt-1">Lo que te factura Natura con tu descuento de nivel (CPP actual).</p>
+                        <label for="costo_promedio" class="block text-xs font-bold text-finora-navy mb-1.5">Costo de Compra Promedio (Bs)</label>
+                        <input type="number" step="0.01" min="0" id="costo_promedio" name="costo_promedio" value="{{ old('costo_promedio', $producto->costo_promedio) }}" placeholder="0.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-semibold">
+                        <p class="text-[10px] text-slate-500 mt-1">Costo promedio ponderado actual (CPP).</p>
                     </div>
-                </div>
-
-                <!-- Botones de descuento por nivel oficial de consultora -->
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <span class="text-[11px] font-bold text-slate-600 mr-1">Calcular con tu nivel Natura:</span>
-                    <button type="button" class="btn-nivel px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-finora-blue hover:text-white hover:border-finora-blue text-xs font-bold text-slate-700 transition-colors cursor-pointer" data-descuento="25" title="25% de ganancia directa">-25% (Bronce)</button>
-                    <button type="button" class="btn-nivel px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-finora-blue hover:text-white hover:border-finora-blue text-xs font-bold text-slate-700 transition-colors cursor-pointer" data-descuento="30" title="30% de ganancia directa">-30% (Plata)</button>
-                    <button type="button" class="btn-nivel px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-finora-blue hover:text-white hover:border-finora-blue text-xs font-bold text-slate-700 transition-colors cursor-pointer" data-descuento="32" title="32% de ganancia directa">-32% (Oro)</button>
-                    <button type="button" class="btn-nivel px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-finora-blue hover:text-white hover:border-finora-blue text-xs font-bold text-slate-700 transition-colors cursor-pointer" data-descuento="35" title="35% de ganancia directa">-35% (Diamante)</button>
-                    <button type="button" class="btn-nivel px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-finora-blue hover:text-white hover:border-finora-blue text-xs font-bold text-slate-700 transition-colors cursor-pointer" data-descuento="37" title="37% de ganancia directa">-37% (Diamante Azul)</button>
                 </div>
             </div>
 
@@ -264,11 +254,10 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Calculadora de nivel oficial Natura y ganancia
+            // Indicador de precio y margen en vivo
             const inputPrecio = document.getElementById('precio_venta_actual');
             const inputCosto = document.getElementById('costo_promedio');
             const textoGanancia = document.getElementById('texto-ganancia-live');
-            const btnsNivel = document.querySelectorAll('.btn-nivel');
 
             function actualizarBadgeGanancia() {
                 const precio = parseFloat(inputPrecio?.value) || 0;
@@ -276,27 +265,13 @@
                 if (precio > 0 && costo > 0) {
                     const ganancia = precio - costo;
                     const pctDesc = Math.round(((precio - costo) / precio) * 100);
-                    textoGanancia.textContent = `Tu Ganancia: Bs ${ganancia.toFixed(2)} (${pctDesc}% desc. Natura)`;
-                } else if (precio > 0 && costo === 0) {
-                    textoGanancia.textContent = `Precio Revista: Bs ${precio.toFixed(2)}`;
+                    textoGanancia.textContent = `Ganancia: Bs ${ganancia.toFixed(2)} (${pctDesc}%)`;
+                } else if (precio > 0) {
+                    textoGanancia.textContent = `Precio de venta: Bs ${precio.toFixed(2)}`;
                 } else {
-                    textoGanancia.textContent = 'Ganancia: Bs 0.00 (0%)';
+                    textoGanancia.textContent = 'Precio de venta: Bs 0.00';
                 }
             }
-
-            btnsNivel.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const pctDescuento = parseFloat(btn.getAttribute('data-descuento')) || 0;
-                    const precioRevista = parseFloat(inputPrecio?.value) || 0;
-                    if (precioRevista > 0) {
-                        const costoCalculado = precioRevista * (1 - pctDescuento / 100);
-                        inputCosto.value = costoCalculado.toFixed(2);
-                        actualizarBadgeGanancia();
-                    } else {
-                        inputPrecio?.focus();
-                    }
-                });
-            });
 
             inputCosto?.addEventListener('input', actualizarBadgeGanancia);
             inputPrecio?.addEventListener('input', () => {

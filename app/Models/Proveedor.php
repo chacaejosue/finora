@@ -31,4 +31,12 @@ class Proveedor extends Model
     {
         return $this->hasMany(Producto::class, 'proveedor_id');
     }
+
+    /**
+     * Compras registradas al proveedor.
+     */
+    public function compras(): HasMany
+    {
+        return $this->hasMany(Compra::class, 'proveedor_id');
+    }
 }

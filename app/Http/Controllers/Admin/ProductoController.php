@@ -94,7 +94,14 @@ class ProductoController extends Controller
         $datos = $request->validated();
         $stockInicial = (int) ($datos['stock_inicial'] ?? 0);
         $costoInicial = (float) ($datos['costo_inicial'] ?? 0);
-        unset($datos['stock_inicial'], $datos['costo_inicial']);
+        $codigoLoteInicial = trim((string) ($datos['codigo_lote_inicial'] ?? ''));
+        $fechaVencimientoInicial = $datos['fecha_vencimiento_inicial'] ?? null;
+        unset(
+            $datos['stock_inicial'],
+            $datos['costo_inicial'],
+            $datos['codigo_lote_inicial'],
+            $datos['fecha_vencimiento_inicial']
+        );
 
         if ($stockInicial > 0 && $costoInicial <= 0) {
             return back()
@@ -137,8 +144,12 @@ class ProductoController extends Controller
         if ($stockInicial > 0) {
             $lote = LoteInventario::create([
                 'producto_id' => $producto->id,
-                'codigo_lote' => 'LOTE-INICIAL-'.str_pad((string) $producto->id, 5, '0', STR_PAD_LEFT),
-                'tipo_lote' => 'INTERNO',
+                'codigo_lote' => $codigoLoteInicial !== ''
+                    ? $codigoLoteInicial
+                    : 'LOTE-INICIAL-'.str_pad((string) $producto->id, 5, '0', STR_PAD_LEFT),
+                'tipo_lote' => $codigoLoteInicial !== '' ? 'PROVEEDOR' : 'INTERNO',
+                'fecha_recepcion' => now()->toDateString(),
+                'fecha_vencimiento' => $fechaVencimientoInicial ?: null,
                 'cantidad_inicial' => $stockInicial,
                 'cantidad_disponible' => $stockInicial,
                 'costo_unitario' => $costoInicial,
@@ -186,7 +197,14 @@ class ProductoController extends Controller
         $datos = $request->validated();
 
         // Eliminar campos que no son columnas de la tabla
-        unset($datos['imagen'], $datos['imagen_url'], $datos['stock_inicial'], $datos['costo_inicial']);
+        unset(
+            $datos['imagen'],
+            $datos['imagen_url'],
+            $datos['stock_inicial'],
+            $datos['costo_inicial'],
+            $datos['codigo_lote_inicial'],
+            $datos['fecha_vencimiento_inicial']
+        );
 
         if ($request->hasFile('imagen')) {
             // Nuevo archivo subido: optimizar y reemplazar imagen

@@ -14,7 +14,7 @@ class ProveedorController extends Controller
      */
     public function index()
     {
-        $proveedores = Proveedor::withCount('productos')->orderBy('nombre')->paginate(10);
+        $proveedores = Proveedor::withCount(['productos', 'compras'])->orderBy('nombre')->paginate(10);
 
         return view('panel.proveedores.index', [
             'proveedores' => $proveedores,
@@ -50,13 +50,20 @@ class ProveedorController extends Controller
     }
 
     /**
-     * Desactiva lógicamente el proveedor.
+     * Elimina el proveedor si no tiene productos ni compras asociados, o lo desactiva si ya tiene historial.
      */
     public function destroy(Proveedor $proveedor)
     {
-        $proveedor->update(['activo' => false]);
+        if ($proveedor->productos()->exists() || $proveedor->compras()->exists()) {
+            $proveedor->update(['activo' => false]);
+
+            return redirect()->route('panel.proveedores.index')
+                ->with('exito', 'Proveedor desactivado porque tiene registros asociados.');
+        }
+
+        $proveedor->delete();
 
         return redirect()->route('panel.proveedores.index')
-            ->with('exito', 'Proveedor desactivado correctamente.');
+            ->with('exito', 'Proveedor eliminado correctamente.');
     }
 }

@@ -10,76 +10,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        /* El reporte debe conservar una estructura estable aunque no se carguen
-           las variantes responsive de Tailwind por caché o en impresión. */
-        .balance-apertura-report {
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .balance-apertura-report-header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 2rem;
-        }
-
-        .balance-apertura-report-header > :first-child {
-            min-width: 0;
-            flex: 1 1 auto;
-        }
-
-        .balance-apertura-report-header > :last-child {
-            flex: 0 0 auto;
-        }
-
-        .balance-apertura-columns {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 2rem;
-            align-items: start;
-        }
-
-        .balance-apertura-line {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: .75rem;
-            align-items: start;
-        }
-
-        .balance-apertura-line > :first-child {
-            min-width: 0;
-            overflow-wrap: anywhere;
-        }
-
-        .balance-apertura-line > :last-child {
-            white-space: nowrap;
-        }
-
-        @media (max-width: 767px) {
-            .balance-apertura-report-header,
-            .balance-apertura-columns {
-                display: block;
-            }
-
-            .balance-apertura-report-header > :last-child {
-                margin-top: 1rem;
-                text-align: left;
-            }
-
-            .balance-apertura-columns > :not(:first-child) {
-                margin-top: 2rem;
-            }
-        }
-
-        @media print {
-            .balance-apertura-report {
-                max-width: none !important;
-                box-shadow: none !important;
-            }
-        }
-    </style>
 </head>
 <body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
@@ -97,7 +27,7 @@
                 </a>
             </div>
             <div class="flex items-center gap-2.5">
-                <button type="button" onclick="document.getElementById('modalApertura').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all cursor-pointer">
+                <button type="button" onclick="abrirModalApertura()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-sm">edit_note</span>
                     <span>{{ $asientoApertura ? 'Modificar / Nueva Apertura' : 'Registrar Balance de Apertura' }}</span>
                 </button>
@@ -160,6 +90,7 @@
                                     class="input-nit-bolivia font-mono font-bold text-slate-800 bg-slate-100 hover:bg-slate-200/70 focus:bg-white px-2 py-0.5 rounded-lg border border-slate-300 focus:border-finora-blue focus:ring-1 focus:ring-finora-blue outline-none transition-all text-xs w-32 tracking-wider print:border-none print:p-0 print:bg-transparent print:w-auto print:font-semibold print:text-slate-500"
                                 />
                                 <span id="headerNitBadge" class="hidden text-[10px] font-bold px-1.5 py-0.2 rounded border print:hidden"></span>
+                            </div>
                             <span>• {{ $empresaConfig['ciudad'] }}</span>
                         </div>
                         <h2 class="text-2xl font-heading font-extrabold text-finora-navy mt-2">
@@ -357,16 +288,29 @@
                 <p class="text-xs text-slate-500 mt-2 max-w-md mx-auto">
                     El Balance de Apertura es el punto de partida legal del ciclo contable comercial en Bolivia. Permite declarar los aportes iniciales de caja, inventario, muebles o pasivos con su contrapartida en {{ $empresaConfig['nombre_cuenta_capital'] }}.
                 </p>
-                <div class="mt-6 flex items-center justify-center gap-3">
-                    <button type="button" onclick="document.getElementById('modalApertura').classList.remove('hidden')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-md transition-all cursor-pointer">
+
+                <!-- Resumen actual de empresa + acceso directo antes de generar la apertura -->
+                <div class="mt-5 mx-auto max-w-lg rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left">
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Empresa configurada</p>
+                        <p class="text-xs font-bold text-finora-navy truncate">
+                            {{ $empresaConfig['razon_social'] }} · {{ $empresaConfig['es_unipersonal'] ? 'Unipersonal' : $empresaConfig['tipo'] }} · NIT {{ $empresaConfig['nit'] }}
+                        </p>
+                    </div>
+                    <a href="{{ route('contabilidad.configuracion-empresa') }}" class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-finora-blue hover:underline">
+                        <span class="material-symbols-outlined text-sm">tune</span>
+                        <span>Configurar Empresa y Firmas</span>
+                    </a>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" onclick="abrirModalApertura()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-md transition-all cursor-pointer">
                         <span class="material-symbols-outlined text-sm">edit_calendar</span>
                         <span>Registrar Balance de Apertura Inicial</span>
                     </button>
                 </div>
             </div>
     @endif
-
-    </main>
 
     <div id="modalFirmaBalance" class="fixed inset-0 z-[10000] hidden items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalFirmaBalanceTitulo">
         <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-3 shadow-2xl sm:p-5">
@@ -409,8 +353,6 @@
         </div>
     </div>
 
-    @include('partials.panel-footer')
-
     @php
         $cuentaCaja = $cuentasActivo->firstWhere('codigo', '1.1.1.01.01');
         $cuentaBancos = $cuentasActivo->firstWhere('codigo', '1.1.1.02.01');
@@ -418,7 +360,7 @@
     @endphp
 
     <!-- MODAL FORMULARIO DE REGISTRO / MODIFICACIÓN DE BALANCE DE APERTURA (NIVEL RAÍZ CON Z-INDEX 9999) -->
-    <div id="modalApertura" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto flex items-start sm:items-center justify-center hidden" style="z-index: 9999;">
+    <div id="modalApertura" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto flex items-start sm:items-center justify-center hidden opacity-0 transition-opacity duration-200" style="z-index: 9999;">
         <div class="bg-white rounded-3xl max-w-2xl w-full my-auto shadow-2xl border border-slate-200 overflow-hidden relative">
             <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
                 <div class="flex items-center gap-3">
@@ -430,7 +372,7 @@
                         <p class="text-[11px] text-slate-500">Norma Contable N.° 1 • El {{ $empresaConfig['nombre_cuenta_capital'] }} se determina como: Activos - Pasivos</p>
                     </div>
                 </div>
-                <button type="button" onclick="document.getElementById('modalApertura').classList.add('hidden')" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                <button type="button" onclick="cerrarModalApertura()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
@@ -572,7 +514,7 @@
                 </div>
 
                 <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="document.getElementById('modalApertura').classList.add('hidden')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                    <button type="button" onclick="cerrarModalApertura()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
                         Cancelar
                     </button>
                     <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-md transition-all cursor-pointer">
@@ -616,8 +558,29 @@
     </template>
 
     <script>
-        let indicePartida = 2;
-        let firmaBalanceTipo = null;
+        var indicePartida = 2;
+        var firmaBalanceTipo = null;
+
+        function abrirModalApertura() {
+            const modal = document.getElementById('modalApertura');
+            if (!modal) return;
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+            });
+        }
+
+        function cerrarModalApertura() {
+            const modal = document.getElementById('modalApertura');
+            if (!modal) return;
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
 
         function abrirModalFirmaBalance(tipo) {
             firmaBalanceTipo = tipo;
@@ -628,6 +591,9 @@
             const estado = document.getElementById('modalFirmaBalanceEstado');
             estado.className = 'mt-3 hidden rounded-xl px-3 py-2 text-xs font-semibold';
             const modal = document.getElementById('modalFirmaBalance');
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -905,5 +871,8 @@
             document.getElementById('lblCapitalSocial').innerText = 'Bs ' + capitalSocial.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
     </script>
+    </main>
+
+    @include('partials.panel-footer')
 </body>
 </html>

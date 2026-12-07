@@ -64,21 +64,11 @@
 <body class="font-sans antialiased text-slate-800 bg-[#f7fafd] min-h-screen selection:bg-cyan-100 selection:text-cyan-900">
 
     @php
-        // Categorías funcionales desde la base de datos
-        $categoryFallbackImages = [
-            'perfumeria' => asset('images/categorias/cat-perfumes.jpg'),
-            'cuidado-facial' => asset('images/categorias/cat-cremas.jpg'),
-            'cuidado-corporal' => asset('images/categorias/cat-aceites.jpg'),
-            'maquillaje' => asset('images/categorias/cat-masculinos.jpg'),
-            'higiene-personal' => asset('images/categorias/cat-femeninos.jpg'),
-        ];
-
+        // Categorías funcionales desde la base de datos (sin categorías hardcodeadas)
         $categoryItems = [];
-        $activeCats = $categorias->isNotEmpty() ? $categorias->take(5) : collect();
-        foreach ($activeCats as $index => $cat) {
+        foreach ($categorias->take(5) as $cat) {
             $catSlug = \Illuminate\Support\Str::slug($cat->nombre);
-            $firstProductImage = $cat->productos->first()?->imagen_url;
-            $catImg = $firstProductImage ?: ($categoryFallbackImages[$catSlug] ?? asset('images/categorias/cat-perfumes.jpg'));
+            $catImg = $cat->productos->first()?->imagen_url ?: asset('images/branding/finora-icono.webp');
 
             $categoryItems[] = [
                 'id' => $cat->id,
@@ -87,28 +77,6 @@
                 'imagen' => $catImg,
                 'url' => route('categorias', ['categoria' => $catSlug]),
             ];
-        }
-
-        // Si la base de datos tuviese menos de 5 categorías, rellenar con fallback para mantener la rejilla de 5
-        if (count($categoryItems) < 5) {
-            $defaultCategories = [
-                ['nombre' => 'Perfumes', 'slug' => 'perfumeria', 'imagen' => asset('images/categorias/cat-perfumes.jpg')],
-                ['nombre' => 'Cremas', 'slug' => 'cuidado-facial', 'imagen' => asset('images/categorias/cat-cremas.jpg')],
-                ['nombre' => 'Aceites', 'slug' => 'cuidado-corporal', 'imagen' => asset('images/categorias/cat-aceites.jpg')],
-                ['nombre' => 'Masculinos', 'slug' => 'perfumeria', 'imagen' => asset('images/categorias/cat-masculinos.jpg')],
-                ['nombre' => 'Femeninos', 'slug' => 'perfumeria', 'imagen' => asset('images/categorias/cat-femeninos.jpg')],
-            ];
-            while (count($categoryItems) < 5) {
-                $idx = count($categoryItems);
-                $def = $defaultCategories[$idx];
-                $categoryItems[] = [
-                    'id' => $idx + 1,
-                    'nombre' => $def['nombre'],
-                    'slug' => $def['slug'],
-                    'imagen' => $def['imagen'],
-                    'url' => route('categorias', ['categoria' => $def['slug']]),
-                ];
-            }
         }
 
         // Selección de productos destacados: prioritarios por mayor cantidad de likes (corazones), y al azar para completar la portada
@@ -302,15 +270,25 @@
         </section>
         <!-- END: HeroSection -->
 
-        <!-- BEGIN: CategoriesSection (Contenedor unificado de globos de categorías con proporción simétrica exacta) -->
+        <!-- BEGIN: CategoriesSection -->
         <section id="categorias" class="py-8 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
+            @if (count($categoryItems) > 0)
+            @php
+                $lgGridCols = [
+                    1 => 'lg:grid-cols-1',
+                    2 => 'lg:grid-cols-2',
+                    3 => 'lg:grid-cols-3',
+                    4 => 'lg:grid-cols-4',
+                    5 => 'lg:grid-cols-5',
+                ][min(5, count($categoryItems))] ?? 'lg:grid-cols-5';
+            @endphp
             <div class="bg-white rounded-3xl shadow-soft border border-slate-100/80 p-4 sm:p-6 lg:py-6 lg:px-4">
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-6">
+                <div class="grid grid-cols-2 sm:grid-cols-3 {{ $lgGridCols }} gap-3 sm:gap-4 lg:gap-6">
                     @foreach($categoryItems as $cat)
                     <a class="group card-hover-lift finora-reveal flex flex-col items-center text-center p-3 sm:p-4 cursor-pointer rounded-2xl bg-white hover:bg-slate-50/70 {{ $loop->last && count($categoryItems) % 2 !== 0 ? 'col-span-2 sm:col-span-1 max-w-[200px] mx-auto w-full' : '' }}" href="{{ $cat['url'] }}">
                         <!-- Globo de categoría con proporciones y esquinas redondeadas uniformes -->
                         <div class="w-full max-w-[150px] aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-sky-50 via-cyan-50/40 to-slate-100 mb-3 transition-transform duration-300 group-hover:scale-105 shadow-xs">
-                            <img alt="{{ $cat['nombre'] }}" class="w-full h-full object-cover object-center select-none" draggable="false" src="{{ $cat['imagen'] }}" onerror="this.onerror=null; this.src='{{ asset('images/branding/finora-icono.png') }}'; this.classList.remove('object-cover'); this.classList.add('object-contain', 'p-4');">
+                            <img alt="{{ $cat['nombre'] }}" class="w-full h-full object-cover object-center select-none" draggable="false" src="{{ $cat['imagen'] }}" onerror="this.onerror=null; this.src='{{ asset('images/branding/finora-icono.webp') }}'; this.classList.remove('object-cover'); this.classList.add('object-contain', 'p-4');">
                         </div>
                         <h3 class="text-sm sm:text-base font-semibold text-slate-800 group-hover:text-finora-cyan transition-colors">{{ $cat['nombre'] }}</h3>
                         <span class="text-xs text-finora-cyan font-medium flex items-center justify-center gap-1 mt-1 group-hover:gap-1.5 transition-all">
@@ -319,7 +297,26 @@
                     </a>
                     @endforeach
                 </div>
+                @if ($categorias->count() > 5)
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-center">
+                        <a href="{{ route('categorias') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-finora-cyanDark hover:text-finora-cyan transition-colors">
+                            <span>Ver todas las categorías ({{ $categorias->count() }})</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                @endif
             </div>
+            @else
+            <div class="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50/70 via-white to-sky-50/40 p-7 sm:p-10 text-center max-w-xl mx-auto shadow-sm">
+                <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-sky-100 text-[#00c1de] flex items-center justify-center shadow-inner">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg sm:text-xl font-bold text-[#0e1b2e] mb-1.5">Categorías en Actualización de Ciclo</h3>
+                <p class="text-xs sm:text-sm text-slate-500">Estamos organizando las líneas y categorías de esta temporada. Muy pronto podrás explorar cada colección aquí.</p>
+            </div>
+            @endif
         </section>
         <!-- END: CategoriesSection -->
 

@@ -251,11 +251,14 @@ async function executeSpaNavigation(targetUrl, replaceHistory = false) {
 
             // 1. Sincronizar encabezados y menús según el entorno
             if (isCurrentPanel) {
+                const currentHeader = document.querySelector('header');
+                const newHeader = newDoc.querySelector('header');
                 const currentNav = document.getElementById('panelNavbarContainer');
                 const newNav = newDoc.getElementById('panelNavbarContainer');
                 const currentDrawer = document.getElementById('panelDrawer');
                 const newDrawer = newDoc.getElementById('panelDrawer');
 
+                if (currentHeader && newHeader) currentHeader.innerHTML = newHeader.innerHTML;
                 if (currentNav && newNav) currentNav.innerHTML = newNav.innerHTML;
                 if (currentDrawer && newDrawer) currentDrawer.innerHTML = newDrawer.innerHTML;
             } else {
@@ -286,6 +289,9 @@ async function executeSpaNavigation(targetUrl, replaceHistory = false) {
                     });
                 } catch {}
             }
+
+            // Limpiar modales portaleados al body en vistas anteriores
+            document.querySelectorAll('body > #modalApertura, body > #modalFirmaBalance, body > #modalFirma, body > #modalConfirmarVenta, body > #modalDescartarBorrador, body > #modalAnularVenta, body > #modalConfirmarRecepcion, body > #modalCancelarCompra, body > #modalNuevaCuenta, body > #modalEditarCuenta').forEach(el => el.remove());
 
             // 2. Intercambio atómico del contenedor principal (<main>)
             currentMain.replaceWith(newMain);
@@ -861,10 +867,21 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.finoraInitLikes = () => {
-        const wishlist = JSON.parse(localStorage.getItem('finora-favoritos') || '[]');
+        let wishlist = JSON.parse(localStorage.getItem('finora-favoritos') || '[]');
+        let changed = false;
+
         document.querySelectorAll('.wishlist-toggle-btn').forEach(btn => {
             const prodId = btn.getAttribute('data-prod-id');
             const icon = btn.querySelector('.heart-icon');
+            const likesEl = document.querySelector(`.likes-count[data-prod-id="${prodId}"]`);
+            const serverLikes = likesEl ? Number(likesEl.textContent.trim()) : null;
+
+            // Si el servidor indica 0 likes (ej. tras reiniciar la BD), limpiar estado obsoleto en localStorage
+            if (serverLikes === 0 && (wishlist.includes(String(prodId)) || wishlist.includes(Number(prodId)))) {
+                wishlist = wishlist.filter(id => String(id) !== String(prodId));
+                changed = true;
+            }
+
             if (wishlist.includes(String(prodId)) || wishlist.includes(Number(prodId))) {
                 btn.classList.add('is-active', 'text-rose-500');
                 btn.classList.remove('text-slate-400');
@@ -874,6 +891,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         });
+
+        if (changed) {
+            localStorage.setItem('finora-favoritos', JSON.stringify(wishlist));
+        }
     };
 
     if (document.readyState === 'loading') {
@@ -1149,7 +1170,14 @@ document.addEventListener('DOMContentLoaded', () => {
     alerts.forEach(alert => {
         // Evitar aplicar a la caja de error del login que se maneja via ajax
         if (alert.id === 'loginErrorBox' || alert.id === 'form-validation-alert') return;
-            alert.classList.add('finora-toast', 'relative', 'overflow-hidden');
+
+        // Mover al body para escapar de cualquier stacking context (ej. contenedores con transform/z-index)
+        // y evitar que quede detrás del navbar o de la barra de módulos del panel.
+        if (alert.parentElement !== document.body) {
+            document.body.appendChild(alert);
+        }
+        alert.classList.remove('relative');
+        alert.classList.add('finora-toast', 'overflow-hidden');
 
         if (!alert.querySelector('.alert-close-btn')) {
             const closeBtn = document.createElement('button');

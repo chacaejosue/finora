@@ -65,4 +65,23 @@ class CuentaContable extends Model
     {
         return "{$this->codigo} - {$this->nombre}";
     }
+
+    /**
+     * Calcula el saldo contable neto actual a partir de asientos aprobados.
+     */
+    public function getSaldoActualAttribute(): float
+    {
+        $totales = $this->detallesAsiento()
+            ->join('asientos', 'detalles_asiento.asiento_id', '=', 'asientos.id')
+            ->where('asientos.estado', 'APROBADO')
+            ->selectRaw('COALESCE(SUM(detalles_asiento.debe), 0) as total_debe, COALESCE(SUM(detalles_asiento.haber), 0) as total_haber')
+            ->first();
+
+        $debe = (float) ($totales->total_debe ?? 0);
+        $haber = (float) ($totales->total_haber ?? 0);
+
+        return $this->naturaleza === 'DEUDORA'
+            ? round($debe - $haber, 2)
+            : round($haber - $debe, 2);
+    }
 }

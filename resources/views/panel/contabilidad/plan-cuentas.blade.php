@@ -282,8 +282,6 @@
             </div>
         </div>
 
-    </main>
-
     <!-- Modal Nueva Cuenta Contable -->
     <div id="modalNuevaCuenta" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -361,11 +359,10 @@
         </div>
     </div>
 
-    @include('partials.panel-footer')
-
     <script>
         function abrirModalNuevaCuenta() {
             const modal = document.getElementById('modalNuevaCuenta');
+            if (modal.parentElement !== document.body) document.body.appendChild(modal);
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -390,6 +387,7 @@
             document.getElementById('editImputable').disabled = (hijosCount > 0 || asientosCount > 0);
             document.getElementById('formEditarCuenta').action = `{{ url('/contabilidad/plan-cuentas') }}/${id}`;
             const modal = document.getElementById('modalEditarCuenta');
+            if (modal.parentElement !== document.body) document.body.appendChild(modal);
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -417,5 +415,8 @@
             }
         }
     </script>
+    </main>
+
+    @include('partials.panel-footer')
 </body>
 </html>

@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Asiento;
+use App\Models\Categoria;
+use App\Models\Compra;
 use App\Models\Cuota;
 use App\Models\Pedido;
 use App\Models\Producto;
+use App\Models\Proveedor;
+use App\Models\SesionCaja;
 use App\Models\Usuario;
 use App\Models\Venta;
 use Illuminate\Support\Facades\Auth;
@@ -87,6 +92,82 @@ class PanelController extends Controller
             ->limit(5)
             ->get();
 
+        // 7. Guía inteligente de puesta en marcha (solo para CONSULTOR mientras falte algún paso)
+        $guiaInicial = [];
+        if ($usuario->rol === 'CONSULTOR') {
+            $pasos = [
+                [
+                    'titulo' => 'Crea tu primera categoría',
+                    'descripcion' => 'Organiza el catálogo (ej. Perfumería, Cuidado Facial, Corporal).',
+                    'completado' => Categoria::exists(),
+                    'url' => route('panel.categorias.index'),
+                    'cta' => 'Ir a Categorías',
+                    'icono' => 'category',
+                ],
+                [
+                    'titulo' => 'Registra un proveedor',
+                    'descripcion' => 'Asocia tus productos y futuras compras de reposición.',
+                    'completado' => Proveedor::exists(),
+                    'url' => route('panel.proveedores.index'),
+                    'cta' => 'Ir a Proveedores',
+                    'icono' => 'local_shipping',
+                ],
+                [
+                    'titulo' => 'Agrega tu primer producto',
+                    'descripcion' => 'Carga imagen, precio, categoría y stock previo si tienes.',
+                    'completado' => Producto::exists(),
+                    'url' => route('panel.productos.create'),
+                    'url_revisar' => route('panel.productos.index'),
+                    'cta' => 'Crear Producto',
+                    'icono' => 'inventory_2',
+                ],
+                [
+                    'titulo' => 'Registra el Balance de Apertura',
+                    'descripcion' => 'Define tu capital inicial en Caja y Bancos para operar.',
+                    'completado' => Asiento::where('tipo_comprobante', 'APE')->where('estado', 'APROBADO')->exists(),
+                    'url' => route('contabilidad.balance-apertura'),
+                    'cta' => 'Ir a Apertura',
+                    'icono' => 'account_balance',
+                ],
+                [
+                    'titulo' => 'Registra una compra inicial',
+                    'descripcion' => 'Ingresa mercadería nueva y calcula el costo promedio.',
+                    'completado' => Compra::exists(),
+                    'url' => route('panel.compras.create'),
+                    'url_revisar' => route('panel.compras.index'),
+                    'cta' => 'Registrar Compra',
+                    'icono' => 'shopping_bag',
+                ],
+                [
+                    'titulo' => 'Abre tu primera sesión de caja',
+                    'descripcion' => 'Habilita cobros en efectivo y control diario de ingresos.',
+                    'completado' => SesionCaja::exists(),
+                    'url' => route('panel.caja.index'),
+                    'cta' => 'Ir a Caja',
+                    'icono' => 'point_of_sale',
+                ],
+            ];
+
+            $completados = collect($pasos)->where('completado', true)->count();
+            if ($completados < count($pasos)) {
+                $siguienteAsignado = false;
+                foreach ($pasos as &$paso) {
+                    $paso['actual'] = ! $paso['completado'] && ! $siguienteAsignado;
+                    if ($paso['actual']) {
+                        $siguienteAsignado = true;
+                    }
+                }
+                unset($paso);
+
+                $guiaInicial = [
+                    'pasos' => $pasos,
+                    'completados' => $completados,
+                    'total' => count($pasos),
+                    'porcentaje' => (int) round(($completados / count($pasos)) * 100),
+                ];
+            }
+        }
+
         return view('panel', [
             'usuario' => $usuario,
             'pedidosPendientes' => $pedidosPendientes,
@@ -95,6 +176,7 @@ class PanelController extends Controller
             'cuotasVencidasCount' => $cuotasVencidasCount,
             'stockCriticoCount' => $stockCriticoCount,
             'ultimasVentas' => $ultimasVentas,
+            'guiaInicial' => $guiaInicial,
         ]);
     }
 

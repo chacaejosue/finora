@@ -28,7 +28,7 @@ function showToastNotification(data) {
     if (!container) {
         container = document.createElement('div');
         container.id = 'finora-realtime-toasts';
-        container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0';
+        container.className = 'fixed bottom-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0';
         document.body.appendChild(container);
     }
 
