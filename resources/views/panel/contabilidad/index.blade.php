@@ -237,6 +237,27 @@
             </a>
         </div>
 
+        <!-- Accesos Complementarios de Contabilidad -->
+        <div class="flex flex-wrap items-center gap-2 mb-8">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Más herramientas:</span>
+            <a href="{{ route('contabilidad.sumas-saldos') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-finora-blue text-xs font-semibold text-slate-700 hover:text-finora-blue transition-colors">
+                <span class="material-symbols-outlined text-sm">balance</span>
+                <span>Sumas y Saldos</span>
+            </a>
+            <a href="{{ route('contabilidad.kardex-valorado') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-finora-blue text-xs font-semibold text-slate-700 hover:text-finora-blue transition-colors">
+                <span class="material-symbols-outlined text-sm">receipt_long</span>
+                <span>Kardex Valorado</span>
+            </a>
+            <a href="{{ route('contabilidad.plan-cuentas') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-finora-blue text-xs font-semibold text-slate-700 hover:text-finora-blue transition-colors">
+                <span class="material-symbols-outlined text-sm">account_tree</span>
+                <span>Plan de Cuentas</span>
+            </a>
+            <a href="{{ route('contabilidad.periodos') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-finora-blue text-xs font-semibold text-slate-700 hover:text-finora-blue transition-colors">
+                <span class="material-symbols-outlined text-sm">calendar_month</span>
+                <span>Períodos Contables</span>
+            </a>
+        </div>
+
         <!-- Tabla de Últimos Asientos del Libro Diario -->
         <div class="finora-data-card bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex items-center justify-between">

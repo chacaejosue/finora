@@ -130,6 +130,97 @@
             </div>
         </section>
 
+        @if (! empty($guiaInicial))
+        <!-- Guía Inteligente de Puesta en Marcha -->
+        <section id="guiaPuestaEnMarcha" class="finora-reveal bg-white rounded-3xl p-6 sm:p-7 border border-cyan-100 shadow-soft space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#00a3bd]">
+                        <span class="material-symbols-outlined text-[16px]">rocket_launch</span>
+                        <span>Guía de puesta en marcha</span>
+                    </div>
+                    <h2 class="font-heading font-extrabold text-lg sm:text-xl text-[#0e1b2e]">
+                        Configura tu negocio en orden
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500">
+                        Sigue estos pasos en secuencia para evitar retrocesos. Esta guía desaparecerá automáticamente al completarlos.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="min-w-[150px] bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
+                            <span>Progreso</span>
+                            <span class="text-[#00a3bd]">{{ $guiaInicial['completados'] }}/{{ $guiaInicial['total'] }}</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                            <div class="h-full rounded-full bg-[#00c1de] transition-all duration-500" style="width: {{ $guiaInicial['porcentaje'] }}%"></div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="window.localStorage.setItem('finora-ocultar-guia', '1'); document.getElementById('guiaPuestaEnMarcha')?.remove();" class="px-3 py-2 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer" title="Ocultar guía">
+                        Ocultar
+                    </button>
+                </div>
+            </div>
+            <script>
+                if (window.localStorage.getItem('finora-ocultar-guia') === '1') {
+                    document.getElementById('guiaPuestaEnMarcha')?.remove();
+                }
+            </script>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+                @foreach ($guiaInicial['pasos'] as $index => $paso)
+                    <div class="rounded-2xl p-4 border transition-all flex flex-col justify-between gap-3 {{ $paso['completado'] ? 'bg-emerald-50/50 border-emerald-200/80' : ($paso['actual'] ? 'bg-cyan-50/60 border-[#00c1de] shadow-sm ring-1 ring-[#00c1de]/20' : 'bg-slate-50/70 border-slate-200/70 opacity-80') }}">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center {{ $paso['completado'] ? 'bg-emerald-500 text-white' : ($paso['actual'] ? 'bg-[#00c1de] text-white' : 'bg-slate-200 text-slate-600') }}">
+                                    @if ($paso['completado'])
+                                        <span class="material-symbols-outlined text-[16px]">check</span>
+                                    @else
+                                        {{ $index + 1 }}
+                                    @endif
+                                </span>
+                                @if ($paso['actual'])
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#00c1de]/15 text-[#00a3bd]">
+                                        Siguiente
+                                    </span>
+                                @elseif ($paso['completado'])
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                                        Listo
+                                    </span>
+                                @endif
+                            </div>
+                            <h3 class="font-bold text-xs sm:text-sm text-[#0e1b2e] leading-snug">
+                                {{ $paso['titulo'] }}
+                            </h3>
+                            <p class="text-[11px] text-slate-500 leading-relaxed">
+                                {{ $paso['descripcion'] }}
+                            </p>
+                        </div>
+
+                        <div>
+                            @if ($paso['completado'])
+                                <a href="{{ $paso['url_revisar'] ?? $paso['url'] }}" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline">
+                                    <span>Revisar</span>
+                                    <span>&rarr;</span>
+                                </a>
+                            @elseif ($paso['actual'])
+                                <a href="{{ $paso['url'] }}" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#00c1de] hover:bg-[#00a3bd] text-white text-xs font-bold shadow-xs transition-colors">
+                                    <span>{{ $paso['cta'] }}</span>
+                                    <span>&rarr;</span>
+                                </a>
+                            @else
+                                <a href="{{ $paso['url'] }}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-700">
+                                    <span>{{ $paso['cta'] }}</span>
+                                    <span>&rarr;</span>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+        @endif
+
         <!-- Tarjetas de Métricas Clave (KPIs de Negocio para Consultora) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             <!-- Cobros Pendientes del Mes -->
