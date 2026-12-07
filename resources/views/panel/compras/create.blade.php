@@ -125,7 +125,7 @@
                                     <select name="detalles[0][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
                                         <option value="">-- Seleccionar Producto --</option>
                                         @foreach ($productos as $prod)
-                                            <option value="{{ $prod->id }}">{{ $prod->codigo }} - {{ $prod->nombre }}</option>
+                                            <option value="{{ $prod->id }}" data-costo="{{ number_format((float) $prod->costo_promedio, 2, '.', '') }}">{{ $prod->codigo }} - {{ $prod->nombre }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -189,7 +189,7 @@
             const alertBox = document.getElementById('form-validation-alert');
             const list = document.getElementById('missing-fields-list');
 
-            const productsOptions = `@foreach ($productos as $prod)<option value="{{ $prod->id }}">{{ $prod->codigo }} - {{ $prod->nombre }}</option>@endforeach`;
+            const productsOptions = `@foreach ($productos as $prod)<option value="{{ $prod->id }}" data-costo="{{ number_format((float) $prod->costo_promedio, 2, '.', '') }}">{{ $prod->codigo }} - {{ $prod->nombre }}</option>@endforeach`;
 
             function attachRowToggle(row) {
                 const btnToggle = row.querySelector('.btn-toggle-nuevo-prod');
@@ -197,6 +197,19 @@
                 const campoNuevo = row.querySelector('.campo-prod-nuevo');
                 const selectProd = row.querySelector('.select-prod');
                 const inputNombreNuevo = row.querySelector('.input-nombre-nuevo');
+
+                if (selectProd) {
+                    selectProd.addEventListener('change', () => {
+                        const opt = selectProd.selectedOptions[0];
+                        const costoInput = row.querySelector('.input-costo-bob');
+                        if (!opt || !costoInput) return;
+                        const costoSugerido = parseFloat(opt.dataset.costo || '0');
+                        if (costoSugerido > 0) {
+                            costoInput.value = costoSugerido.toFixed(2);
+                            verificarLiquidez();
+                        }
+                    });
+                }
 
                 if (btnToggle && campoExistente && campoNuevo) {
                     btnToggle.addEventListener('click', () => {

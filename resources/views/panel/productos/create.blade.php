@@ -112,53 +112,58 @@
                 </div>
             </div>
 
-            <!-- Precio Catálogo, Nivel de Consultora y Costo a Pagar -->
+            <!-- Precio de Venta y Existencias Iniciales -->
             <div class="rounded-2xl border border-blue-100 bg-blue-50/40 p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-100/70 pb-3">
                     <div>
                         <h3 class="font-heading font-bold text-sm text-finora-navy flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-base text-finora-blue">calculate</span>
-                            Calculadora de Nivel Natura y Costo Consultora
+                            <span class="material-symbols-outlined text-base text-finora-blue">sell</span>
+                            Precio de Venta y Stock Inicial
                         </h3>
-                        <p class="text-[11px] text-finora-subtle">Ingresa el precio oficial que aparece en la revista y elige tu nivel para calcular automáticamente cuánto le pagas a Natura y tu ganancia.</p>
+                        <p class="text-[11px] text-finora-subtle">Define el precio al público. Si aún no tienes unidades en mano, deja el costo y stock inicial en 0 (se calcularán al registrar compras).</p>
                     </div>
                     <div id="badge-ganancia-live" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">
                         <span class="material-symbols-outlined text-sm">trending_up</span>
-                        <span id="texto-ganancia-live">Ganancia: Bs 0.00 (0%)</span>
+                        <span id="texto-ganancia-live">Precio de venta: Bs 0.00</span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <!-- Precio Revista / Catálogo Oficial (PVP) -->
+                    <!-- Precio de venta al público -->
                     <div>
-                        <label for="precio_venta_actual" class="block text-xs font-bold text-finora-navy mb-1.5">Precio Oficial en Revista (Bs) *</label>
-                        <input type="number" step="0.01" min="0" id="precio_venta_actual" name="precio_venta_actual" value="{{ old('precio_venta_actual') }}" required placeholder="Ej. 610.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-bold text-finora-blue">
-                        <p class="text-[10px] text-slate-500 mt-1">Precio oficial al público según catálogo Natura.</p>
+                        <label for="precio_venta_actual" class="block text-xs font-bold text-finora-navy mb-1.5">Precio de Venta (Bs) *</label>
+                        <input type="number" step="0.01" min="0" id="precio_venta_actual" name="precio_venta_actual" value="{{ old('precio_venta_actual') }}" required placeholder="Ej. 430.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-bold text-finora-blue">
+                        <p class="text-[10px] text-slate-500 mt-1">Precio al público (ej. precio de revista).</p>
                     </div>
 
-                    <!-- Costo Unitario que Paga la Consultora (Con descuento de nivel) -->
+                    <!-- Costo Unitario Inicial (Opcional) -->
                     <div>
-                            <label for="costo_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Costo Unitario Inicial (Bs)</label>
-                        <input type="number" step="0.01" min="0" id="costo_inicial" name="costo_inicial" value="{{ old('costo_inicial', 0) }}" placeholder="Ej. 427.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-semibold">
-                            <p class="text-[10px] text-slate-500 mt-1">Necesario si registras existencias previas al sistema.</p>
+                        <label for="costo_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Costo de Compra Unitario (Bs)</label>
+                        <input type="number" step="0.01" min="0" id="costo_inicial" name="costo_inicial" value="{{ old('costo_inicial', 0) }}" placeholder="0.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-semibold">
+                        <p class="text-[10px] text-slate-500 mt-1">Solo si ya tienes stock previo; si no, se registra en Compras.</p>
                     </div>
 
                     <!-- Stock Inicial (Opcional) -->
                     <div>
-                            <label for="stock_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Saldo Inicial (Unidades en mano)</label>
+                        <label for="stock_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Stock Inicial (Unidades)</label>
                         <input type="number" min="0" id="stock_inicial" name="stock_inicial" value="{{ old('stock_inicial', 0) }}" placeholder="0" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
-                            <p class="text-[10px] text-slate-500 mt-1">Existencias previas; se incorporarán al Balance de Apertura.</p>
+                        <p class="text-[10px] text-slate-500 mt-1">Unidades en mano al registrar el producto.</p>
                     </div>
                 </div>
 
-                <!-- Botones de descuento por nivel oficial de consultora -->
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <span class="text-[11px] font-bold text-slate-600 mr-1">Calcular con tu nivel Natura:</span>
-                    <button type="button" class="btn-nivel px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-finora-blue hover:text-white hover:border-finora-blue text-xs font-bold text-slate-700 transition-colors cursor-pointer" data-descuento="25" title="25% de ganancia directa">-25% (Bronce)</button>
-                    <button type="button" class="btn-nivel px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-finora-blue hover:text-white hover:border-finora-blue text-xs font-bold text-slate-700 transition-colors cursor-pointer" data-descuento="30" title="30% de ganancia directa">-30% (Plata)</button>
-                    <button type="button" class="btn-nivel px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-finora-blue hover:text-white hover:border-finora-blue text-xs font-bold text-slate-700 transition-colors cursor-pointer" data-descuento="32" title="32% de ganancia directa">-32% (Oro)</button>
-                    <button type="button" class="btn-nivel px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-finora-blue hover:text-white hover:border-finora-blue text-xs font-bold text-slate-700 transition-colors cursor-pointer" data-descuento="35" title="35% de ganancia directa">-35% (Diamante)</button>
-                    <button type="button" class="btn-nivel px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-finora-blue hover:text-white hover:border-finora-blue text-xs font-bold text-slate-700 transition-colors cursor-pointer" data-descuento="37" title="37% de ganancia directa">-37% (Diamante Azul)</button>
+                <!-- Lote y vencimiento opcionales cuando hay stock inicial > 0 -->
+                <div id="campos-lote-inicial" class="{{ (int) old('stock_inicial', 0) > 0 ? 'opacity-100' : 'hidden opacity-0' }} transition-opacity duration-200 pt-3 border-t border-blue-100/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="codigo_lote_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Código de Lote Inicial (Opcional)</label>
+                        <input type="text" id="codigo_lote_inicial" name="codigo_lote_inicial" value="{{ old('codigo_lote_inicial') }}" placeholder="Si lo omites se genera automático" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
+                        <p class="text-[10px] text-slate-500 mt-1">Código impreso en el envase o caja del lote en mano.</p>
+                    </div>
+
+                    <div>
+                        <label for="fecha_vencimiento_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Fecha de Vencimiento (Opcional)</label>
+                        <input type="date" id="fecha_vencimiento_inicial" name="fecha_vencimiento_inicial" value="{{ old('fecha_vencimiento_inicial') }}" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
+                        <p class="text-[10px] text-slate-500 mt-1">Se priorizará para vender primero los lotes más próximos a vencer.</p>
+                    </div>
                 </div>
             </div>
 
@@ -265,11 +270,10 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Calculadora de nivel oficial Natura y ganancia
+            // Indicador de precio y margen en vivo
             const inputPrecio = document.getElementById('precio_venta_actual');
             const inputCosto = document.getElementById('costo_inicial');
             const textoGanancia = document.getElementById('texto-ganancia-live');
-            const btnsNivel = document.querySelectorAll('.btn-nivel');
 
             function actualizarBadgeGanancia() {
                 const precio = parseFloat(inputPrecio?.value) || 0;
@@ -277,29 +281,38 @@
                 if (precio > 0 && costo > 0) {
                     const ganancia = precio - costo;
                     const pctDesc = Math.round(((precio - costo) / precio) * 100);
-                    textoGanancia.textContent = `Tu Ganancia: Bs ${ganancia.toFixed(2)} (${pctDesc}% desc. Natura)`;
-                } else if (precio > 0 && costo === 0) {
-                    textoGanancia.textContent = `Precio Revista: Bs ${precio.toFixed(2)}`;
+                    textoGanancia.textContent = `Ganancia: Bs ${ganancia.toFixed(2)} (${pctDesc}%)`;
+                } else if (precio > 0) {
+                    textoGanancia.textContent = `Precio de venta: Bs ${precio.toFixed(2)}`;
                 } else {
-                    textoGanancia.textContent = 'Ganancia: Bs 0.00 (0%)';
+                    textoGanancia.textContent = 'Precio de venta: Bs 0.00';
                 }
             }
 
-            btnsNivel.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const pctDescuento = parseFloat(btn.getAttribute('data-descuento')) || 0;
-                    const precioRevista = parseFloat(inputPrecio?.value) || 0;
-                    if (precioRevista > 0) {
-                        const costoCalculado = precioRevista * (1 - pctDescuento / 100);
-                        inputCosto.value = costoCalculado.toFixed(2);
-                        actualizarBadgeGanancia();
-                    } else {
-                        inputPrecio?.focus();
-                    }
-                });
-            });
-
             inputCosto?.addEventListener('input', actualizarBadgeGanancia);
+
+            const inputStockInicial = document.getElementById('stock_inicial');
+            const camposLoteInicial = document.getElementById('campos-lote-inicial');
+            function toggleCamposLoteInicial() {
+                if (!camposLoteInicial || !inputStockInicial) return;
+                const cantidad = parseInt(inputStockInicial.value || '0', 10);
+                if (cantidad > 0) {
+                    camposLoteInicial.classList.remove('hidden');
+                    requestAnimationFrame(() => {
+                        camposLoteInicial.classList.remove('opacity-0');
+                        camposLoteInicial.classList.add('opacity-100');
+                    });
+                } else {
+                    camposLoteInicial.classList.remove('opacity-100');
+                    camposLoteInicial.classList.add('opacity-0');
+                    setTimeout(() => {
+                        if ((parseInt(inputStockInicial.value || '0', 10)) <= 0) {
+                            camposLoteInicial.classList.add('hidden');
+                        }
+                    }, 200);
+                }
+            }
+            inputStockInicial?.addEventListener('input', toggleCamposLoteInicial);
             inputPrecio?.addEventListener('input', () => {
                 actualizarBadgeGanancia();
                 actualizarOfertaLive();
