@@ -161,7 +161,6 @@
                 </div>
             @endif
         </div>
-    </main>
 
     @if (in_array($compra->estado, ['BORRADOR', 'SOLICITADA', 'EN_CAMINO']))
         <!-- Modal Recepción con Resumen de Ingreso a Inventario -->
@@ -289,11 +288,16 @@
                 const btnOpenCancelar = document.getElementById('btnOpenCancelarModal');
                 const modalCancelar = document.getElementById('modalCancelarCompra');
 
+                const openModal = (modal) => {
+                    if (!modal) return;
+                    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+                    modal.classList.remove('hidden');
+                };
                 if (btnOpenRecepcion && modalRecepcion) {
-                    btnOpenRecepcion.addEventListener('click', () => modalRecepcion.classList.remove('hidden'));
+                    btnOpenRecepcion.addEventListener('click', () => openModal(modalRecepcion));
                 }
                 if (btnOpenCancelar && modalCancelar) {
-                    btnOpenCancelar.addEventListener('click', () => modalCancelar.classList.remove('hidden'));
+                    btnOpenCancelar.addEventListener('click', () => openModal(modalCancelar));
                 }
 
                 document.querySelectorAll('.btnCloseModal').forEach(btn => {
@@ -305,5 +309,6 @@
             });
         </script>
     @endif
+    </main>
 </body>
 </html>

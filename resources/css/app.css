@@ -768,8 +768,8 @@ button:active:not(:disabled), a.rounded-full:active, a.rounded-xl:active {
 
 /* Notificación flotante / Toast */
 .finora-toast {
-    position: fixed;
-    top: 5.5rem;
+    position: fixed !important;
+    top: 1.25rem;
     right: 1rem;
     z-index: 100;
     width: min(28rem, calc(100vw - 2rem));
@@ -791,6 +791,74 @@ button:active:not(:disabled), a.rounded-full:active, a.rounded-xl:active {
 
 .finora-form-submitting button[type='submit'] {
     cursor: wait;
+}
+
+/* Reporte Balance de Apertura */
+.balance-apertura-report {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.balance-apertura-report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.balance-apertura-report-header > :first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.balance-apertura-report-header > :last-child {
+    flex: 0 0 auto;
+}
+
+.balance-apertura-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+}
+
+.balance-apertura-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .75rem;
+    align-items: start;
+}
+
+.balance-apertura-line > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.balance-apertura-line > :last-child {
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .balance-apertura-report-header,
+    .balance-apertura-columns {
+        display: block;
+    }
+
+    .balance-apertura-report-header > :last-child {
+        margin-top: 1rem;
+        text-align: left;
+    }
+
+    .balance-apertura-columns > :not(:first-child) {
+        margin-top: 2rem;
+    }
+}
+
+@media print {
+    .balance-apertura-report {
+        max-width: none !important;
+        box-shadow: none !important;
+    }
 }
 
 @layer components {

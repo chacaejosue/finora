@@ -367,7 +367,6 @@
                 </div>
             </div>
         </div>
-    </main>
 
     @if ($venta->estado === 'BORRADOR')
         <!-- Modal In-App de Confirmación con Resumen Previo (Doble Aprobación) -->
@@ -515,14 +514,19 @@
             const btnOpenAnular = document.getElementById('btnOpenAnularModal');
             const modalAnular = document.getElementById('modalAnularVenta');
 
+            const openModal = (modal) => {
+                if (!modal) return;
+                if (modal.parentElement !== document.body) document.body.appendChild(modal);
+                modal.classList.remove('hidden');
+            };
             if (btnOpenConfirm && modalConfirm) {
-                btnOpenConfirm.addEventListener('click', () => modalConfirm.classList.remove('hidden'));
+                btnOpenConfirm.addEventListener('click', () => openModal(modalConfirm));
             }
             if (btnOpenDelete && modalDelete) {
-                btnOpenDelete.addEventListener('click', () => modalDelete.classList.remove('hidden'));
+                btnOpenDelete.addEventListener('click', () => openModal(modalDelete));
             }
             if (btnOpenAnular && modalAnular) {
-                btnOpenAnular.addEventListener('click', () => modalAnular.classList.remove('hidden'));
+                btnOpenAnular.addEventListener('click', () => openModal(modalAnular));
             }
 
             document.querySelectorAll('.btnCloseModal').forEach(btn => {
