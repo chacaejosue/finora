@@ -3,28 +3,33 @@
     #productModal {
         opacity: 0;
         transform: scale(0.96) translateY(10px);
-        transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
     }
-    #productModal.is-open {
+    #productModal[open] {
         opacity: 1;
         transform: scale(1) translateY(0);
     }
-    #productModal::backdrop {
-        background-color: rgba(14, 27, 46, 0);
-        backdrop-filter: blur(0px);
-        transition: background-color 220ms ease, backdrop-filter 220ms ease;
+    @starting-style {
+        #productModal[open] {
+            opacity: 0;
+            transform: scale(0.96) translateY(10px);
+        }
     }
-    #productModal.is-open::backdrop {
+    #productModal::backdrop {
         background-color: rgba(14, 27, 46, 0.55);
         backdrop-filter: blur(4px);
+    }
+    #productModal.is-closing {
+        opacity: 0;
+        transform: scale(0.96) translateY(10px);
     }
 </style>
 
 <dialog id="productModal" aria-labelledby="modalNombre" aria-describedby="modalDesc"
         class="fixed inset-0 z-50 m-auto w-[min(95vw,48rem)] max-h-[90dvh] rounded-3xl bg-white shadow-2xl p-0 border border-slate-100 overflow-hidden">
-    <div class="flex flex-col md:flex-row max-h-[90dvh]">
+    <div class="flex flex-col md:flex-row max-h-[90dvh] overflow-y-auto md:overflow-hidden">
         <!-- Columna Izquierda: Visor Horizontal/Cuadrado con encuadre inicial y Pan/Zoom -->
-        <div id="modalImageStage" class="relative w-full md:w-[46%] h-60 sm:h-72 md:h-auto md:min-h-[400px] bg-slate-100 shrink-0 overflow-hidden flex items-center justify-center select-none">
+        <div id="modalImageStage" class="relative w-full md:w-[46%] h-56 sm:h-72 md:h-auto md:min-h-[400px] bg-slate-100 shrink-0 overflow-hidden flex items-center justify-center select-none" style="touch-action: pan-y;">
             <img id="modalImage" src="" alt=""
                  onerror="this.onerror=null; this.src='{{ asset('images/branding/finora-icono.webp') }}'; this.classList.remove('object-cover'); this.classList.add('object-contain', 'p-8');"
                  class="w-full h-full object-cover select-none cursor-grab origin-center will-change-transform" draggable="false"/>
@@ -42,7 +47,7 @@
                 <button id="modalZoomOut" type="button" aria-label="Alejar imagen"
                         class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-base cursor-pointer transition-colors">−</button>
                 <button id="modalZoomReset" type="button" aria-label="Restablecer encuadre"
-                        class="min-w-[3rem] h-8 px-2 flex items-center justify-center rounded-full hover:bg-slate-100 text-[11px] font-bold text-slate-600 cursor-pointer transition-colors">115%</button>
+                        class="min-w-[3rem] h-8 px-2 flex items-center justify-center rounded-full hover:bg-slate-100 text-[11px] font-bold text-slate-600 cursor-pointer transition-colors">100%</button>
                 <button id="modalZoomIn" type="button" aria-label="Acercar imagen"
                         class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-base cursor-pointer transition-colors">+</button>
             </div>
@@ -117,11 +122,15 @@
         const zoomResetBtn = document.getElementById('modalZoomReset');
         const addBtn = document.getElementById('modalAddToCartBtn');
 
-        const DEFAULT_ZOOM = 1.15;
+        const DEFAULT_ZOOM = 1;
         let modalZoom = DEFAULT_ZOOM;
         let panX = 0;
         let panY = 0;
         let isDragging = false;
+        let isPinching = false;
+        let pinchStartDist = 0;
+        let pinchStartZoom = 1;
+        let lastTapAt = 0;
         let hasMoved = false;
         let startX = 0;
         let startY = 0;
@@ -130,11 +139,12 @@
         const closeModalSmooth = () => {
             if (!modal || !modal.open || isClosing) return;
             isClosing = true;
-            modal.classList.remove('is-open');
+            modal.classList.add('is-closing');
             setTimeout(() => {
                 if (modal.open) modal.close();
+                modal.classList.remove('is-closing');
                 isClosing = false;
-            }, 220);
+            }, 180);
         };
 
         const clampPan = () => {
@@ -196,6 +206,7 @@
         }, { passive: false });
 
         modalImage?.addEventListener('pointerdown', (e) => {
+            if (isPinching || !e.isPrimary) return;
             if (e.button !== 0 && e.pointerType === 'mouse') return;
             isDragging = true;
             hasMoved = false;
@@ -208,7 +219,7 @@
         });
 
         modalImage?.addEventListener('pointermove', (e) => {
-            if (!isDragging || modalZoom <= 1) return;
+            if (isPinching || !e.isPrimary || !isDragging || modalZoom <= 1) return;
             const nextX = e.clientX - startX;
             const nextY = e.clientY - startY;
             if (Math.abs(nextX - panX) > 3 || Math.abs(nextY - panY) > 3) {
@@ -225,8 +236,19 @@
             if (modalImage?.hasPointerCapture?.(e.pointerId)) {
                 modalImage.releasePointerCapture(e.pointerId);
             }
+            if (isPinching) return;
             if (!hasMoved) {
-                setZoom(modalZoom > 1.3 ? DEFAULT_ZOOM : 2);
+                if (e.pointerType === 'touch') {
+                    const now = Date.now();
+                    if (now - lastTapAt < 300) {
+                        setZoom(modalZoom > 1.3 ? 1 : 2);
+                        lastTapAt = 0;
+                    } else {
+                        lastTapAt = now;
+                    }
+                } else {
+                    setZoom(modalZoom > 1.3 ? 1 : 2);
+                }
             } else {
                 applyTransform(true);
             }
@@ -234,6 +256,37 @@
 
         modalImage?.addEventListener('pointerup', endDrag);
         modalImage?.addEventListener('pointercancel', endDrag);
+
+        const getTouchDistance = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+        stage?.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) {
+                isPinching = true;
+                isDragging = false;
+                pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+                pinchStartZoom = modalZoom;
+            }
+        }, { passive: true });
+
+        stage?.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2 && isPinching && pinchStartDist > 0) {
+                e.preventDefault();
+                const ratio = getTouchDistance(e.touches[0], e.touches[1]) / pinchStartDist;
+                modalZoom = Math.max(1, Math.min(3, Number((pinchStartZoom * ratio).toFixed(2))));
+                if (modalZoom === 1) {
+                    panX = 0;
+                    panY = 0;
+                }
+                applyTransform(false);
+            }
+        }, { passive: false });
+
+        stage?.addEventListener('touchend', (e) => {
+            if (e.touches.length < 2 && isPinching) {
+                isPinching = false;
+                applyTransform(true);
+            }
+        }, { passive: true });
 
         addBtn?.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -293,9 +346,8 @@
                 encodeURIComponent('¡Hola! Deseo consultar por el producto: ' + (d.nombre || '') + (d.codigo ? ' (' + d.codigo + ')' : ''));
 
             if (modal.open) modal.close();
-            modal.classList.remove('is-open');
+            modal.classList.remove('is-closing');
             modal.showModal();
-            requestAnimationFrame(() => modal.classList.add('is-open'));
         };
 
         document.addEventListener('click', (e) => {
@@ -319,6 +371,7 @@
                 closeModalSmooth();
             });
             modal.addEventListener('click', (e) => {
+                if (e.target !== modal || (e.clientX === 0 && e.clientY === 0)) return;
                 const rect = modal.getBoundingClientRect();
                 if (e.clientX < rect.left || e.clientX > rect.right ||
                     e.clientY < rect.top  || e.clientY > rect.bottom) {

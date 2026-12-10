@@ -1035,10 +1035,23 @@ button:active:not(:disabled), a.rounded-full:active, a.rounded-xl:active {
         min-width: 680px;
     }
 
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
     .overflow-x-auto {
-        scrollbar-width: thin;
-        scrollbar-color: rgba(82, 95, 117, 0.35) transparent;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
         overscroll-behavior-inline: contain;
+    }
+
+    .overflow-x-auto::-webkit-scrollbar {
+        display: none;
     }
 }
 
@@ -1703,7 +1716,12 @@ html.dark body.bg-finora-surface textarea::placeholder {
     body[class*="bg-[#f7fafd]"] main .overflow-x-auto:not(.no-scrollbar):not(.-mx-4) {
         max-width: 100%;
         overflow-x: auto;
-        scrollbar-width: thin;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    body[class*="bg-[#f7fafd]"] main .overflow-x-auto::-webkit-scrollbar {
+        display: none;
     }
 
     body.bg-finora-surface main .rounded-3xl,
