@@ -11,12 +11,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
+                <a class="inline-flex items-center gap-3.5 group" href="{{ auth()->user()?->rol === 'CONSULTOR' ? route('panel.index') : route('panel.colaborador') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
                         <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
@@ -26,158 +26,161 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('panel.compras.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-finora-blue hover:text-finora-deep-blue">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
-                    Volver a compras
-                </a>
-            </div>
+@include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
 
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
-            <h1 class="font-heading text-xl font-extrabold text-finora-navy mb-6">Registrar Orden de Compra (Borrador)</h1>
+        <div class="flex items-center justify-between gap-4 mb-6">
+            <div>
+                <h1 class="font-heading text-2xl font-extrabold text-[#0e1b2e]">Nueva Compra</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Selecciona el proveedor, agrega los productos y registra tu orden.</p>
+            </div>
+            <a href="{{ route('panel.compras.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#0e1b2e] px-3 py-1.5 rounded-full hover:bg-slate-100 transition-colors">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <span>Volver</span>
+            </a>
+        </div>
 
-            <form action="{{ route('panel.compras.store') }}" method="POST" class="space-y-6">
-                @csrf
+        <form action="{{ route('panel.compras.store') }}" method="POST" class="bg-white border border-slate-100 rounded-3xl p-6 sm:p-8 shadow-soft space-y-6">
+            @csrf
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="proveedor_id" class="block text-xs font-bold text-finora-navy mb-1">Proveedor *</label>
-                        <select id="proveedor_id" name="proveedor_id" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                            <option value="">-- Seleccionar Proveedor --</option>
-                            @foreach ($proveedores as $prov)
-                                <option value="{{ $prov->id }}" {{ old('proveedor_id') == $prov->id ? 'selected' : '' }}>{{ $prov->nombre }}</option>
-                            @endforeach
-                        </select>
-                        @error('proveedor_id') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div>
-                        <label for="forma_pago" class="block text-xs font-bold text-finora-navy mb-1">Forma de Pago / Financiamiento *</label>
-                        <select id="forma_pago" name="forma_pago" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                            <option value="CREDITO" {{ old('forma_pago', 'CREDITO') === 'CREDITO' ? 'selected' : '' }}>Crédito Comercial Proveedor (Factura Natura a 21 días)</option>
-                            <option value="CONTADO" {{ old('forma_pago') === 'CONTADO' ? 'selected' : '' }}>Al Contado (Pago Inmediato con Fondos Propios)</option>
-                        </select>
-                        @error('forma_pago') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-                </div>
-
-                <!-- Origen de Fondos (visible si es Al Contado) -->
-                <div id="contenedor-origen-fondos" class="{{ old('forma_pago', 'CREDITO') === 'CONTADO' ? '' : 'hidden' }} bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <label for="metodo_pago" class="block text-xs font-bold text-finora-navy">¿De qué cuenta sale el dinero? *</label>
-                        <div class="flex items-center gap-3 text-[11px] text-slate-500">
-                            <span>Disponible en Caja: <strong class="text-slate-800">Bs {{ number_format($saldoCaja, 2) }}</strong></span>
-                            <span>&bull;</span>
-                            <span>En Bancos: <strong class="text-slate-800">Bs {{ number_format($saldoBancos, 2) }}</strong></span>
-                        </div>
-                    </div>
-                    <select id="metodo_pago" name="metodo_pago" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
-                        <option value="EFECTIVO" data-saldo="{{ $saldoCaja }}" {{ old('metodo_pago') === 'EFECTIVO' ? 'selected' : '' }}>Caja Chica / Efectivo (Saldo: Bs {{ number_format($saldoCaja, 2) }})</option>
-                        <option value="TRANSFERENCIA" data-saldo="{{ $saldoBancos }}" {{ old('metodo_pago') === 'TRANSFERENCIA' ? 'selected' : '' }}>Cuenta Bancaria / Transferencia / QR (Saldo: Bs {{ number_format($saldoBancos, 2) }})</option>
+            <!-- 1. Proveedor y Forma de Pago -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="proveedor_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Proveedor *</label>
+                    <select id="proveedor_id" name="proveedor_id" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        <option value="">Seleccionar proveedor...</option>
+                        @foreach ($proveedores as $prov)
+                            <option value="{{ $prov->id }}" {{ old('proveedor_id') == $prov->id ? 'selected' : '' }}>{{ $prov->nombre }}</option>
+                        @endforeach
                     </select>
-
-                    <div id="alerta-fondos-insuficientes" class="hidden rounded-xl border border-amber-300 bg-amber-100/70 p-3 text-xs text-amber-900">
-                        <div class="flex items-start gap-2">
-                            <span class="material-symbols-outlined text-amber-700 text-sm mt-0.5">warning</span>
-                            <div class="space-y-1">
-                                <p class="font-bold">Atención de Liquidez:</p>
-                                <p class="text-[11px] leading-relaxed">
-                                    El total calculado de esta compra supera el saldo disponible en la cuenta seleccionada.
-                                    Si estás comprando con la línea de crédito comercial de Natura a 21 días, selecciona <strong>"Crédito Comercial Proveedor"</strong> arriba. Si tienes dinero no registrado, puedes registrar tu capital inicial en el <strong>Balance de Apertura</strong> o como Aporte de Capital.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="border-t border-b border-slate-100 py-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-heading font-bold text-sm text-finora-navy">Detalle de Productos</h3>
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('panel.productos.create') }}" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-finora-blue hover:underline" title="Abre el registro de producto completo con foto en otra pestaña">
-                                <span class="material-symbols-outlined text-[14px]">open_in_new</span>
-                                <span>¿Crear producto con foto?</span>
-                            </a>
-                            <button type="button" id="btn-add-item" class="px-3 py-1.5 bg-blue-50 text-finora-blue hover:bg-blue-100 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer">
-                                <span class="material-symbols-outlined text-sm">add</span>
-                                Agregar Producto
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="items-container" class="space-y-3">
-                        <div class="item-row bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold text-finora-subtle uppercase">Ítem de Compra</span>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" class="btn-toggle-nuevo-prod inline-flex items-center rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-100 transition-colors cursor-pointer">
-                                        Escribir producto no registrado
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                                <div class="sm:col-span-6 campo-prod-existente">
-                                    <label class="block text-[10px] font-bold text-finora-subtle mb-1">Producto</label>
-                                    <select name="detalles[0][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
-                                        <option value="">-- Seleccionar Producto --</option>
-                                        @foreach ($productos as $prod)
-                                            <option value="{{ $prod->id }}" data-costo="{{ number_format((float) $prod->costo_promedio, 2, '.', '') }}">{{ $prod->codigo }} - {{ $prod->nombre }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="sm:col-span-6 campo-prod-nuevo hidden space-y-1">
-                                    <label class="block text-[10px] font-bold text-finora-subtle">Nombre del Producto Nuevo / No Registrado *</label>
-                                    <div class="grid grid-cols-2 gap-1">
-                                        <input type="text" name="detalles[0][nuevo_producto_nombre]" placeholder="Nombre comercial" class="input-nombre-nuevo w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-finora-navy outline-none">
-                                        <input type="text" name="detalles[0][nuevo_producto_codigo]" placeholder="Código (Opcional)" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-finora-navy outline-none">
-                                    </div>
-                                </div>
-                                <div class="sm:col-span-3">
-                                    <label class="block text-[10px] font-bold text-finora-subtle mb-1">Cantidad</label>
-                                    <input type="number" min="1" name="detalles[0][cantidad]" value="1" required class="input-cantidad w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
-                                </div>
-                                <div class="sm:col-span-3">
-                                    <label class="block text-[10px] font-bold text-finora-subtle mb-1">Costo Unitario (Bs) *</label>
-                                    <input type="number" step="0.01" min="0" name="detalles[0][costo_unitario]" value="0.00" required class="input-costo-bob w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-finora-navy outline-none">
-                                    <p class="mt-1 text-[10px] text-finora-subtle">Precio final pagado a Natura en Bs.</p>
-                                </div>
-                                <div class="sm:col-span-3">
-                                    <label class="block text-[10px] font-bold text-finora-subtle mb-1">Ciclo Natura previsto</label>
-                                    <input type="text" name="detalles[0][ciclo_natura]" placeholder="Ej. 16" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    @error('proveedor_id') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
-                    <label for="observaciones" class="block text-xs font-bold text-finora-navy mb-1">Observaciones / Notas</label>
-                    <textarea id="observaciones" name="observaciones" rows="2" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none" placeholder="Instrucciones de entrega, número de pedido externo, etc.">{{ old('observaciones') }}</textarea>
+                    <label for="forma_pago" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Forma de pago *</label>
+                    <select id="forma_pago" name="forma_pago" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        <option value="CREDITO" {{ old('forma_pago', 'CREDITO') === 'CREDITO' ? 'selected' : '' }}>Crédito con proveedor (21 días)</option>
+                        <option value="CONTADO" {{ old('forma_pago') === 'CONTADO' ? 'selected' : '' }}>Al contado (pago inmediato)</option>
+                    </select>
+                    @error('forma_pago') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                 </div>
+            </div>
 
-                <!-- Alerta interactiva de validación (2.9) -->
-                <div id="form-validation-alert" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-                    <div class="flex items-center gap-2 font-bold mb-1">
-                        <span class="material-symbols-outlined text-amber-600 text-sm">warning</span>
-                        <span>Por favor completa los siguientes campos obligatorios antes de continuar:</span>
+            <!-- Origen de Fondos (visible si es Al Contado) -->
+            <div id="contenedor-origen-fondos" class="{{ old('forma_pago', 'CREDITO') === 'CONTADO' ? '' : 'hidden' }} bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <label for="metodo_pago" class="block text-xs font-bold text-[#0e1b2e]">Cuenta de pago *</label>
+                    <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                        <span>Caja: <strong class="text-[#0e1b2e]">Bs {{ number_format($saldoCaja, 2) }}</strong></span>
+                        <span>&middot;</span>
+                        <span>Bancos: <strong class="text-[#0e1b2e]">Bs {{ number_format($saldoBancos, 2) }}</strong></span>
                     </div>
-                    <ul id="missing-fields-list" class="list-disc list-inside space-y-0.5 text-amber-800"></ul>
                 </div>
+                <select id="metodo_pago" name="metodo_pago" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none">
+                    <option value="EFECTIVO" data-saldo="{{ $saldoCaja }}" {{ old('metodo_pago') === 'EFECTIVO' ? 'selected' : '' }}>Efectivo / Caja (Bs {{ number_format($saldoCaja, 2) }})</option>
+                    <option value="TRANSFERENCIA" data-saldo="{{ $saldoBancos }}" {{ old('metodo_pago') === 'TRANSFERENCIA' ? 'selected' : '' }}>Banco / Transferencia / QR (Bs {{ number_format($saldoBancos, 2) }})</option>
+                </select>
 
-                <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
-                    <a href="{{ route('panel.compras.index') }}" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">
-                        Cancelar
-                    </a>
-                    <button type="submit" class="finora-gradient-btn px-5 py-2 rounded-xl text-white font-heading font-semibold text-xs shadow-finora-btn">
-                        Guardar Compra en Borrador
+                <div id="alerta-fondos-insuficientes" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                    <p class="font-bold">Saldo insuficiente en la cuenta elegida</p>
+                    <p class="text-[11px] mt-0.5">El total supera el saldo disponible. Si compras a plazo, cambia a <strong>Crédito con proveedor</strong>.</p>
+                </div>
+            </div>
+
+            <!-- 2. Productos de la Compra -->
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-heading font-bold text-xs uppercase tracking-wider text-slate-400">Productos</h2>
+                    <button type="button" id="btn-add-item" class="px-3.5 py-1.5 bg-cyan-50 text-[#008da2] hover:bg-cyan-100 rounded-full text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">add</span>
+                        <span>Agregar producto</span>
                     </button>
                 </div>
-            </form>
-        </div>
+
+                <div id="items-container" class="space-y-3">
+                    <div class="item-row bg-slate-50/70 p-4 rounded-2xl border border-slate-200/70 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-slate-400">Ítem #1</span>
+                            <button type="button" class="btn-toggle-nuevo-prod text-[11px] font-bold text-[#008da2] hover:underline cursor-pointer">
+                                + Producto no registrado
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div class="sm:col-span-5 campo-prod-existente">
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
+                                <select name="detalles[0][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none">
+                                    <option value="">Seleccionar producto...</option>
+                                    @foreach ($productos as $prod)
+                                        <option value="{{ $prod->id }}" data-costo="{{ number_format((float) $prod->costo_promedio, 2, '.', '') }}">{{ $prod->codigo }} - {{ $prod->nombre }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="sm:col-span-5 campo-prod-nuevo hidden space-y-1">
+                                <label class="block text-[11px] font-bold text-[#0e1b2e]">Producto nuevo *</label>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <input type="text" name="detalles[0][nuevo_producto_nombre]" placeholder="Nombre" class="input-nombre-nuevo w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-[#0e1b2e] outline-none">
+                                    <input type="text" name="detalles[0][nuevo_producto_codigo]" placeholder="Código" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-[#0e1b2e] outline-none">
+                                </div>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad *</label>
+                                <input type="number" min="1" name="detalles[0][cantidad]" value="1" required class="input-cantidad w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Costo (Bs) *</label>
+                                <input type="number" step="0.01" min="0" name="detalles[0][costo_unitario]" value="0.00" required class="input-costo-bob w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#0e1b2e] outline-none">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Ciclo</label>
+                                <input type="text" name="detalles[0][ciclo_natura]" placeholder="Ej. 16" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
+                            </div>
+                            <div class="sm:col-span-1 text-right">
+                                <span class="block text-[10px] font-semibold text-slate-400">Subtotal</span>
+                                <span class="item-subtotal text-xs font-extrabold text-[#0e1b2e]">Bs 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Observaciones (colapsable) -->
+            <details class="pt-3 border-t border-slate-100">
+                <summary class="list-none cursor-pointer text-xs font-bold text-slate-500 hover:text-[#0e1b2e] inline-flex items-center gap-1.5 select-none">
+                    <span class="material-symbols-outlined text-[16px] text-[#00a3bd]">notes</span>
+                    <span>Agregar nota u observación</span>
+                </summary>
+                <div class="pt-3">
+                    <textarea id="observaciones" name="observaciones" rows="2" class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none" placeholder="Instrucciones de entrega, N° de factura o pedido...">{{ old('observaciones') }}</textarea>
+                </div>
+            </details>
+
+            <!-- Alerta interactiva de validación -->
+            <div id="form-validation-alert" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+                <p class="font-bold mb-1">Completa los campos obligatorios:</p>
+                <ul id="missing-fields-list" class="list-disc list-inside space-y-0.5 text-amber-800"></ul>
+            </div>
+
+            <!-- Total y Acciones -->
+            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Total estimado</span>
+                    <span id="compra-total-live" class="font-heading text-xl font-black text-[#0e1b2e]">Bs 0.00</span>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5">
+                    <a href="{{ route('panel.compras.index') }}" class="px-4 py-2.5 rounded-full text-xs font-semibold text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100 transition-colors">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn-bounce px-6 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-heading font-bold text-xs shadow-sm transition-all cursor-pointer">
+                        Guardar Compra
+                    </button>
+                </div>
+            </div>
+        </form>
     </main>
 
     <script>
@@ -188,6 +191,7 @@
             const form = document.querySelector('form');
             const alertBox = document.getElementById('form-validation-alert');
             const list = document.getElementById('missing-fields-list');
+            const totalLiveEl = document.getElementById('compra-total-live');
 
             const productsOptions = `@foreach ($productos as $prod)<option value="{{ $prod->id }}" data-costo="{{ number_format((float) $prod->costo_promedio, 2, '.', '') }}">{{ $prod->codigo }} - {{ $prod->nombre }}</option>@endforeach`;
 
@@ -220,14 +224,14 @@
                             selectProd.removeAttribute('required');
                             selectProd.value = '';
                             inputNombreNuevo.setAttribute('required', 'required');
-                            btnToggle.textContent = 'Elegir de catálogo existente';
+                            btnToggle.textContent = 'Elegir del catálogo';
                         } else {
                             campoNuevo.classList.add('hidden');
                             campoExistente.classList.remove('hidden');
                             selectProd.setAttribute('required', 'required');
                             inputNombreNuevo.removeAttribute('required');
                             inputNombreNuevo.value = '';
-                            btnToggle.textContent = 'Escribir producto no registrado';
+                            btnToggle.textContent = '+ Producto no registrado';
                         }
                     });
                 }
@@ -241,6 +245,18 @@
             const alertaFondos = document.getElementById('alerta-fondos-insuficientes');
 
             function verificarLiquidez() {
+                let totalCompra = 0;
+                container.querySelectorAll('.item-row').forEach(row => {
+                    const cant = parseFloat(row.querySelector('.input-cantidad')?.value) || 0;
+                    const costo = parseFloat(row.querySelector('.input-costo-bob')?.value) || 0;
+                    const sub = cant * costo;
+                    totalCompra += sub;
+                    const subEl = row.querySelector('.item-subtotal');
+                    if (subEl) subEl.textContent = `Bs ${sub.toFixed(2)}`;
+                });
+
+                if (totalLiveEl) totalLiveEl.textContent = `Bs ${totalCompra.toFixed(2)}`;
+
                 if (!formaPagoSelect) return;
                 const esContado = formaPagoSelect.value === 'CONTADO';
                 if (contenedorOrigen) {
@@ -252,13 +268,6 @@
                         return;
                     }
                 }
-
-                let totalCompra = 0;
-                container.querySelectorAll('.item-row').forEach(row => {
-                    const cant = parseFloat(row.querySelector('.input-cantidad')?.value) || 0;
-                    const costo = parseFloat(row.querySelector('.input-costo-bob')?.value) || 0;
-                    totalCompra += cant * costo;
-                });
 
                 if (esContado && metodoPagoSelect && alertaFondos) {
                     const opt = metodoPagoSelect.selectedOptions[0];
@@ -274,50 +283,54 @@
             if (formaPagoSelect) formaPagoSelect.addEventListener('change', verificarLiquidez);
             if (metodoPagoSelect) metodoPagoSelect.addEventListener('change', verificarLiquidez);
             container.addEventListener('input', verificarLiquidez);
+            verificarLiquidez();
 
             btnAdd.addEventListener('click', () => {
                 const div = document.createElement('div');
-                div.className = 'item-row bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2 relative';
+                div.className = 'item-row bg-slate-50/70 p-4 rounded-2xl border border-slate-200/70 space-y-2.5';
                 div.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold text-finora-subtle uppercase">Ítem de Compra</span>
-                        <div class="flex items-center gap-2">
-                             <button type="button" class="btn-toggle-nuevo-prod inline-flex items-center rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-100 transition-colors cursor-pointer">
-                                 Escribir producto no registrado
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-slate-400">Ítem #${itemIdx + 1}</span>
+                        <div class="flex items-center gap-3">
+                            <button type="button" class="btn-toggle-nuevo-prod text-[11px] font-bold text-[#008da2] hover:underline cursor-pointer">
+                                + Producto no registrado
                             </button>
-                            <button type="button" class="btn-remove-row text-red-500 hover:text-red-700 p-0.5" title="Eliminar fila">
+                            <button type="button" class="btn-remove-row text-rose-500 hover:text-rose-700 p-0.5 cursor-pointer" title="Eliminar fila">
                                 <span class="material-symbols-outlined text-base">delete</span>
                             </button>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                        <div class="sm:col-span-6 campo-prod-existente">
-                            <label class="block text-[10px] font-bold text-finora-subtle mb-1">Producto</label>
-                            <select name="detalles[${itemIdx}][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
-                                <option value="">-- Seleccionar Producto --</option>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                        <div class="sm:col-span-5 campo-prod-existente">
+                            <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
+                            <select name="detalles[${itemIdx}][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none">
+                                <option value="">Seleccionar producto...</option>
                                 ${productsOptions}
                             </select>
                         </div>
-                        <div class="sm:col-span-6 campo-prod-nuevo hidden space-y-1">
-                            <label class="block text-[10px] font-bold text-finora-subtle">Nombre del Producto Nuevo / No Registrado *</label>
-                            <div class="grid grid-cols-2 gap-1">
-                                <input type="text" name="detalles[${itemIdx}][nuevo_producto_nombre]" placeholder="Nombre comercial" class="input-nombre-nuevo w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-finora-navy outline-none">
-                                <input type="text" name="detalles[${itemIdx}][nuevo_producto_codigo]" placeholder="Código (Opcional)" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-finora-navy outline-none">
+                        <div class="sm:col-span-5 campo-prod-nuevo hidden space-y-1">
+                            <label class="block text-[11px] font-bold text-[#0e1b2e]">Producto nuevo *</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <input type="text" name="detalles[${itemIdx}][nuevo_producto_nombre]" placeholder="Nombre" class="input-nombre-nuevo w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-[#0e1b2e] outline-none">
+                                <input type="text" name="detalles[${itemIdx}][nuevo_producto_codigo]" placeholder="Código" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-[#0e1b2e] outline-none">
                             </div>
                         </div>
-                        <div class="sm:col-span-3">
-                            <label class="block text-[10px] font-bold text-finora-subtle mb-1">Cantidad</label>
-                            <input type="number" min="1" name="detalles[${itemIdx}][cantidad]" value="1" required class="input-cantidad w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad *</label>
+                            <input type="number" min="1" name="detalles[${itemIdx}][cantidad]" value="1" required class="input-cantidad w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                         </div>
-                            <div class="sm:col-span-3">
-                                <label class="block text-[10px] font-bold text-finora-subtle mb-1">Costo Unitario (Bs) *</label>
-                                <input type="number" step="0.01" min="0" name="detalles[${itemIdx}][costo_unitario]" value="0.00" required class="input-costo-bob w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-finora-navy outline-none">
-                                <p class="mt-1 text-[10px] text-finora-subtle">Precio final pagado a Natura en Bs.</p>
-                            </div>
-                            <div class="sm:col-span-3">
-                                <label class="block text-[10px] font-bold text-finora-subtle mb-1">Ciclo Natura previsto</label>
-                                <input type="text" name="detalles[${itemIdx}][ciclo_natura]" placeholder="Ej. 16" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
-                            </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Costo (Bs) *</label>
+                            <input type="number" step="0.01" min="0" name="detalles[${itemIdx}][costo_unitario]" value="0.00" required class="input-costo-bob w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#0e1b2e] outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Ciclo</label>
+                            <input type="text" name="detalles[${itemIdx}][ciclo_natura]" placeholder="Ej. 16" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
+                        </div>
+                        <div class="sm:col-span-1 text-right">
+                            <span class="block text-[10px] font-semibold text-slate-400">Subtotal</span>
+                            <span class="item-subtotal text-xs font-extrabold text-[#0e1b2e]">Bs 0.00</span>
+                        </div>
                     </div>
                 `;
                 container.appendChild(div);

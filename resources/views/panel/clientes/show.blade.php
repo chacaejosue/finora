@@ -11,12 +11,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
+                <a class="inline-flex items-center gap-3.5 group" href="{{ auth()->user()?->rol === 'CONSULTOR' ? route('panel.index') : route('panel.colaborador') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
                         <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
@@ -26,12 +26,7 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('panel.clientes.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-finora-navy hover:bg-slate-100 transition-colors">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
-                    <span>Clientes</span>
-                </a>
-            </div>
+@include('partials.panel-header-actions')
         </div>
     </header>
         @include('partials.panel-nav')
@@ -105,7 +100,7 @@
                 @if ($cliente->persona->usuario)
                     <p class="text-xs text-emerald-700 font-semibold">Este cliente ya puede iniciar sesión en su portal.</p>
                     <span class="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-2 py-1 text-[10px] font-bold text-emerald-800">{{ $cliente->persona->usuario->activo ? 'Acceso activo' : 'Acceso inactivo' }}</span>
-                @else
+                @elseif(auth()->user()?->rol === 'CONSULTOR')
                     <p class="text-xs text-finora-subtle">Crea una cuenta opcional para que consulte sus pedidos y compras.</p>
                     @if ($errors->has('acceso'))
                         <p class="text-xs text-red-600">{{ $errors->first('acceso') }}</p>
@@ -117,6 +112,8 @@
                         <input type="password" name="password_confirmation" required minlength="6" placeholder="Confirmar contraseña" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-finora-blue">
                         <button type="submit" class="w-full rounded-xl bg-finora-navy text-white px-3 py-2 text-xs font-bold hover:bg-finora-dark">Crear acceso</button>
                     </form>
+                @else
+                    <p class="text-xs text-finora-subtle">Este cliente aún no tiene acceso al portal web.</p>
                 @endif
             </div>
 

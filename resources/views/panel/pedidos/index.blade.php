@@ -12,12 +12,12 @@
     <meta name="csrf-token" content="{{ csrf_token() }}"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
+                <a class="inline-flex items-center gap-3.5 group" href="{{ auth()->user()?->rol === 'CONSULTOR' ? route('panel.index') : route('panel.colaborador') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
                         <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
@@ -27,8 +27,8 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
-            </div>
+
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -48,11 +48,12 @@
             <div>
                 <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-finora-navy">Pedidos de Clientes</h1>
                 <p class="text-xs sm:text-sm text-finora-subtle font-medium mt-1">
-                    Gestiona solicitudes de clientes, reservación de inventario y preparación de entregas. Después puedes convertir un pedido en venta.
+                    Solicitudes de clientes, reservas de stock y entregas.
                 </p>
             </div>
-            <div>
-                <a href="{{ route('panel.pedidos.create') }}" class="finora-gradient-btn px-4 py-2 rounded-xl text-white font-heading font-semibold text-xs shadow-finora-btn inline-flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                @include('partials.view-mode-toggle', ['storageKey' => 'finora-pedidos-vista', 'gridId' => 'pedidosGridView', 'listId' => 'pedidosListView'])
+                <a href="{{ route('panel.pedidos.create') }}" class="finora-gradient-btn px-5 py-2.5 rounded-full text-white font-heading font-semibold text-xs shadow-finora-btn inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-sm">shopping_bag</span>
                     Nuevo Pedido
                 </a>
@@ -89,102 +90,140 @@
             </div>
         </form>
 
-        <div class="finora-data-card bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-[#F8FAFC] border-b border-slate-200 text-finora-subtle uppercase tracking-wider font-bold">
-                        <tr>
-                            <th class="py-3.5 px-4"># Pedido</th>
-                            <th class="py-3.5 px-4">Cliente</th>
-                            <th class="py-3.5 px-4">Fecha</th>
-                            <th class="py-3.5 px-4 text-center">Estado</th>
-                            <th class="py-3.5 px-4 text-center">Reserva Stock</th>
-                            <th class="py-3.5 px-4 text-right">Total</th>
-                            <th class="py-3.5 px-4 text-right">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="pedidosTableBody" class="divide-y divide-slate-100 text-finora-navy">
-                        @forelse ($pedidos as $ped)
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-3 px-4 font-bold text-sm text-finora-navy">
-                                    <a href="{{ route('panel.pedidos.show', $ped) }}" class="hover:text-finora-blue">
-                                        #{{ $ped->id }}
-                                    </a>
-                                </td>
-                                <td class="py-3 px-4 font-bold">
+        @if ($pedidos->isEmpty())
+            <div class="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-soft">
+                <span class="material-symbols-outlined text-4xl text-slate-300 block mb-2">remove_shopping_cart</span>
+                <p class="text-sm font-bold text-[#0e1b2e]">No se encontraron pedidos registrados</p>
+            </div>
+        @else
+            <!-- Vista Cuadrícula -->
+            <div id="pedidosGridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                @foreach ($pedidos as $ped)
+                    @php
+                        $badgeStyle = match($ped->estado) {
+                            'COMPLETADO' => 'bg-emerald-50 border-emerald-200 text-emerald-700',
+                            'LISTO_ENTREGA' => 'bg-cyan-50 border-cyan-200 text-[#007c91]',
+                            'RESERVADO' => 'bg-blue-50 border-blue-200 text-blue-700',
+                            'PENDIENTE_ABASTECIMIENTO' => 'bg-amber-50 border-amber-200 text-amber-700',
+                            'CANCELADO' => 'bg-rose-50 border-rose-200 text-rose-700',
+                            default => 'bg-slate-100 border-slate-200 text-slate-600',
+                        };
+                        $totalItems = $ped->detalles->sum('cantidad');
+                        $totalReservado = $ped->detalles->sum('cantidad_reservada');
+                    @endphp
+                    <article class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <a href="{{ route('panel.pedidos.show', $ped) }}" class="font-mono text-xs font-extrabold text-[#008da2] hover:underline">
+                                    #{{ $ped->id }}
+                                </a>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">
+                                    {{ $ped->estado }}
+                                </span>
+                            </div>
+                            <div>
+                                <h2 class="font-heading font-extrabold text-sm text-[#0e1b2e]">
                                     {{ $ped->cliente->persona->nombre }} {{ $ped->cliente->persona->apellido }}
-                                </td>
-                                <td class="py-3 px-4 text-slate-600">
+                                </h2>
+                                <p class="text-[11px] text-slate-400 mt-0.5">
                                     {{ $ped->fecha ? $ped->fecha->format('d/m/Y H:i') : '-' }}
-                                </td>
-                                <td class="py-3 px-4 text-center">
-                                    @php
-                                        $badgeStyle = match($ped->estado) {
-                                            'COMPLETADO' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
-                                            'LISTO_ENTREGA' => 'bg-cyan-50 border-cyan-200 text-cyan-800',
-                                            'RESERVADO' => 'bg-blue-50 border-blue-200 text-blue-800',
-                                            'PENDIENTE_ABASTECIMIENTO' => 'bg-amber-50 border-amber-200 text-amber-800',
-                                            'CANCELADO' => 'bg-red-50 border-red-200 text-red-700',
-                                            default => 'bg-slate-100 border-slate-200 text-slate-600',
-                                        };
-                                    @endphp
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }} dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100">
-                                        {{ $ped->estado }}
-                                    </span>
-                                </td>
-                                <td class="py-3 px-4 text-center">
-                                    @php
-                                        $totalItems = $ped->detalles->sum('cantidad');
-                                        $totalReservado = $ped->detalles->sum('cantidad_reservada');
-                                    @endphp
-                                    @if ($ped->estado === 'COMPLETADO')
-                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-                                            <span class="material-symbols-outlined text-xs">check_circle</span> Entregado
-                                        </span>
-                                    @elseif ($ped->estado === 'CANCELADO')
-                                        <span class="text-[11px] text-slate-400">Liberado</span>
-                                    @elseif ($totalReservado >= $totalItems && $totalItems > 0)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-50 border border-cyan-200 text-cyan-800 dark:bg-cyan-950/70 dark:border-cyan-700 dark:text-cyan-200">
-                                            <span class="material-symbols-outlined text-xs">done_all</span> 100% ({{ $totalReservado }}/{{ $totalItems }})
-                                        </span>
-                                    @elseif ($totalReservado > 0)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-800 dark:bg-amber-950/70 dark:border-amber-700 dark:text-amber-200">
-                                            <span class="material-symbols-outlined text-xs">hourglass_top</span> Parcial ({{ $totalReservado }}/{{ $totalItems }})
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/70 dark:border-red-700 dark:text-red-200">
-                                            <span class="material-symbols-outlined text-xs">block</span> Sin stock (0/{{ $totalItems }})
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="py-3 px-4 text-right font-bold text-finora-navy">
-                                    @money($ped->total)
-                                </td>
-                                <td class="py-3 px-4 text-right">
-                                    <a href="{{ route('panel.pedidos.show', $ped) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-[#00c1de] hover:text-white rounded-xl transition-all shadow-xs" title="Ver y gestionar pedido">
-                                        <span class="material-symbols-outlined text-[16px]">visibility</span>
-                                        <span>Ver pedido</span>
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
+                                    &middot;
+                                    Reserva: {{ $totalReservado }}/{{ $totalItems }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="font-heading font-black text-base text-[#0e1b2e]">@money($ped->total)</span>
+                            <a href="{{ route('panel.pedidos.show', $ped) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#00a3bd] hover:underline">
+                                <span>Ver pedido</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+
+            <!-- Vista Lista -->
+            <div id="pedidosListView" class="hidden finora-data-card bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-soft">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-[#F8FAFC] border-b border-slate-200 text-finora-subtle uppercase tracking-wider font-bold">
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-finora-subtle">
-                                    <span class="material-symbols-outlined text-3xl text-slate-300 block mb-1">remove_shopping_cart</span>
-                                    <span>No se encontraron pedidos registrados.</span>
-                                </td>
+                                <th class="py-3.5 px-4"># Pedido</th>
+                                <th class="py-3.5 px-4">Cliente</th>
+                                <th class="py-3.5 px-4">Fecha</th>
+                                <th class="py-3.5 px-4 text-center">Estado</th>
+                                <th class="py-3.5 px-4 text-center">Reserva Stock</th>
+                                <th class="py-3.5 px-4 text-right">Total</th>
+                                <th class="py-3.5 px-4 text-right">Acciones</th>
                             </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody id="pedidosTableBody" class="divide-y divide-slate-100 text-finora-navy">
+                            @foreach ($pedidos as $ped)
+                                @php
+                                    $badgeStyle = match($ped->estado) {
+                                        'COMPLETADO' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                                        'LISTO_ENTREGA' => 'bg-cyan-50 border-cyan-200 text-cyan-800',
+                                        'RESERVADO' => 'bg-blue-50 border-blue-200 text-blue-800',
+                                        'PENDIENTE_ABASTECIMIENTO' => 'bg-amber-50 border-amber-200 text-amber-800',
+                                        'CANCELADO' => 'bg-red-50 border-red-200 text-red-700',
+                                        default => 'bg-slate-100 border-slate-200 text-slate-600',
+                                    };
+                                    $totalItems = $ped->detalles->sum('cantidad');
+                                    $totalReservado = $ped->detalles->sum('cantidad_reservada');
+                                @endphp
+                                <tr class="hover:bg-slate-50/80 transition-colors">
+                                    <td class="py-3 px-4 font-bold text-sm text-finora-navy">
+                                        <a href="{{ route('panel.pedidos.show', $ped) }}" class="hover:text-finora-blue">#{{ $ped->id }}</a>
+                                    </td>
+                                    <td class="py-3 px-4 font-bold">{{ $ped->cliente->persona->nombre }} {{ $ped->cliente->persona->apellido }}</td>
+                                    <td class="py-3 px-4 text-slate-600">{{ $ped->fecha ? $ped->fecha->format('d/m/Y H:i') : '-' }}</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }} dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100">
+                                            {{ $ped->estado }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-4 text-center">
+                                        @if ($ped->estado === 'COMPLETADO')
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                                                <span class="material-symbols-outlined text-xs">check_circle</span> Entregado
+                                            </span>
+                                        @elseif ($ped->estado === 'CANCELADO')
+                                            <span class="text-[11px] text-slate-400">Liberado</span>
+                                        @elseif ($totalReservado >= $totalItems && $totalItems > 0)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-50 border border-cyan-200 text-cyan-800 dark:bg-cyan-950/70 dark:border-cyan-700 dark:text-cyan-200">
+                                                <span class="material-symbols-outlined text-xs">done_all</span> 100% ({{ $totalReservado }}/{{ $totalItems }})
+                                            </span>
+                                        @elseif ($totalReservado > 0)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-800 dark:bg-amber-950/70 dark:border-amber-700 dark:text-amber-200">
+                                                <span class="material-symbols-outlined text-xs">hourglass_top</span> Parcial ({{ $totalReservado }}/{{ $totalItems }})
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/70 dark:border-red-700 dark:text-red-200">
+                                                <span class="material-symbols-outlined text-xs">block</span> Sin stock (0/{{ $totalItems }})
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-4 text-right font-bold text-finora-navy">@money($ped->total)</td>
+                                    <td class="py-3 px-4 text-right">
+                                        <a href="{{ route('panel.pedidos.show', $ped) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-[#00c1de] hover:text-white rounded-xl transition-all shadow-xs" title="Ver y gestionar pedido">
+                                            <span class="material-symbols-outlined text-[16px]">visibility</span>
+                                            <span>Ver pedido</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             @if ($pedidos->hasPages())
-                <div class="p-4 border-t border-slate-200/80 bg-[#F8FAFC]">
+                <div class="mt-6">
                     {{ $pedidos->links() }}
                 </div>
             @endif
-        </div>
+        @endif
     </main>
 
     @include('partials.panel-footer')

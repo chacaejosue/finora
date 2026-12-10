@@ -13,12 +13,12 @@
     <meta name="csrf-token" content="{{ csrf_token() }}"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
+                <a class="inline-flex items-center gap-3.5 group" href="{{ auth()->user()?->rol === 'CONSULTOR' ? route('panel.index') : route('panel.colaborador') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
                         <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
@@ -28,12 +28,7 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('panel.ventas.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-finora-navy hover:bg-slate-100 transition-colors">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
-                    <span>Ventas</span>
-                </a>
-            </div>
+@include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -262,7 +257,7 @@
                                             $cuotaLabel = $cuota->estado === 'PAGADA' ? 'PAGADA' : ($isVencida ? 'VENCIDA' : $cuota->estado);
 
                                             // Mensaje de recordatorio WhatsApp
-                                            $msgRecordatorio = "🌸 *RECORDATORIO DE PAGO - NATURA* 🌸\n"
+                                            $msgRecordatorio = "*RECORDATORIO DE PAGO*\n"
                                                 . "Hola *{$venta->cliente->nombre}*, te escribo para recordarte sobre tu cuota pendiente:\n\n"
                                                 . "📌 *Venta #{$venta->id} - Cuota #{$cuota->numero}*\n"
                                                 . "💰 *Monto pendiente:* Bs " . number_format($cuota->saldo_pendiente, 2) . "\n"

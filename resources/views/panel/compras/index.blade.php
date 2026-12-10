@@ -11,12 +11,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
+                <a class="inline-flex items-center gap-3.5 group" href="{{ auth()->user()?->rol === 'CONSULTOR' ? route('panel.index') : route('panel.colaborador') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
                         <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
@@ -26,8 +26,8 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
-            </div>
+
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -50,8 +50,9 @@
                     Registra órdenes de compra a proveedores y efectúa el ingreso de productos al inventario.
                 </p>
             </div>
-            <div>
-                <a href="{{ route('panel.compras.create') }}" class="finora-gradient-btn px-4 py-2 rounded-xl text-white font-heading font-semibold text-xs shadow-finora-btn inline-flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                @include('partials.view-mode-toggle', ['storageKey' => 'finora-compras-vista', 'gridId' => 'comprasGridView', 'listId' => 'comprasListView'])
+                <a href="{{ route('panel.compras.create') }}" class="finora-gradient-btn px-5 py-2.5 rounded-full text-white font-heading font-semibold text-xs shadow-finora-btn inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-sm">add_shopping_cart</span>
                     Nueva Compra
                 </a>
@@ -87,78 +88,109 @@
             </div>
         </form>
 
-        <div class="finora-data-card bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-[#F8FAFC] border-b border-slate-200 text-finora-subtle uppercase tracking-wider font-bold">
-                        <tr>
-                            <th class="py-3.5 px-4"># Orden</th>
-                            <th class="py-3.5 px-4">Proveedor</th>
-                            <th class="py-3.5 px-4">Fecha Solicitud</th>
-                            <th class="py-3.5 px-4">Fecha Recepción</th>
-                            <th class="py-3.5 px-4 text-center">Estado</th>
-                            <th class="py-3.5 px-4 text-right">Total</th>
-                            <th class="py-3.5 px-4 text-right">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 text-finora-navy">
-                        @forelse ($compras as $cmp)
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-3 px-4 font-bold text-sm text-finora-navy">
-                                    <a href="{{ route('panel.compras.show', $cmp) }}" class="hover:text-finora-blue">
-                                        #{{ $cmp->id }}
-                                    </a>
-                                </td>
-                                <td class="py-3 px-4 font-bold">
-                                    {{ $cmp->proveedor->nombre }}
-                                </td>
-                                <td class="py-3 px-4 text-slate-600">
-                                    {{ $cmp->fecha_solicitud ? $cmp->fecha_solicitud->format('d/m/Y H:i') : '-' }}
-                                </td>
-                                <td class="py-3 px-4 text-slate-600">
-                                    {{ $cmp->fecha_recepcion ? $cmp->fecha_recepcion->format('d/m/Y H:i') : 'Pendiente' }}
-                                </td>
-                                <td class="py-3 px-4 text-center">
-                                    @php
-                                        $badgeStyle = match($cmp->estado) {
-                                            'RECIBIDA' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
-                                            'EN_CAMINO' => 'bg-cyan-50 border-cyan-200 text-cyan-800',
-                                            'SOLICITADA' => 'bg-blue-50 border-blue-200 text-blue-800',
-                                            'CANCELADA' => 'bg-red-50 border-red-200 text-red-700',
-                                            default => 'bg-slate-100 border-slate-200 text-slate-600',
-                                        };
-                                    @endphp
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">
-                                        {{ $cmp->estado }}
-                                    </span>
-                                </td>
-                                <td class="py-3 px-4 text-right font-bold text-finora-navy">
-                                    @money($cmp->total)
-                                </td>
-                                <td class="py-3 px-4 text-right">
-                                    <a href="{{ route('panel.compras.show', $cmp) }}" class="p-1.5 text-slate-600 hover:text-finora-blue hover:bg-blue-50 rounded-lg transition-colors inline-flex items-center" title="Ver detalle">
-                                        <span class="material-symbols-outlined text-base">visibility</span>
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
+        @if ($compras->isEmpty())
+            <div class="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-soft">
+                <span class="material-symbols-outlined text-4xl text-slate-300 block mb-2">remove_shopping_cart</span>
+                <p class="text-sm font-bold text-[#0e1b2e]">No se encontraron compras registradas</p>
+            </div>
+        @else
+            <!-- Vista Cuadrícula -->
+            <div id="comprasGridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                @foreach ($compras as $cmp)
+                    @php
+                        $badgeStyle = match($cmp->estado) {
+                            'RECIBIDA' => 'bg-emerald-50 border-emerald-200 text-emerald-700',
+                            'EN_CAMINO' => 'bg-cyan-50 border-cyan-200 text-[#007c91]',
+                            'SOLICITADA' => 'bg-blue-50 border-blue-200 text-blue-700',
+                            'CANCELADA' => 'bg-rose-50 border-rose-200 text-rose-700',
+                            default => 'bg-slate-100 border-slate-200 text-slate-600',
+                        };
+                    @endphp
+                    <article class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <a href="{{ route('panel.compras.show', $cmp) }}" class="font-mono text-xs font-extrabold text-[#008da2] hover:underline">
+                                    #{{ $cmp->id }}
+                                </a>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">
+                                    {{ $cmp->estado }}
+                                </span>
+                            </div>
+                            <div>
+                                <h2 class="font-heading font-extrabold text-sm text-[#0e1b2e]">{{ $cmp->proveedor->nombre }}</h2>
+                                <p class="text-[11px] text-slate-400 mt-1">
+                                    Solicitud: {{ $cmp->fecha_solicitud ? $cmp->fecha_solicitud->format('d/m/Y') : '-' }}
+                                    &middot;
+                                    Recepción: {{ $cmp->fecha_recepcion ? $cmp->fecha_recepcion->format('d/m/Y') : 'Pendiente' }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="font-heading font-black text-base text-[#0e1b2e]">@money($cmp->total)</span>
+                            <a href="{{ route('panel.compras.show', $cmp) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#00a3bd] hover:underline">
+                                <span>Ver orden</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+
+            <!-- Vista Lista -->
+            <div id="comprasListView" class="hidden finora-data-card bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-soft">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-[#F8FAFC] border-b border-slate-200 text-finora-subtle uppercase tracking-wider font-bold">
                             <tr>
-                                <td colspan="7" class="py-8 text-center text-finora-subtle">
-                                    <span class="material-symbols-outlined text-3xl text-slate-300 block mb-1">remove_shopping_cart</span>
-                                    <span>No se encontraron compras registradas.</span>
-                                </td>
+                                <th class="py-3.5 px-4"># Orden</th>
+                                <th class="py-3.5 px-4">Proveedor</th>
+                                <th class="py-3.5 px-4">Fecha Solicitud</th>
+                                <th class="py-3.5 px-4">Fecha Recepción</th>
+                                <th class="py-3.5 px-4 text-center">Estado</th>
+                                <th class="py-3.5 px-4 text-right">Total</th>
+                                <th class="py-3.5 px-4 text-right">Acciones</th>
                             </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-finora-navy">
+                            @foreach ($compras as $cmp)
+                                @php
+                                    $badgeStyle = match($cmp->estado) {
+                                        'RECIBIDA' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                                        'EN_CAMINO' => 'bg-cyan-50 border-cyan-200 text-cyan-800',
+                                        'SOLICITADA' => 'bg-blue-50 border-blue-200 text-blue-800',
+                                        'CANCELADA' => 'bg-red-50 border-red-200 text-red-700',
+                                        default => 'bg-slate-100 border-slate-200 text-slate-600',
+                                    };
+                                @endphp
+                                <tr class="hover:bg-slate-50/80 transition-colors">
+                                    <td class="py-3 px-4 font-bold text-sm text-finora-navy">
+                                        <a href="{{ route('panel.compras.show', $cmp) }}" class="hover:text-finora-blue">#{{ $cmp->id }}</a>
+                                    </td>
+                                    <td class="py-3 px-4 font-bold">{{ $cmp->proveedor->nombre }}</td>
+                                    <td class="py-3 px-4 text-slate-600">{{ $cmp->fecha_solicitud ? $cmp->fecha_solicitud->format('d/m/Y H:i') : '-' }}</td>
+                                    <td class="py-3 px-4 text-slate-600">{{ $cmp->fecha_recepcion ? $cmp->fecha_recepcion->format('d/m/Y H:i') : 'Pendiente' }}</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">{{ $cmp->estado }}</span>
+                                    </td>
+                                    <td class="py-3 px-4 text-right font-bold text-finora-navy">@money($cmp->total)</td>
+                                    <td class="py-3 px-4 text-right">
+                                        <a href="{{ route('panel.compras.show', $cmp) }}" class="p-1.5 text-slate-600 hover:text-finora-blue hover:bg-blue-50 rounded-lg transition-colors inline-flex items-center" title="Ver detalle">
+                                            <span class="material-symbols-outlined text-base">visibility</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             @if ($compras->hasPages())
-                <div class="p-4 border-t border-slate-200/80 bg-[#F8FAFC]">
+                <div class="mt-6">
                     {{ $compras->links() }}
                 </div>
             @endif
-        </div>
+        @endif
     </main>
 
     @include('partials.panel-footer')

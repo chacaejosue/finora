@@ -11,10 +11,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
@@ -26,19 +26,24 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('panel.usuarios.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-finora-blue hover:text-finora-deep-blue">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
-                    Volver a usuarios
-                </a>
-            </div>
+@include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
 
-    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
-            <h1 class="font-heading text-xl font-extrabold text-finora-navy mb-6">Editar Datos de Usuario</h1>
+    <main class="flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex items-center justify-between gap-4 mb-5">
+            <div>
+                <h1 class="font-heading text-2xl font-extrabold text-[#0e1b2e]">Editar Usuario</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Actualiza los datos de {{ $usuario->persona->nombre }} {{ $usuario->persona->apellido }}.</p>
+            </div>
+            <a href="{{ route('panel.usuarios.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#0e1b2e] px-3 py-1.5 rounded-full hover:bg-slate-100 transition-colors">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <span>Volver</span>
+            </a>
+        </div>
+
+        <div class="bg-white border border-slate-100 rounded-3xl p-6 shadow-soft">
 
             <form action="{{ route('panel.usuarios.update', $usuario) }}" method="POST" class="space-y-5">
                 @csrf

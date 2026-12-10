@@ -11,29 +11,31 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased flex flex-col min-h-screen">
     @php $esConsultor = auth()->check() && auth()->user()->rol === 'CONSULTOR'; @endphp
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-            <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+            <a class="inline-flex items-center gap-3.5 group" href="{{ auth()->user()?->rol === 'CONSULTOR' ? route('panel.index') : route('panel.colaborador') }}">
                 <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain"/>
                 <div class="flex flex-col">
                     <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
                     <span class="text-[10px] font-medium text-finora-subtle -mt-1">Control y Arqueo de Caja</span>
                 </div>
             </a>
+        
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-heading font-extrabold text-finora-navy">Apertura y Cierre de Caja</h1>
-                <p class="text-xs text-slate-500 mt-1">Control diario de efectivo y arqueo. El colaborador puede consultar la caja activa; solo el Consultor abre o cierra la sesión.</p>
+                <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-[#0e1b2e]">Apertura y Cierre de Caja</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Control diario de efectivo, ingresos y arqueo de caja.</p>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold {{ $sesionActiva ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold {{ $sesionActiva ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }} shrink-0">
                 <span class="material-symbols-outlined text-sm">{{ $sesionActiva ? 'lock_open' : 'lock' }}</span>
                 {{ $sesionActiva ? 'Caja ABIERTA #' . $sesionActiva->id : 'Caja CERRADA' }}
             </span>
