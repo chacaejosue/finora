@@ -13,11 +13,11 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <!-- Header -->
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.productos.index') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
@@ -29,26 +29,28 @@
                     </div>
                 </a>
             </div>
-
-            <a href="{{ route('panel.productos.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-finora-navy hover:bg-slate-100 px-3 py-1.5 rounded-xl transition-colors">
-                <span class="material-symbols-outlined text-sm">arrow_back</span>
-                <span>Volver a la lista</span>
-            </a>
+@include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
 
-    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <div class="mb-6">
-            <h1 class="font-heading text-2xl font-extrabold text-finora-navy">Registrar Nuevo Producto</h1>
-            <p class="text-xs text-finora-subtle mt-1">Completa los datos para dar de alta un producto en el catálogo comercial.</p>
+        <div class="flex items-center justify-between gap-4 mb-6">
+            <div>
+                <h1 class="font-heading text-2xl font-extrabold text-[#0e1b2e]">Nuevo Producto</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Completa los datos básicos para publicarlo en tu catálogo.</p>
+            </div>
+            <a href="{{ route('panel.productos.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#0e1b2e] px-3 py-1.5 rounded-full hover:bg-slate-100 transition-colors">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <span>Volver</span>
+            </a>
         </div>
 
         @if ($errors->any())
-            <div role="alert" class="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4">
-                <p class="text-xs font-bold text-red-700 mb-1">Se encontraron los siguientes errores:</p>
-                <ul class="list-disc list-inside text-xs text-red-600 space-y-0.5">
+            <div role="alert" class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4">
+                <p class="text-xs font-bold text-rose-700 mb-1">Revisa los siguientes campos:</p>
+                <ul class="list-disc list-inside text-xs text-rose-600 space-y-0.5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -56,212 +58,211 @@
             </div>
         @endif
 
-        <form action="{{ route('panel.productos.store') }}" method="POST" enctype="multipart/form-data" class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
+        <form action="{{ route('panel.productos.store') }}" method="POST" enctype="multipart/form-data" class="bg-white border border-slate-100 rounded-3xl p-6 sm:p-8 shadow-soft space-y-6">
             @csrf
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Código -->
-                <div>
-                    <label for="codigo" class="block text-xs font-bold text-finora-navy mb-1.5">Código Único de Producto *</label>
-                    <input type="text" id="codigo" name="codigo" value="{{ old('codigo') }}" required placeholder="Ej. NAT-ILIA-001" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                </div>
-
-                <!-- Nombre -->
-                <div>
-                    <label for="nombre" class="block text-xs font-bold text-finora-navy mb-1.5">Nombre Comercial del Producto *</label>
-                    <input type="text" id="nombre" name="nombre" value="{{ old('nombre') }}" required placeholder="Ej. Ilía Clásico Femenino 50ml" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                </div>
-            </div>
-
-            <!-- Descripción -->
-            <div>
-                <label for="descripcion" class="block text-xs font-bold text-finora-navy mb-1.5">Descripción o Ficha del Producto</label>
-                <textarea id="descripcion" name="descripcion" rows="3" placeholder="Notas olfativas, características principales..." class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">{{ old('descripcion') }}</textarea>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <!-- Proveedor -->
-                <div>
-                    <label for="proveedor_id" class="block text-xs font-bold text-finora-navy mb-1.5">Proveedor *</label>
-                    <select id="proveedor_id" name="proveedor_id" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                        <option value="">Seleccionar...</option>
-                        @foreach ($proveedores as $prov)
-                            @php
-                                $isSelected = old('proveedor_id') ? (old('proveedor_id') == $prov->id) : (stripos($prov->nombre, 'natura') !== false);
-                            @endphp
-                            <option value="{{ $prov->id }}" {{ $isSelected ? 'selected' : '' }}>{{ $prov->nombre }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <!-- Categoría -->
-                <div>
-                    <label for="categoria_id" class="block text-xs font-bold text-finora-navy mb-1.5">Categoría *</label>
-                    <select id="categoria_id" name="categoria_id" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                        <option value="">Seleccionar...</option>
-                        @foreach ($categorias as $cat)
-                            <option value="{{ $cat->id }}" {{ old('categoria_id') == $cat->id ? 'selected' : '' }}>{{ $cat->nombre }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <!-- Marca / Línea -->
-                <div>
-                    <label for="marca_linea" class="block text-xs font-bold text-finora-navy mb-1.5">Marca / Línea (Opcional)</label>
-                    <input type="text" id="marca_linea" name="marca_linea" value="{{ old('marca_linea') }}" placeholder="Ej. Ekos, Tododia, Samsung..." class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                </div>
-            </div>
-
-            <!-- Precio de Venta y Existencias Iniciales -->
-            <div class="rounded-2xl border border-blue-100 bg-blue-50/40 p-5 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-100/70 pb-3">
-                    <div>
-                        <h3 class="font-heading font-bold text-sm text-finora-navy flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-base text-finora-blue">sell</span>
-                            Precio de Venta y Stock Inicial
-                        </h3>
-                        <p class="text-[11px] text-finora-subtle">Define el precio al público. Si aún no tienes unidades en mano, deja el costo y stock inicial en 0 (se calcularán al registrar compras).</p>
-                    </div>
-                    <div id="badge-ganancia-live" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">
-                        <span class="material-symbols-outlined text-sm">trending_up</span>
-                        <span id="texto-ganancia-live">Precio de venta: Bs 0.00</span>
-                    </div>
-                </div>
-
+            <!-- 1. Datos Esenciales -->
+            <div class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <!-- Precio de venta al público -->
                     <div>
-                        <label for="precio_venta_actual" class="block text-xs font-bold text-finora-navy mb-1.5">Precio de Venta (Bs) *</label>
-                        <input type="number" step="0.01" min="0" id="precio_venta_actual" name="precio_venta_actual" value="{{ old('precio_venta_actual') }}" required placeholder="Ej. 430.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-bold text-finora-blue">
-                        <p class="text-[10px] text-slate-500 mt-1">Precio al público (ej. precio de revista).</p>
+                        <label for="codigo" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Código *</label>
+                        <input type="text" id="codigo" name="codigo" value="{{ old('codigo') }}" required placeholder="NAT-001"
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] focus:border-transparent outline-none">
                     </div>
-
-                    <!-- Costo Unitario Inicial (Opcional) -->
-                    <div>
-                        <label for="costo_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Costo de Compra Unitario (Bs)</label>
-                        <input type="number" step="0.01" min="0" id="costo_inicial" name="costo_inicial" value="{{ old('costo_inicial', 0) }}" placeholder="0.00" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-semibold">
-                        <p class="text-[10px] text-slate-500 mt-1">Solo si ya tienes stock previo; si no, se registra en Compras.</p>
-                    </div>
-
-                    <!-- Stock Inicial (Opcional) -->
-                    <div>
-                        <label for="stock_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Stock Inicial (Unidades)</label>
-                        <input type="number" min="0" id="stock_inicial" name="stock_inicial" value="{{ old('stock_inicial', 0) }}" placeholder="0" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
-                        <p class="text-[10px] text-slate-500 mt-1">Unidades en mano al registrar el producto.</p>
+                    <div class="sm:col-span-2">
+                        <label for="nombre" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Nombre del producto *</label>
+                        <input type="text" id="nombre" name="nombre" value="{{ old('nombre') }}" required placeholder="Ej. Ilía Clásico 50ml"
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] focus:border-transparent outline-none">
                     </div>
                 </div>
 
-                <!-- Lote y vencimiento opcionales cuando hay stock inicial > 0 -->
-                <div id="campos-lote-inicial" class="{{ (int) old('stock_inicial', 0) > 0 ? 'opacity-100' : 'hidden opacity-0' }} transition-opacity duration-200 pt-3 border-t border-blue-100/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="codigo_lote_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Código de Lote Inicial (Opcional)</label>
-                        <input type="text" id="codigo_lote_inicial" name="codigo_lote_inicial" value="{{ old('codigo_lote_inicial') }}" placeholder="Si lo omites se genera automático" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
-                        <p class="text-[10px] text-slate-500 mt-1">Código impreso en el envase o caja del lote en mano.</p>
+                        <label for="categoria_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Categoría *</label>
+                        <select id="categoria_id" name="categoria_id" required
+                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                            <option value="">Seleccionar...</option>
+                            @foreach ($categorias as $cat)
+                                <option value="{{ $cat->id }}" {{ old('categoria_id') == $cat->id ? 'selected' : '' }}>{{ $cat->nombre }}</option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div>
-                        <label for="fecha_vencimiento_inicial" class="block text-xs font-bold text-finora-navy mb-1.5">Fecha de Vencimiento (Opcional)</label>
-                        <input type="date" id="fecha_vencimiento_inicial" name="fecha_vencimiento_inicial" value="{{ old('fecha_vencimiento_inicial') }}" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
-                        <p class="text-[10px] text-slate-500 mt-1">Se priorizará para vender primero los lotes más próximos a vencer.</p>
+                        <label for="proveedor_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Proveedor *</label>
+                        <select id="proveedor_id" name="proveedor_id" required
+                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                            <option value="">Seleccionar...</option>
+                            @foreach ($proveedores as $prov)
+                                @php
+                                    $isSelected = old('proveedor_id') ? (old('proveedor_id') == $prov->id) : (stripos($prov->nombre, 'natura') !== false);
+                                @endphp
+                                <option value="{{ $prov->id }}" {{ $isSelected ? 'selected' : '' }}>{{ $prov->nombre }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                    <div>
+                        <label for="precio_venta_actual" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Precio de venta (Bs) *</label>
+                        <input type="number" step="0.01" min="0" id="precio_venta_actual" name="precio_venta_actual" value="{{ old('precio_venta_actual') }}" required placeholder="0.00"
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                    </div>
+
+                    <div>
+                        <label for="imagen" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Imagen</label>
+                        <input type="file" id="imagen" name="imagen" accept="image/*"
+                               class="w-full text-xs text-slate-500 file:mr-2.5 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-cyan-50 file:text-[#008da2] hover:file:bg-cyan-100 cursor-pointer">
                     </div>
                 </div>
             </div>
 
-            <!-- Sección de Oferta / Rebaja Promocional (Estilo Marketplace) -->
-            <div class="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 pb-3">
-                    <label class="inline-flex items-center cursor-pointer select-none">
-                        <input type="checkbox" id="en_oferta" name="en_oferta" value="1" {{ old('en_oferta') ? 'checked' : '' }} class="h-4 w-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500">
-                        <span class="ml-2.5 font-heading font-bold text-sm text-amber-950 flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-base text-amber-600">local_fire_department</span>
-                            Poner este producto en Oferta / Rebaja
-                        </span>
-                    </label>
-                    <div id="badge-oferta-live" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold shrink-0">
-                        <span class="material-symbols-outlined text-sm">sell</span>
-                        <span id="texto-oferta-live">Ahorro: Bs 0.00 (0% OFF)</span>
-                    </div>
-                </div>
+            <!-- 2. Opciones adicionales (colapsadas por defecto para mantener la vista limpia) -->
+            @php
+                $abrirOpcionales = old('descripcion') || old('marca_linea') || old('imagen_url') || old('en_oferta') || old('ciclo_natura_inicial') || ((int) old('stock_inicial', 0) > 0) || ((float) old('costo_inicial', 0) > 0);
+            @endphp
+            <details class="group pt-4 border-t border-slate-100" {{ $abrirOpcionales ? 'open' : '' }}>
+                <summary class="list-none flex items-center justify-between cursor-pointer select-none text-xs font-bold text-slate-500 hover:text-[#0e1b2e] transition-colors">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px] text-[#00a3bd]">tune</span>
+                        <span>Opciones adicionales (descripción, stock inicial, oferta, URL)</span>
+                    </span>
+                    <span class="material-symbols-outlined text-[18px] transition-transform group-open:rotate-180">expand_more</span>
+                </summary>
 
-                <div id="panel-oferta-campos" class="{{ old('en_oferta') ? '' : 'hidden' }} space-y-3">
-                    <p class="text-[11px] text-amber-900/80">
-                        Al activar la oferta, en la tienda y catálogo público se mostrará el <strong>precio original tachado</strong> y el precio rebajado visible con su etiqueta de descuento.
-                    </p>
+                <div class="pt-5 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="marca_linea" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Línea / Marca</label>
+                            <input type="text" id="marca_linea" name="marca_linea" value="{{ old('marca_linea') }}" placeholder="Ej. Ekos, Tododia..."
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        </div>
+                        <div>
+                            <label for="imagen_url" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">URL de imagen externa</label>
+                            <input type="url" id="imagen_url" name="imagen_url" value="{{ old('imagen_url') }}" placeholder="https://..."
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="descripcion" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Descripción</label>
+                        <textarea id="descripcion" name="descripcion" rows="2" placeholder="Detalles breves del producto..."
+                                  class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">{{ old('descripcion') }}</textarea>
+                    </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="precio_oferta" class="block text-xs font-bold text-amber-950 mb-1.5">Precio de Oferta / Rebajado (Bs)</label>
-                            <input type="number" step="0.01" min="0" id="precio_oferta" name="precio_oferta" value="{{ old('precio_oferta') }}" placeholder="Ej. 80.00" class="w-full bg-white border border-amber-300 rounded-xl px-3.5 py-2.5 text-xs text-amber-950 focus:ring-2 focus:ring-amber-500 outline-none font-bold text-amber-700">
-                            <p class="text-[10px] text-amber-800 mt-1">Debe ser menor al precio regular de venta (<span id="ref-precio-regular" class="font-bold">Bs 0.00</span>).</p>
+                            <label for="costo_inicial" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Costo unitario inicial (Bs)</label>
+                            <input type="number" step="0.01" min="0" id="costo_inicial" name="costo_inicial" value="{{ old('costo_inicial', 0) }}" placeholder="0.00"
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        </div>
+                        <div>
+                            <label for="stock_inicial" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Stock inicial (unidades)</label>
+                            <input type="number" min="0" id="stock_inicial" name="stock_inicial" value="{{ old('stock_inicial', 0) }}" placeholder="0"
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        </div>
+                    </div>
+
+                    <div id="campos-lote-inicial" class="{{ (int) old('stock_inicial', 0) > 0 ? 'opacity-100' : 'hidden opacity-0' }} transition-opacity duration-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="codigo_lote_inicial" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Código de lote</label>
+                            <input type="text" id="codigo_lote_inicial" name="codigo_lote_inicial" value="{{ old('codigo_lote_inicial') }}" placeholder="Automático si lo omites"
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        </div>
+                        <div>
+                            <label for="ciclo_natura_inicial" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Ciclo Natura</label>
+                            <input type="text" id="ciclo_natura_inicial" name="ciclo_natura_inicial" value="{{ old('ciclo_natura_inicial') }}" placeholder="Ej. 16"
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        </div>
+                        <div>
+                            <label for="fecha_vencimiento_inicial" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Vencimiento</label>
+                            <input type="date" id="fecha_vencimiento_inicial" name="fecha_vencimiento_inicial" value="{{ old('fecha_vencimiento_inicial') }}"
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Oferta -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="en_oferta" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                <span class="relative inline-flex items-center shrink-0">
+                                    <input type="checkbox" id="en_oferta" name="en_oferta" value="1" {{ old('en_oferta') ? 'checked' : '' }} class="peer sr-only">
+                                    <span class="w-9 h-5 rounded-full bg-slate-200 peer-checked:bg-amber-500 transition-colors duration-200"></span>
+                                    <span class="absolute left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200 peer-checked:translate-x-4"></span>
+                                </span>
+                                <span class="text-xs font-bold text-[#0e1b2e]">Poner en oferta</span>
+                            </label>
+                            <span id="badge-oferta-live" class="hidden px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-bold">
+                                <span id="texto-oferta-live">Ahorro: Bs 0.00 (0% OFF)</span>
+                            </span>
                         </div>
 
-                        <div>
-                            <span class="block text-xs font-bold text-amber-950 mb-1.5">Descuento rápido (% OFF):</span>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" class="btn-descuento px-3 py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-600 hover:text-white hover:border-amber-600 text-xs font-bold text-amber-900 transition-colors cursor-pointer" data-descuento="10">-10%</button>
-                                <button type="button" class="btn-descuento px-3 py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-600 hover:text-white hover:border-amber-600 text-xs font-bold text-amber-900 transition-colors cursor-pointer" data-descuento="15">-15%</button>
-                                <button type="button" class="btn-descuento px-3 py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-600 hover:text-white hover:border-amber-600 text-xs font-bold text-amber-900 transition-colors cursor-pointer" data-descuento="20">-20%</button>
-                                <button type="button" class="btn-descuento px-3 py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-600 hover:text-white hover:border-amber-600 text-xs font-bold text-amber-900 transition-colors cursor-pointer" data-descuento="25">-25%</button>
-                                <button type="button" class="btn-descuento px-3 py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-600 hover:text-white hover:border-amber-600 text-xs font-bold text-amber-900 transition-colors cursor-pointer" data-descuento="30">-30%</button>
+                        <div id="panel-oferta-campos" class="{{ old('en_oferta') ? '' : 'hidden' }} space-y-3 bg-amber-50/40 border border-amber-200/70 rounded-2xl p-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                                <div>
+                                    <label for="precio_oferta" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Precio oferta (Bs) <span class="text-[10px] font-normal text-slate-500">(regular: <span id="ref-precio-regular">Bs 0.00</span>)</span></label>
+                                    <input type="number" step="0.01" min="0" id="precio_oferta" name="precio_oferta" value="{{ old('precio_oferta') }}" placeholder="0.00"
+                                           class="w-full bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-amber-700 focus:ring-2 focus:ring-amber-500 outline-none">
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    @foreach ([10, 15, 20, 25, 30] as $pct)
+                                        <button type="button" class="btn-descuento px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white hover:bg-amber-500 hover:text-white text-[11px] font-bold text-amber-800 transition-colors cursor-pointer" data-descuento="{{ $pct }}">-{{ $pct }}%</button>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <div id="resumen-visual-oferta" class="hidden text-xs flex items-center justify-between pt-2 border-t border-amber-200/60">
+                                <span class="text-slate-500">Vista previa:</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="preview-precio-tachado" class="text-xs text-slate-400 line-through">Bs 0.00</span>
+                                    <span id="preview-precio-oferta" class="text-sm font-black text-amber-600">Bs 0.00</span>
+                                    <span id="preview-badge-descuento" class="px-2 py-0.5 rounded-md bg-amber-500 text-white font-bold text-[10px]">-0%</span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div id="resumen-visual-oferta" class="hidden p-3 bg-white/90 rounded-xl border border-amber-200 text-xs flex items-center justify-between">
-                        <span class="text-slate-600 font-medium">Vista previa en la tienda:</span>
-                        <div class="flex items-center gap-2">
-                            <span id="preview-precio-tachado" class="text-xs text-slate-400 line-through">Bs 0.00</span>
-                            <span id="preview-precio-oferta" class="text-sm font-black text-amber-600">Bs 0.00</span>
-                            <span id="preview-badge-descuento" class="px-2 py-0.5 rounded-md bg-amber-500 text-white font-bold text-[10px]">-0%</span>
-                        </div>
+                    <div id="badge-ganancia-live" class="hidden text-[11px] font-bold text-emerald-700">
+                        <span id="texto-ganancia-live">Precio de venta: Bs 0.00</span>
                     </div>
                 </div>
-            </div>
+            </details>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Carga de Imagen (Archivo) -->
-                <div>
-                    <label for="imagen" class="block text-xs font-bold text-finora-navy mb-1.5">Imagen Principal (Archivo)</label>
-                    <input type="file" id="imagen" name="imagen" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-finora-blue hover:file:bg-blue-100 cursor-pointer">
-                </div>
-
-                <!-- URL de Imagen alternativa -->
-                <div>
-                    <label for="imagen_url" class="block text-xs font-bold text-finora-navy mb-1.5">O bien, URL de imagen externa</label>
-                    <input type="url" id="imagen_url" name="imagen_url" value="{{ old('imagen_url') }}" placeholder="https://..." class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                </div>
-            </div>
-
-            <!-- Interruptores de Publicado y Activo -->
-            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-6">
-                <label class="inline-flex items-center cursor-pointer select-none">
-                    <input type="checkbox" name="publicado" value="1" {{ old('publicado', '1') ? 'checked' : '' }} class="h-4 w-4 rounded border-slate-300 text-finora-blue focus:ring-finora-blue">
-                    <span class="ml-2 text-xs font-bold text-finora-navy">Publicar en el catálogo público</span>
-                </label>
-
-                <label class="inline-flex items-center cursor-pointer select-none">
-                    <input type="checkbox" name="activo" value="1" {{ old('activo', '1') ? 'checked' : '' }} class="h-4 w-4 rounded border-slate-300 text-finora-blue focus:ring-finora-blue">
-                    <span class="ml-2 text-xs font-bold text-finora-navy">Producto activo</span>
-                </label>
-            </div>
-
-            <!-- Alerta interactiva de campos vacíos (2.9) -->
-            <div id="form-validation-alert" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-                <div class="flex items-center gap-2 font-bold mb-1">
-                    <span class="material-symbols-outlined text-amber-600 text-sm">warning</span>
-                    <span>Por favor completa los siguientes campos obligatorios antes de continuar:</span>
-                </div>
+            <!-- Alerta interactiva de campos vacíos -->
+            <div id="form-validation-alert" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+                <p class="font-bold mb-1">Completa los campos obligatorios:</p>
                 <ul id="missing-fields-list" class="list-disc list-inside space-y-0.5 text-amber-800"></ul>
             </div>
 
-            <!-- Botones -->
-            <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
-                <a href="{{ route('panel.productos.index') }}" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-                    Cancelar
-                </a>
-                <button type="submit" class="finora-gradient-btn px-6 py-2.5 rounded-xl text-white font-heading font-semibold text-xs shadow-finora-btn cursor-pointer">
-                    Guardar Producto
-                </button>
+            <!-- Pie de Formulario: Visibilidad + Botones -->
+            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-5">
+                    <label for="publicado" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                        <span class="relative inline-flex items-center shrink-0">
+                            <input type="checkbox" id="publicado" name="publicado" value="1" {{ old('publicado', '1') ? 'checked' : '' }} class="peer sr-only">
+                            <span class="w-9 h-5 rounded-full bg-slate-200 peer-checked:bg-[#00c1de] transition-colors duration-200"></span>
+                            <span class="absolute left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200 peer-checked:translate-x-4"></span>
+                        </span>
+                        <span class="text-xs font-semibold text-[#0e1b2e]">Visible en web</span>
+                    </label>
+                    <label for="activo" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                        <span class="relative inline-flex items-center shrink-0">
+                            <input type="checkbox" id="activo" name="activo" value="1" {{ old('activo', '1') ? 'checked' : '' }} class="peer sr-only">
+                            <span class="w-9 h-5 rounded-full bg-slate-200 peer-checked:bg-emerald-500 transition-colors duration-200"></span>
+                            <span class="absolute left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200 peer-checked:translate-x-4"></span>
+                        </span>
+                        <span class="text-xs font-semibold text-[#0e1b2e]">Activo</span>
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5">
+                    <a href="{{ route('panel.productos.index') }}" class="px-4 py-2.5 rounded-full text-xs font-semibold text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100 transition-colors">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn-bounce px-6 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-heading font-bold text-xs shadow-sm transition-all cursor-pointer">
+                        Guardar Producto
+                    </button>
+                </div>
             </div>
         </form>
     </main>

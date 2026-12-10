@@ -76,7 +76,18 @@ class ProductoTest extends TestCase
             'activo' => true,
         ]);
 
-        $this->actingAs($colaborador)->get('/panel/productos/create')->assertStatus(403);
+        [$proveedor, $categoria] = $this->crearProveedorYCategoria();
+        $producto = Producto::create([
+            'codigo' => 'PROD-PERM-1',
+            'nombre' => 'Producto Permisos',
+            'proveedor_id' => $proveedor->id,
+            'categoria_id' => $categoria->id,
+            'precio_venta_actual' => 10.00,
+        ]);
+
+        $this->actingAs($colaborador)->get('/panel/productos/create')->assertStatus(200);
+        $this->actingAs($colaborador)->get(route('panel.productos.edit', $producto))->assertStatus(200);
+        $this->actingAs($colaborador)->delete(route('panel.productos.destroy', $producto))->assertStatus(403);
     }
 
     /**

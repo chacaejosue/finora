@@ -11,27 +11,20 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
-                    <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
-                        <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
-                    </div>
-                    <div class="flex flex-col">
-                        <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
-                        <span class="text-[10px] font-medium text-finora-subtle -mt-1 tracking-wide">Módulo Contable (Bolivia)</span>
-                    </div>
-                </a>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('contabilidad.asientos.crear') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all whitespace-nowrap shrink-0">
-                    <span class="material-symbols-outlined text-sm">add</span>
-                    <span>Asiento</span>
-                </a>
-            </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+            <a class="inline-flex items-center gap-3 group" href="{{ route('panel.index') }}">
+                <div class="relative w-8 h-8 flex items-center justify-center shrink-0">
+                    <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-7 w-auto object-contain group-hover:scale-105 transition-transform"/>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-heading text-lg font-extrabold tracking-tight text-finora-navy leading-tight">Finora</span>
+                    <span class="text-[10px] font-medium text-finora-subtle -mt-0.5 tracking-wide">Contabilidad</span>
+                </div>
+            </a>
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -57,205 +50,119 @@
             </div>
         @endif
 
-        @include('panel.contabilidad.header-nav', [
-            'titulo' => 'Panel de Control Contable',
-            'subtitulo' => 'Monitoreo en tiempo real del ciclo contable, liquidez, impuestos e indicadores patrimoniales.',
-            'accionBoton' => '<a href="' . route('contabilidad.asientos.crear') . '" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all"><span class="material-symbols-outlined text-sm">add_circle</span>Nuevo Asiento Manual</a>'
-        ])
+        <!-- Encabezado Minimalista -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-[#0e1b2e]">Resumen Contable</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Situación patrimonial, impuestos y últimos movimientos del diario.
+                </p>
+            </div>
+            <a href="{{ route('contabilidad.asientos.crear') }}"
+               class="btn-bounce inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-xs shadow-sm transition-all shrink-0 self-start sm:self-auto">
+                <span class="material-symbols-outlined text-[18px]">add</span>
+                <span>Nuevo Asiento</span>
+            </a>
+        </div>
 
-        <!-- Cuadrícula de KPIs Principales -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <!-- Activos -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Activo</span>
-                    <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-xl">account_balance_wallet</span>
+        <!-- KPIs Principales Minimalistas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-bold text-slate-500">Total Activo</span>
+                    <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#00a3bd] flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
                     </div>
                 </div>
-                <div class="text-2xl font-heading font-extrabold text-finora-navy">
-                    Bs {{ number_format($totalActivo, 2) }}
-                </div>
-                <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-                    <span class="inline-block w-2 h-2 rounded-full bg-blue-500"></span>
-                    <span>Disponible, Exigible y Almacén</span>
-                </div>
+                <div class="text-2xl font-heading font-black text-[#0e1b2e]">Bs {{ number_format($totalActivo, 2) }}</div>
+                <p class="text-[11px] text-slate-400 mt-1">Disponible, exigible y almacén</p>
             </div>
 
-            <!-- Pasivos -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Pasivo</span>
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-bold text-slate-500">Total Pasivo</span>
                     <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-xl">credit_card</span>
+                        <span class="material-symbols-outlined text-[18px]">credit_card</span>
                     </div>
                 </div>
-                <div class="text-2xl font-heading font-extrabold text-finora-navy">
-                    Bs {{ number_format($totalPasivo, 2) }}
-                </div>
-                <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-                    <span class="inline-block w-2 h-2 rounded-full bg-rose-500"></span>
-                    <span>Proveedores e Impuestos por Pagar</span>
-                </div>
+                <div class="text-2xl font-heading font-black text-[#0e1b2e]">Bs {{ number_format($totalPasivo, 2) }}</div>
+                <p class="text-[11px] text-slate-400 mt-1">Proveedores e impuestos</p>
             </div>
 
-            <!-- Patrimonio Neto -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Patrimonio Neto</span>
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-bold text-slate-500">Patrimonio Neto</span>
                     <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-xl">savings</span>
+                        <span class="material-symbols-outlined text-[18px]">savings</span>
                     </div>
                 </div>
-                <div class="text-2xl font-heading font-extrabold text-finora-navy">
-                    Bs {{ number_format($patrimonioNeto, 2) }}
-                </div>
-                <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>Capital + Resultado de Gestión</span>
-                </div>
+                <div class="text-2xl font-heading font-black text-[#0e1b2e]">Bs {{ number_format($patrimonioNeto, 2) }}</div>
+                <p class="text-[11px] text-slate-400 mt-1">Capital + resultado</p>
             </div>
 
-            <!-- Resultado del Ejercicio -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Resultado Neto</span>
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-bold text-slate-500">Resultado Neto</span>
                     <div class="w-9 h-9 rounded-xl {{ $resultadoGestion >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }} flex items-center justify-center">
-                        <span class="material-symbols-outlined text-xl">{{ $resultadoGestion >= 0 ? 'trending_up' : 'trending_down' }}</span>
+                        <span class="material-symbols-outlined text-[18px]">{{ $resultadoGestion >= 0 ? 'trending_up' : 'trending_down' }}</span>
                     </div>
                 </div>
-                <div class="text-2xl font-heading font-extrabold {{ $resultadoGestion >= 0 ? 'text-emerald-700' : 'text-rose-700' }}">
-                    Bs {{ number_format($resultadoGestion, 2) }}
-                </div>
-                <div class="text-[11px] text-slate-500 mt-1">
-                    {{ $resultadoGestion >= 0 ? 'Utilidad operativa generada' : 'Pérdida en el ejercicio' }}
-                </div>
+                <div class="text-2xl font-heading font-black {{ $resultadoGestion >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">Bs {{ number_format($resultadoGestion, 2) }}</div>
+                <p class="text-[11px] text-slate-400 mt-1">{{ $resultadoGestion >= 0 ? 'Utilidad del ejercicio' : 'Pérdida del ejercicio' }}</p>
             </div>
         </div>
 
         <!-- Fila de Indicadores Tributarios Ley 843 (Bolivia) -->
-        <div class="bg-gradient-to-r from-slate-900 to-finora-navy rounded-2xl p-6 text-white mb-8 shadow-sm">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-soft mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-cyan-400">receipt_long</span>
+                    <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#00a3bd] flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">receipt_long</span>
                     </div>
                     <div>
-                        <h2 class="text-lg font-heading font-extrabold">Monitor Fiscal y Tributario (Bolivia)</h2>
-                        <p class="text-xs text-slate-300">Posición de Débito/Crédito Fiscal IVA (13%) e Impuesto a las Transacciones (3%)</p>
+                        <h2 class="text-sm sm:text-base font-heading font-extrabold text-[#0e1b2e]">Monitor Fiscal y Tributario</h2>
+                        <p class="text-[11px] text-slate-400">IVA (13%) e Impuesto a las Transacciones (3%)</p>
                     </div>
                 </div>
-                <div class="text-xs text-slate-400">
-                    Periodo fiscal evaluado: <span class="font-bold text-white">{{ $mes }}/{{ $anio }}</span>
-                </div>
+                <span class="text-[11px] font-bold text-slate-500 bg-slate-50 px-3 py-1 rounded-full border border-slate-100 self-start sm:self-auto">
+                    Periodo {{ $mes }}/{{ $anio }}
+                </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                <div class="bg-white/5 rounded-xl p-4 border border-white/10">
-                    <div class="text-xs text-cyan-300 font-semibold mb-1 flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-sm">add_circle</span>
-                        Crédito Fiscal IVA (13% en compras)
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-100">
+                    <div class="text-xs text-[#008da2] font-bold mb-1 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px]">add_circle</span>
+                        <span>Crédito Fiscal IVA (13%)</span>
                     </div>
-                    <div class="text-xl font-extrabold font-heading text-white">
+                    <div class="text-xl font-black font-heading text-[#0e1b2e]">
                         Bs {{ number_format($saldoCreditoFiscal, 2) }}
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-1">Activo Exigible acumulado a favor</p>
+                    <p class="text-[11px] text-slate-400 mt-1">A favor en compras</p>
                 </div>
 
-                <div class="bg-white/5 rounded-xl p-4 border border-white/10">
-                    <div class="text-xs text-rose-300 font-semibold mb-1 flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-sm">remove_circle</span>
-                        Débito Fiscal IVA (13% en ventas)
+                <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-100">
+                    <div class="text-xs text-rose-600 font-bold mb-1 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px]">remove_circle</span>
+                        <span>Débito Fiscal IVA (13%)</span>
                     </div>
-                    <div class="text-xl font-extrabold font-heading text-white">
+                    <div class="text-xl font-black font-heading text-[#0e1b2e]">
                         Bs {{ number_format($saldoDebitoFiscalMes, 2) }}
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-1">Pasivo fiscal generado en el mes</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Generado en ventas del mes</p>
                 </div>
 
-                <div class="bg-white/5 rounded-xl p-4 border border-white/10">
-                    <div class="text-xs text-amber-300 font-semibold mb-1 flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-sm">calculate</span>
-                        IT por Pagar (3% s/ total facturado)
+                <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-100">
+                    <div class="text-xs text-amber-600 font-bold mb-1 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px]">calculate</span>
+                        <span>IT por Pagar (3%)</span>
                     </div>
-                    <div class="text-xl font-extrabold font-heading text-white">
+                    <div class="text-xl font-black font-heading text-[#0e1b2e]">
                         Bs {{ number_format($saldoItMes, 2) }}
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-1">Impuesto a las Transacciones devengado</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Impuesto a las Transacciones</p>
                 </div>
             </div>
-        </div>
-
-        <!-- Accesos Rápidos del Ciclo Contable -->
-        <h2 class="text-base font-heading font-extrabold text-finora-navy mb-4 flex items-center gap-2">
-            <span class="material-symbols-outlined text-finora-blue text-lg">explore</span>
-            Etapas del Ciclo Contable ERP
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <a href="{{ route('contabilidad.balance-apertura') }}" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-finora-blue hover:shadow-md transition-all group flex flex-col justify-between">
-                <div>
-                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                        <span class="material-symbols-outlined text-lg">flag</span>
-                    </div>
-                    <h3 class="font-bold text-xs text-finora-navy">1. Balance de Apertura</h3>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Comprobante inicial (APE) con inventario y aporte de capital social.</p>
-                </div>
-                <span class="text-[11px] font-bold text-finora-blue mt-3 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">Ver reporte →</span>
-            </a>
-
-            <a href="{{ route('contabilidad.libro-diario') }}" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-finora-blue hover:shadow-md transition-all group flex flex-col justify-between">
-                <div>
-                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                        <span class="material-symbols-outlined text-lg">menu_book</span>
-                    </div>
-                    <h3 class="font-bold text-xs text-finora-navy">2. Libro Diario</h3>
-                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $totalAsientos }} asientos ({{ $asientosAutomaticos }} automáticos por ventas/compras).</p>
-                </div>
-                <span class="text-[11px] font-bold text-finora-blue mt-3 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">Explorar diario →</span>
-            </a>
-
-            <a href="{{ route('contabilidad.libro-mayor') }}" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-finora-blue hover:shadow-md transition-all group flex flex-col justify-between">
-                <div>
-                    <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                        <span class="material-symbols-outlined text-lg">import_contacts</span>
-                    </div>
-                    <h3 class="font-bold text-xs text-finora-navy">3. Libro Mayor</h3>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Saldos progresivos deudores/acreedores por cuenta contable.</p>
-                </div>
-                <span class="text-[11px] font-bold text-finora-blue mt-3 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">Consultar mayores →</span>
-            </a>
-
-            <a href="{{ route('contabilidad.estados-financieros') }}" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-finora-blue hover:shadow-md transition-all group flex flex-col justify-between">
-                <div>
-                    <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                        <span class="material-symbols-outlined text-lg">query_stats</span>
-                    </div>
-                    <h3 class="font-bold text-xs text-finora-navy">4. Estados Financieros</h3>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Estado de Resultados (IUE 25%) y Balance General cuadrado.</p>
-                </div>
-                <span class="text-[11px] font-bold text-finora-blue mt-3 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">Generar balance →</span>
-            </a>
-        </div>
-
-        <!-- Accesos Complementarios de Contabilidad -->
-        <div class="flex flex-wrap items-center gap-2 mb-8">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Más herramientas:</span>
-            <a href="{{ route('contabilidad.sumas-saldos') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-finora-blue text-xs font-semibold text-slate-700 hover:text-finora-blue transition-colors">
-                <span class="material-symbols-outlined text-sm">balance</span>
-                <span>Sumas y Saldos</span>
-            </a>
-            <a href="{{ route('contabilidad.kardex-valorado') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-finora-blue text-xs font-semibold text-slate-700 hover:text-finora-blue transition-colors">
-                <span class="material-symbols-outlined text-sm">receipt_long</span>
-                <span>Kardex Valorado</span>
-            </a>
-            <a href="{{ route('contabilidad.plan-cuentas') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-finora-blue text-xs font-semibold text-slate-700 hover:text-finora-blue transition-colors">
-                <span class="material-symbols-outlined text-sm">account_tree</span>
-                <span>Plan de Cuentas</span>
-            </a>
-            <a href="{{ route('contabilidad.periodos') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-finora-blue text-xs font-semibold text-slate-700 hover:text-finora-blue transition-colors">
-                <span class="material-symbols-outlined text-sm">calendar_month</span>
-                <span>Períodos Contables</span>
-            </a>
         </div>
 
         <!-- Tabla de Últimos Asientos del Libro Diario -->

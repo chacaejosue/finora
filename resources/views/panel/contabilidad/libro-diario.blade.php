@@ -11,27 +11,20 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
-                    <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
-                        <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
-                    </div>
-                    <div class="flex flex-col">
-                        <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
-                        <span class="text-[10px] font-medium text-finora-subtle -mt-1 tracking-wide">Libro Diario General</span>
-                    </div>
-                </a>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('contabilidad.asientos.crear') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all whitespace-nowrap shrink-0">
-                    <span class="material-symbols-outlined text-sm">add_circle</span>
-                    <span>Nuevo Asiento Manual</span>
-                </a>
-            </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+            <a class="inline-flex items-center gap-3 group" href="{{ route('panel.index') }}">
+                <div class="relative w-8 h-8 flex items-center justify-center shrink-0">
+                    <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-7 w-auto object-contain group-hover:scale-105 transition-transform"/>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-heading text-lg font-extrabold tracking-tight text-finora-navy leading-tight">Finora</span>
+                    <span class="text-[10px] font-medium text-finora-subtle -mt-0.5 tracking-wide">Libro Diario</span>
+                </div>
+            </a>
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -58,9 +51,9 @@
         @endif
 
         @include('panel.contabilidad.header-nav', [
-            'titulo' => 'Libro Diario General',
-            'subtitulo' => 'Registro cronológico obligatorio de hechos contables, comprobantes de ingreso, egreso, traspaso y apertura.',
-            'accionBoton' => '<a href="' . route('contabilidad.asientos.crear') . '" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all"><span class="material-symbols-outlined text-sm">add_circle</span>Nuevo Asiento</a>'
+            'titulo' => 'Libro Diario',
+            'subtitulo' => 'Registro cronológico de comprobantes de ingreso, egreso, traspaso y apertura.',
+            'accionBoton' => '<a href="' . route('contabilidad.asientos.crear') . '" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-finora-cyan to-[#00b0cc] text-finora-navy shadow-sm hover:shadow-md transition-all"><span class="material-symbols-outlined text-sm">add_circle</span>Nuevo Asiento</a>'
         ])
 
         <!-- Barra de Filtros -->
@@ -94,7 +87,7 @@
                 </div>
 
                 <div class="flex items-end gap-2">
-                    <button type="submit" class="flex-1 px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors">
+                    <button type="submit" class="flex-1 px-4 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-finora-cyan to-[#00b0cc] text-finora-navy shadow-xs hover:shadow-sm transition-all cursor-pointer">
                         Filtrar
                     </button>
                     @if(request()->hasAny(['search', 'tipo_id', 'fecha_desde', 'fecha_hasta', 'estado']))

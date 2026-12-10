@@ -21,6 +21,14 @@ class CategoriaController extends Controller
     }
 
     /**
+     * Muestra el formulario para crear una nueva categoría.
+     */
+    public function create()
+    {
+        return view('panel.categorias.create');
+    }
+
+    /**
      * Almacena una nueva categoría.
      */
     public function store(CategoriaRequest $request)
@@ -32,6 +40,16 @@ class CategoriaController extends Controller
 
         return redirect()->route('panel.categorias.index')
             ->with('exito', 'Categoría registrada correctamente.');
+    }
+
+    /**
+     * Muestra el formulario para editar una categoría.
+     */
+    public function edit(Categoria $categoria)
+    {
+        return view('panel.categorias.edit', [
+            'categoria' => $categoria,
+        ]);
     }
 
     /**

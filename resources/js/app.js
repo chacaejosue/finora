@@ -291,7 +291,7 @@ async function executeSpaNavigation(targetUrl, replaceHistory = false) {
             }
 
             // Limpiar modales portaleados al body en vistas anteriores
-            document.querySelectorAll('body > #modalApertura, body > #modalFirmaBalance, body > #modalFirma, body > #modalConfirmarVenta, body > #modalDescartarBorrador, body > #modalAnularVenta, body > #modalConfirmarRecepcion, body > #modalCancelarCompra, body > #modalNuevaCuenta, body > #modalEditarCuenta').forEach(el => el.remove());
+            document.querySelectorAll('body > [data-finora-modal-portal], body > #modalApertura, body > #modalFirmaBalance, body > #modalFirma, body > #modalConfirmarVenta, body > #modalDescartarBorrador, body > #modalAnularVenta, body > #modalConfirmarRecepcion, body > #modalCancelarCompra, body > #modalNuevaCuenta, body > #modalEditarCuenta').forEach(el => el.remove());
 
             // 2. Intercambio atómico del contenedor principal (<main>)
             currentMain.replaceWith(newMain);
@@ -648,7 +648,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.querySelectorAll('form label').forEach(label => {
-        const field = label.querySelector('input, select, textarea');
+        const field = label.querySelector('input:not([type="checkbox"]):not([type="radio"]), select, textarea');
         if (field && !field.required && !label.textContent.toLowerCase().includes('opcional')) {
             const optional = document.createElement('span');
             optional.className = 'ml-1 font-normal text-slate-400';
@@ -1210,7 +1210,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ...(node.querySelectorAll?.('label') || []),
                 ];
                 labels.forEach(label => {
-                    const field = label.querySelector('input, select, textarea');
+                    const field = label.querySelector('input:not([type="checkbox"]):not([type="radio"]), select, textarea');
                     if (field && !field.required && !label.textContent.toLowerCase().includes('opcional')) {
                         const optional = document.createElement('span');
                         optional.className = 'ml-1 font-normal text-slate-400';

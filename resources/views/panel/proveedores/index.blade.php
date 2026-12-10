@@ -13,11 +13,11 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <!-- Header -->
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.productos.index') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
@@ -29,13 +29,7 @@
                     </div>
                 </a>
             </div>
-
-            <div class="flex items-center gap-3">
-                <a href="{{ route('panel.productos.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-finora-navy hover:bg-slate-100 transition-colors">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
-                    <span>Productos</span>
-                </a>
-            </div>
+@include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -61,192 +55,158 @@
             </div>
         @endif
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Formulario de Alta -->
-            <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm h-fit">
-                <h2 class="font-heading text-lg font-bold text-finora-navy mb-4">Registrar Proveedor</h2>
-
-                <form action="{{ route('panel.proveedores.store') }}" method="POST" class="space-y-4">
-                    @csrf
-                    <div>
-                        <label for="nombre" class="block text-xs font-bold text-finora-navy mb-1">Nombre del Proveedor *</label>
-                        <input type="text" id="nombre" name="nombre" value="{{ old('nombre') }}" required placeholder="Ej. Natura Cosméticos" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                    </div>
-
-                    <div>
-                        <label for="telefono" class="block text-xs font-bold text-finora-navy mb-1">Teléfono</label>
-                        <input type="text" id="telefono" name="telefono" value="{{ old('telefono') }}" placeholder="+56 9 1234 5678" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                    </div>
-
-                    <div>
-                        <label for="email" class="block text-xs font-bold text-finora-navy mb-1">Correo electrónico</label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="proveedor@email.com" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                    </div>
-
-                    <div>
-                        <label for="sitio_web" class="block text-xs font-bold text-finora-navy mb-1">Sitio Web</label>
-                        <input type="url" id="sitio_web" name="sitio_web" value="{{ old('sitio_web') }}" placeholder="https://..." class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                    </div>
-
-                    <button type="submit" class="finora-gradient-btn w-full py-2.5 rounded-xl text-white font-heading font-semibold text-xs shadow-finora-btn cursor-pointer">
-                        Guardar Proveedor
-                    </button>
-                </form>
+        <!-- Encabezado Minimalista (mismo estilo que Productos) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-[#0e1b2e]">Proveedores</h1>
+                    <span class="text-xs font-bold text-slate-500 bg-white px-2.5 py-0.5 rounded-full border border-slate-200/70">{{ $proveedores->total() }}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Administra tus proveedores, contactos y marcas comerciales.
+                </p>
             </div>
 
-            <!-- Tabla de Proveedores -->
-            <div class="finora-data-card lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
-                <div class="p-4 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between">
-                    <h2 class="font-heading text-sm font-bold text-finora-navy">Proveedores Registrados</h2>
-                    <span class="text-xs text-finora-subtle font-medium">{{ $proveedores->total() }} registros</span>
-                </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+                @include('partials.view-mode-toggle', ['storageKey' => 'finora-proveedores-vista', 'gridId' => 'proveedoresGridView', 'listId' => 'proveedoresListView'])
+                <a href="{{ route('panel.proveedores.create') }}"
+                   class="btn-bounce inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-xs shadow-sm transition-all">
+                    <span class="material-symbols-outlined text-[18px]">add</span>
+                    <span>Nuevo Proveedor</span>
+                </a>
+            </div>
+        </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-[#F8FAFC] border-b border-slate-200 text-finora-subtle uppercase tracking-wider font-bold">
-                            <tr>
-                                <th class="py-3 px-4">Nombre</th>
-                                <th class="py-3 px-4">Contacto</th>
-                                <th class="py-3 px-4 text-center">Productos</th>
-                                <th class="py-3 px-4 text-center">Estado</th>
-                                <th class="py-3 px-4 text-right">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 text-finora-navy">
-                            @forelse ($proveedores as $prov)
-                                <tr>
-                                    <td class="py-3 px-4 font-bold text-finora-navy">
-                                        {{ $prov->nombre }}
-                                    </td>
-                                    <td class="py-3 px-4 text-slate-600">
-                                        <div>{{ $prov->email ?: '-' }}</div>
-                                        <div class="text-[10px] text-slate-400">{{ $prov->telefono ?: '' }}</div>
-                                    </td>
-                                    <td class="py-3 px-4 text-center font-bold">
-                                        {{ $prov->productos_count }}
-                                    </td>
-                                    <td class="py-3 px-4 text-center">
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $prov->activo ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700' }}">
+        @if ($proveedores->isEmpty())
+            <div class="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-soft">
+                <span class="material-symbols-outlined text-4xl text-slate-300 block mb-2">storefront</span>
+                <p class="text-sm font-bold text-[#0e1b2e]">No hay proveedores registrados</p>
+                <p class="text-xs text-slate-400 mt-1">Registra tu primer proveedor para asociar productos y compras.</p>
+            </div>
+        @else
+            <!-- Vista Cuadrícula -->
+            <div id="proveedoresGridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                        @foreach ($proveedores as $prov)
+                            <article class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4 {{ ! $prov->activo ? 'opacity-75' : '' }}">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="w-9 h-9 rounded-2xl bg-cyan-50 text-[#00a3bd] flex items-center justify-center shrink-0">
+                                            <span class="material-symbols-outlined text-[18px]">storefront</span>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $prov->activo ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' : 'bg-rose-50 text-rose-700 border border-rose-200/70' }}">
                                             {{ $prov->activo ? 'Activo' : 'Inactivo' }}
                                         </span>
-                                    </td>
-                                    <td class="py-3 px-4 text-right whitespace-nowrap">
-                                        <button
-                                            type="button"
-                                            onclick="abrirModalEditarProveedor(this)"
-                                            data-action="{{ route('panel.proveedores.update', $prov) }}"
-                                            data-nombre="{{ $prov->nombre }}"
-                                            data-telefono="{{ $prov->telefono }}"
-                                            data-email="{{ $prov->email }}"
-                                            data-sitio-web="{{ $prov->sitio_web }}"
-                                            data-activo="{{ $prov->activo ? '1' : '0' }}"
-                                            class="p-1 text-slate-400 hover:text-finora-blue rounded cursor-pointer transition-colors"
-                                            title="Editar proveedor"
-                                        >
-                                            <span class="material-symbols-outlined text-base">edit</span>
-                                        </button>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-heading font-extrabold text-sm text-[#0e1b2e]">{{ $prov->nombre }}</h3>
+                                        <p class="text-xs text-slate-500 mt-1 truncate">{{ $prov->email ?: 'Sin correo' }}</p>
+                                        @if ($prov->telefono)
+                                            <p class="text-[11px] text-slate-400">{{ $prov->telefono }}</p>
+                                        @endif
+                                    </div>
+                                </div>
 
+                                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold text-slate-500">
+                                        {{ $prov->productos_count }} {{ $prov->productos_count === 1 ? 'producto' : 'productos' }}
+                                    </span>
+                                    <div class="inline-flex items-center gap-1">
+                                        <a href="{{ route('panel.proveedores.edit', $prov) }}"
+                                           class="p-1.5 text-slate-400 hover:text-[#00a3bd] hover:bg-cyan-50 rounded-full transition-colors"
+                                           title="Editar proveedor">
+                                            <span class="material-symbols-outlined text-[18px]">edit</span>
+                                        </a>
                                         @if ($prov->productos_count === 0 && $prov->compras_count === 0)
-                                            <button
-                                                type="button"
-                                                onclick="abrirModalConfirmarProveedor(this)"
-                                                data-action="{{ route('panel.proveedores.destroy', $prov) }}"
-                                                data-nombre="{{ $prov->nombre }}"
-                                                data-tipo="eliminar"
-                                                class="p-1 text-slate-400 hover:text-red-600 rounded cursor-pointer transition-colors"
-                                                title="Eliminar proveedor"
-                                            >
-                                                <span class="material-symbols-outlined text-base">delete</span>
+                                            <button type="button" onclick="abrirModalConfirmarProveedor(this)"
+                                                    data-action="{{ route('panel.proveedores.destroy', $prov) }}"
+                                                    data-nombre="{{ $prov->nombre }}"
+                                                    data-tipo="eliminar"
+                                                    class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
+                                                    title="Eliminar proveedor">
+                                                <span class="material-symbols-outlined text-[18px]">delete</span>
                                             </button>
                                         @elseif ($prov->activo)
-                                            <button
-                                                type="button"
-                                                onclick="abrirModalConfirmarProveedor(this)"
-                                                data-action="{{ route('panel.proveedores.destroy', $prov) }}"
-                                                data-nombre="{{ $prov->nombre }}"
-                                                data-tipo="desactivar"
-                                                class="p-1 text-slate-400 hover:text-amber-600 rounded cursor-pointer transition-colors"
-                                                title="Desactivar proveedor"
-                                            >
-                                                <span class="material-symbols-outlined text-base">power_settings_new</span>
+                                            <button type="button" onclick="abrirModalConfirmarProveedor(this)"
+                                                    data-action="{{ route('panel.proveedores.destroy', $prov) }}"
+                                                    data-nombre="{{ $prov->nombre }}"
+                                                    data-tipo="desactivar"
+                                                    class="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-full transition-colors cursor-pointer"
+                                                    title="Desactivar proveedor">
+                                                <span class="material-symbols-outlined text-[18px]">power_settings_new</span>
                                             </button>
                                         @endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="py-6 text-center text-finora-subtle">No hay proveedores registrados.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                @if ($proveedores->hasPages())
-                    <div class="p-3 border-t border-slate-200">
-                        {{ $proveedores->links() }}
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
                     </div>
-                @endif
-            </div>
-        </div>
 
-    <!-- Modal Editar Proveedor (Fade In / Fade Out) -->
-    <div id="modalEditarProveedor" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
-        <div class="modal-card bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 transform scale-95 opacity-0 transition-all duration-200">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-2xl bg-cyan-50 text-finora-blue flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                    <!-- Vista Lista -->
+                    <div id="proveedoresListView" class="hidden finora-data-card bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-soft">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50/80 border-b border-slate-100 text-slate-500 uppercase tracking-wider font-bold">
+                                    <tr>
+                                        <th class="py-3 px-4">Nombre</th>
+                                        <th class="py-3 px-4">Contacto</th>
+                                        <th class="py-3 px-4 text-center">Productos</th>
+                                        <th class="py-3 px-4 text-center">Estado</th>
+                                        <th class="py-3 px-4 text-right">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-[#0e1b2e]">
+                                    @foreach ($proveedores as $prov)
+                                        <tr class="hover:bg-slate-50/70 transition-colors">
+                                            <td class="py-3 px-4 font-bold text-[#0e1b2e]">{{ $prov->nombre }}</td>
+                                            <td class="py-3 px-4 text-slate-600">
+                                                <div>{{ $prov->email ?: '-' }}</div>
+                                                <div class="text-[10px] text-slate-400">{{ $prov->telefono ?: '' }}</div>
+                                            </td>
+                                            <td class="py-3 px-4 text-center font-bold">{{ $prov->productos_count }}</td>
+                                            <td class="py-3 px-4 text-center">
+                                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $prov->activo ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700' }}">
+                                                    {{ $prov->activo ? 'Activo' : 'Inactivo' }}
+                                                </span>
+                                            </td>
+                                            <td class="py-3 px-4 text-right whitespace-nowrap">
+                                                <a href="{{ route('panel.proveedores.edit', $prov) }}"
+                                                   class="p-1 text-slate-400 hover:text-finora-blue rounded inline-flex items-center transition-colors" title="Editar proveedor">
+                                                    <span class="material-symbols-outlined text-base">edit</span>
+                                                </a>
+                                                @if ($prov->productos_count === 0 && $prov->compras_count === 0)
+                                                    <button type="button" onclick="abrirModalConfirmarProveedor(this)"
+                                                            data-action="{{ route('panel.proveedores.destroy', $prov) }}"
+                                                            data-nombre="{{ $prov->nombre }}"
+                                                            data-tipo="eliminar"
+                                                            class="p-1 text-slate-400 hover:text-red-600 rounded cursor-pointer transition-colors" title="Eliminar proveedor">
+                                                        <span class="material-symbols-outlined text-base">delete</span>
+                                                    </button>
+                                                @elseif ($prov->activo)
+                                                    <button type="button" onclick="abrirModalConfirmarProveedor(this)"
+                                                            data-action="{{ route('panel.proveedores.destroy', $prov) }}"
+                                                            data-nombre="{{ $prov->nombre }}"
+                                                            data-tipo="desactivar"
+                                                            class="p-1 text-slate-400 hover:text-amber-600 rounded cursor-pointer transition-colors" title="Desactivar proveedor">
+                                                        <span class="material-symbols-outlined text-base">power_settings_new</span>
+                                                    </button>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    <h3 class="font-heading text-base font-extrabold text-finora-navy">Editar Proveedor</h3>
-                </div>
-                <button type="button" onclick="cerrarModalSuave('modalEditarProveedor')" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
-                    <span class="material-symbols-outlined text-lg">close</span>
-                </button>
-            </div>
 
-            <form id="formEditarProveedor" method="POST" class="space-y-4">
-                @csrf
-                @method('PUT')
-                <div>
-                    <label for="edit_prov_nombre" class="block text-xs font-bold text-finora-navy mb-1">Nombre del Proveedor *</label>
-                    <input type="text" id="edit_prov_nombre" name="nombre" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                </div>
-
-                <div>
-                    <label for="edit_prov_telefono" class="block text-xs font-bold text-finora-navy mb-1">Teléfono</label>
-                    <input type="text" id="edit_prov_telefono" name="telefono" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                </div>
-
-                <div>
-                    <label for="edit_prov_email" class="block text-xs font-bold text-finora-navy mb-1">Correo electrónico</label>
-                    <input type="email" id="edit_prov_email" name="email" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                </div>
-
-                <div>
-                    <label for="edit_prov_sitio_web" class="block text-xs font-bold text-finora-navy mb-1">Sitio Web</label>
-                    <input type="url" id="edit_prov_sitio_web" name="sitio_web" placeholder="https://..." class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                </div>
-
-                <label class="inline-flex items-center gap-2 text-xs font-semibold text-finora-navy cursor-pointer">
-                    <input type="checkbox" id="edit_prov_activo" name="activo" value="1" class="rounded border-slate-300 text-finora-blue focus:ring-finora-blue">
-                    <span>Proveedor activo</span>
-                </label>
-
-                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="cerrarModalSuave('modalEditarProveedor')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
-                        Cancelar
-                    </button>
-                    <button type="submit" class="finora-gradient-btn px-5 py-2 rounded-xl text-white font-heading font-semibold text-xs shadow-finora-btn cursor-pointer">
-                        Guardar cambios
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
+                    @if ($proveedores->hasPages())
+                        <div class="mt-6">
+                            {{ $proveedores->links() }}
+                        </div>
+                    @endif
+        @endif
 
     <!-- Modal Confirmar Eliminar / Desactivar Proveedor (Fade In / Fade Out) -->
-    <div id="modalConfirmarProveedor" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+    <div id="modalConfirmarProveedor" data-finora-modal-portal class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
         <div class="modal-card bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5 transform scale-95 opacity-0 transition-all duration-200">
             <div class="flex items-start gap-3.5">
                 <div id="confirmProvIconWrap" class="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
@@ -279,6 +239,9 @@
             const modal = document.getElementById(modalId);
             const card = modal?.querySelector('.modal-card');
             if (!modal || !card) return;
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
             modal.classList.remove('hidden');
             requestAnimationFrame(() => {
                 modal.classList.remove('opacity-0');
@@ -297,16 +260,6 @@
             card.classList.remove('scale-100', 'opacity-100');
             card.classList.add('scale-95', 'opacity-0');
             setTimeout(() => modal.classList.add('hidden'), 200);
-        }
-
-        function abrirModalEditarProveedor(btn) {
-            document.getElementById('formEditarProveedor').action = btn.dataset.action;
-            document.getElementById('edit_prov_nombre').value = btn.dataset.nombre || '';
-            document.getElementById('edit_prov_telefono').value = btn.dataset.telefono || '';
-            document.getElementById('edit_prov_email').value = btn.dataset.email || '';
-            document.getElementById('edit_prov_sitio_web').value = btn.dataset.sitioWeb || '';
-            document.getElementById('edit_prov_activo').checked = btn.dataset.activo === '1';
-            abrirModalSuave('modalEditarProveedor');
         }
 
         function abrirModalConfirmarProveedor(btn) {
@@ -341,12 +294,13 @@
 
         if (!window._finoraProvEscBound) {
             window._finoraProvEscBound = true;
+            document.getElementById('modalConfirmarProveedor')?.addEventListener('click', (e) => {
+                if (e.target.id === 'modalConfirmarProveedor') cerrarModalSuave('modalConfirmarProveedor');
+            });
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
-                    ['modalEditarProveedor', 'modalConfirmarProveedor'].forEach((id) => {
-                        const el = document.getElementById(id);
-                        if (el && !el.classList.contains('hidden')) cerrarModalSuave(id);
-                    });
+                    const el = document.getElementById('modalConfirmarProveedor');
+                    if (el && !el.classList.contains('hidden')) cerrarModalSuave('modalConfirmarProveedor');
                 }
             });
         }

@@ -22,6 +22,14 @@ class ProveedorController extends Controller
     }
 
     /**
+     * Muestra el formulario para crear un nuevo proveedor.
+     */
+    public function create()
+    {
+        return view('panel.proveedores.create');
+    }
+
+    /**
      * Almacena un nuevo proveedor.
      */
     public function store(ProveedorRequest $request)
@@ -33,6 +41,16 @@ class ProveedorController extends Controller
 
         return redirect()->route('panel.proveedores.index')
             ->with('exito', 'Proveedor registrado correctamente.');
+    }
+
+    /**
+     * Muestra el formulario para editar un proveedor.
+     */
+    public function edit(Proveedor $proveedor)
+    {
+        return view('panel.proveedores.edit', [
+            'proveedor' => $proveedor,
+        ]);
     }
 
     /**

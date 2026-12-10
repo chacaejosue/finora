@@ -13,11 +13,11 @@ return [
     |
     */
     'empresa_tipo'        => env('FINORA_EMPRESA_TIPO', 'UNIPERSONAL'),
-    'empresa_nombre'      => env('FINORA_EMPRESA_NOMBRE', 'Natura Cosméticos Bolivia'),
+    'empresa_nombre'      => env('FINORA_EMPRESA_NOMBRE', 'Finora Comercial'),
     'empresa_nit'         => env('FINORA_EMPRESA_NIT', '1234567890'),
     'empresa_ciudad'      => env('FINORA_EMPRESA_CIUDAD', 'Camiri - Bolivia'),
     'empresa_propietario' => env('FINORA_EMPRESA_PROPIETARIO', 'Lic. María'),
-    'empresa_cargo'       => env('FINORA_EMPRESA_CARGO', 'Propietaria • Consultora Natura'),
+    'empresa_cargo'       => env('FINORA_EMPRESA_CARGO', 'Propietaria / Titular'),
 
     'currency_code' => 'BOB',
     'currency_symbol' => 'Bs',

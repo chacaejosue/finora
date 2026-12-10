@@ -11,12 +11,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
+                <a class="inline-flex items-center gap-3.5 group" href="{{ auth()->user()?->rol === 'CONSULTOR' ? route('panel.index') : route('panel.colaborador') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
                         <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
@@ -26,30 +26,32 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('panel.ventas.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-finora-navy hover:bg-slate-100 transition-colors">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
-                    <span>Ventas</span>
-                </a>
-            </div>
+@include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
 
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
-             <div class="mb-6 flex flex-wrap items-center gap-3">
-                 <h1 class="font-heading text-xl font-extrabold text-finora-navy">
-                 @if ($pedido)
-                     Registrar venta vinculada al Pedido #{{ $pedido->id }}
-                 @else
-                     Registrar nueva venta directa
-                 @endif
-                 </h1>
-                 <span class="rounded-full border px-3 py-1 text-xs font-bold {{ $pedido ? 'border-purple-200 bg-purple-50 text-purple-800 dark:border-purple-700 dark:bg-purple-950/60 dark:text-purple-200' : 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-700 dark:bg-blue-950/60 dark:text-blue-200' }}">
-                     {{ $pedido ? 'Origen: pedido' : 'Origen: venta directa' }}
-                 </span>
-             </div>
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="font-heading text-2xl font-extrabold text-[#0e1b2e]">
+                    @if ($pedido)
+                        Venta desde Pedido #{{ $pedido->id }}
+                    @else
+                        Nueva Venta
+                    @endif
+                </h1>
+                <span class="rounded-full border px-3 py-1 text-xs font-bold {{ $pedido ? 'border-purple-200 bg-purple-50 text-purple-800 dark:border-purple-700 dark:bg-purple-950/60 dark:text-purple-200' : 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-700 dark:bg-blue-950/60 dark:text-blue-200' }}">
+                    {{ $pedido ? 'Origen: pedido' : 'Origen: venta directa' }}
+                </span>
+            </div>
+            <a href="{{ route('panel.ventas.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#0e1b2e] px-3 py-1.5 rounded-full hover:bg-slate-100 transition-colors">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <span>Volver</span>
+            </a>
+        </div>
+
+        <div class="bg-white border border-slate-100 rounded-3xl p-6 sm:p-8 shadow-soft">
 
             <form action="{{ route('panel.ventas.store') }}" method="POST" class="space-y-6">
                 @csrf
@@ -79,19 +81,19 @@
                         </a>
                     </div>
                 @else
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <label class="block text-xs font-bold text-finora-navy">Cliente *</label>
-                            <button type="button" id="btn-toggle-nuevo-cliente" class="text-xs font-bold text-finora-blue hover:underline inline-flex items-center gap-1 cursor-pointer">
-                                <span class="material-symbols-outlined text-sm" id="icono-toggle-cliente">person_add</span>
-                                <span id="texto-toggle-cliente">+ Registrar Cliente Nuevo (WhatsApp / Rápido)</span>
-                            </button>
+                    <div class="bg-slate-50/80 p-4 rounded-2xl border border-slate-200/70 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="block text-xs font-bold text-[#0e1b2e]">Cliente *</label>
+                            <div class="inline-flex rounded-full border border-slate-200 bg-white p-0.5 text-xs font-semibold">
+                                <button type="button" id="tab-cliente-existente" class="px-3 py-1 rounded-full bg-[#00c1de] text-white transition-all cursor-pointer">Cliente Registrado</button>
+                                <button type="button" id="tab-cliente-nuevo" class="px-3 py-1 rounded-full text-slate-500 hover:text-[#0e1b2e] transition-all cursor-pointer">Cliente Nuevo</button>
+                            </div>
                         </div>
 
                         <!-- Selector de cliente existente -->
                         <div id="contenedor-cliente-existente">
-                            <select id="cliente_id" name="cliente_id" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                                <option value="">-- Seleccionar Cliente --</option>
+                            <select id="cliente_id" name="cliente_id" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none">
+                                <option value="">Seleccionar cliente...</option>
                                 @foreach ($clientes as $cli)
                                     <option value="{{ $cli->id }}"
                                         data-estado="{{ $cli->estado_crediticio }}"
@@ -108,29 +110,25 @@
                                 @endforeach
                             </select>
                             <div id="aviso-cliente-credito" class="hidden mt-2 p-3 rounded-xl border text-xs font-semibold flex items-center gap-2"></div>
-                            @error('cliente_id') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
+                            @error('cliente_id') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                         </div>
 
                         <!-- Campos de cliente nuevo al vuelo -->
-                        <div id="contenedor-cliente-nuevo" class="hidden p-4 rounded-xl border border-blue-200 bg-blue-50/60 space-y-3">
-                            <div class="flex items-center gap-1.5 text-xs font-bold text-blue-900">
-                                <span class="material-symbols-outlined text-sm text-blue-600">contact_phone</span>
-                                <span>Datos del Cliente Nuevo (Se guardará automáticamente en el sistema)</span>
-                            </div>
+                        <div id="contenedor-cliente-nuevo" class="hidden space-y-3 pt-2 border-t border-slate-200/70">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
-                                    <label for="nuevo_cliente_nombre" class="block text-[11px] font-bold text-slate-700 mb-1">Nombre *</label>
-                                    <input type="text" id="nuevo_cliente_nombre" name="nuevo_cliente_nombre" value="{{ old('nuevo_cliente_nombre') }}" placeholder="Ej. Carla" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-semibold">
-                                    @error('nuevo_cliente_nombre') <span class="text-red-600 text-[10px] mt-1 block">{{ $message }}</span> @enderror
+                                    <label for="nuevo_cliente_nombre" class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Nombre *</label>
+                                    <input type="text" id="nuevo_cliente_nombre" name="nuevo_cliente_nombre" value="{{ old('nuevo_cliente_nombre') }}" placeholder="Ej. Carla" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none font-semibold">
+                                    @error('nuevo_cliente_nombre') <span class="text-rose-600 text-[10px] mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
-                                    <label for="nuevo_cliente_apellido" class="block text-[11px] font-bold text-slate-700 mb-1">Apellido (Opcional)</label>
-                                    <input type="text" id="nuevo_cliente_apellido" name="nuevo_cliente_apellido" value="{{ old('nuevo_cliente_apellido') }}" placeholder="Ej. Mendoza" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
+                                    <label for="nuevo_cliente_apellido" class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Apellido</label>
+                                    <input type="text" id="nuevo_cliente_apellido" name="nuevo_cliente_apellido" value="{{ old('nuevo_cliente_apellido') }}" placeholder="Ej. Mendoza" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none">
                                 </div>
                                 <div>
-                                    <label for="nuevo_cliente_telefono" class="block text-[11px] font-bold text-slate-700 mb-1">Celular / WhatsApp *</label>
-                                    <input type="text" id="nuevo_cliente_telefono" name="nuevo_cliente_telefono" value="{{ old('nuevo_cliente_telefono') }}" placeholder="Ej. 71234567" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none font-semibold">
-                                    @error('nuevo_cliente_telefono') <span class="text-red-600 text-[10px] mt-1 block">{{ $message }}</span> @enderror
+                                    <label for="nuevo_cliente_telefono" class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Celular / WhatsApp *</label>
+                                    <input type="text" id="nuevo_cliente_telefono" name="nuevo_cliente_telefono" value="{{ old('nuevo_cliente_telefono') }}" placeholder="Ej. 71234567" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none font-semibold">
+                                    @error('nuevo_cliente_telefono') <span class="text-rose-600 text-[10px] mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                         </div>
@@ -201,24 +199,24 @@
                                 </div>
                             @endforeach
                         @else
-                            <div class="item-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <div class="item-row grid grid-cols-1 sm:grid-cols-12 gap-3 items-start bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/70">
                                 <div class="sm:col-span-6">
-                                    <label class="block text-[10px] font-bold text-finora-subtle mb-1">Producto</label>
-                                    <select name="detalles[0][producto_id]" required class="product-select w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
-                                        <option value="">-- Seleccionar Producto --</option>
+                                    <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
+                                    <select name="detalles[0][producto_id]" required class="product-select w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
+                                        <option value="">Seleccionar producto...</option>
                                         @foreach ($productos as $prod)
-                                      <option value="{{ $prod->id }}" data-precio="{{ $prod->precio_venta_actual }}" data-stock="{{ $prod->stock_disponible }}">{{ $prod->codigo }} - {{ $prod->nombre }} (Bs {{ number_format($prod->precio_venta_actual, 2, ',', '.') }})</option>
+                                            <option value="{{ $prod->id }}" data-precio="{{ $prod->precio_venta_actual }}" data-stock="{{ $prod->stock_disponible }}">{{ $prod->codigo }} - {{ $prod->nombre }} (Bs {{ number_format($prod->precio_venta_actual, 2, ',', '.') }})</option>
                                         @endforeach
                                     </select>
+                                    <span class="stock-hint hidden mt-1 text-[11px] font-semibold whitespace-nowrap"></span>
                                 </div>
                                 <div class="sm:col-span-3">
-                                    <label class="block text-[10px] font-bold text-finora-subtle mb-1">Cantidad</label>
-                                     <input type="number" min="1" name="detalles[0][cantidad]" value="1" required class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
-                                     <span class="stock-hint text-xs font-semibold text-finora-subtle">Selecciona un producto para ver su stock.</span>
+                                    <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad *</label>
+                                    <input type="number" min="1" name="detalles[0][cantidad]" value="1" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                                 </div>
                                 <div class="sm:col-span-3">
-                                     <label class="block text-[10px] font-bold text-finora-subtle mb-1">Precio Unitario (Bs)</label>
-                                    <input type="number" step="0.01" min="0" name="detalles[0][precio_unitario]" value="0.00" required class="precio-unitario-input w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
+                                    <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Precio Unitario (Bs) *</label>
+                                    <input type="number" step="0.01" min="0" name="detalles[0][precio_unitario]" value="0.00" required class="precio-unitario-input w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#0e1b2e] outline-none">
                                 </div>
                             </div>
                         @endif
@@ -234,12 +232,12 @@
                     <ul id="missing-fields-list" class="list-disc list-inside space-y-0.5 text-amber-800"></ul>
                 </div>
 
-                <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
-                    <a href="{{ $pedido ? route('panel.pedidos.show', $pedido) : route('panel.ventas.index') }}" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">
+                <div class="pt-4 flex items-center justify-end gap-2.5 border-t border-slate-100">
+                    <a href="{{ $pedido ? route('panel.pedidos.show', $pedido) : route('panel.ventas.index') }}" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100 transition-colors">
                         Cancelar
                     </a>
-                    <button type="submit" class="finora-gradient-btn px-5 py-2 rounded-xl text-white font-heading font-semibold text-xs shadow-finora-btn">
-                        Guardar Venta en Borrador
+                    <button type="submit" class="btn-bounce px-6 py-2 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-heading font-bold text-xs shadow-sm transition-all cursor-pointer">
+                        Guardar Venta
                     </button>
                 </div>
             </form>
@@ -302,7 +300,15 @@
                          }
                          if (stockHint) {
                              const stock = Number(opt?.dataset.stock || 0);
-                             stockHint.textContent = `Stock disponible: ${stock}`;
+                             if (opt && opt.value) {
+                                 stockHint.textContent = `Stock disponible: ${stock}`;
+                                 stockHint.classList.remove('hidden');
+                                 stockHint.classList.add('block');
+                             } else {
+                                 stockHint.textContent = '';
+                                 stockHint.classList.add('hidden');
+                                 stockHint.classList.remove('block');
+                             }
                              stockHint.classList.toggle('text-emerald-700', stock > 0);
                              stockHint.classList.toggle('text-red-700', stock <= 0);
                          }
@@ -323,26 +329,26 @@
                 if (btnAdd) {
                     btnAdd.addEventListener('click', () => {
                         const div = document.createElement('div');
-                        div.className = 'item-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl border border-slate-200 relative';
+                        div.className = 'item-row grid grid-cols-1 sm:grid-cols-12 gap-3 items-start bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/70 relative';
                         div.innerHTML = `
                             <div class="sm:col-span-5">
-                                <label class="block text-[10px] font-bold text-finora-subtle mb-1">Producto</label>
-                                     <select name="detalles[${itemIdx}][producto_id]" required class="product-select w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
-                                    <option value="">-- Seleccionar Producto --</option>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
+                                <select name="detalles[${itemIdx}][producto_id]" required class="product-select w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
+                                    <option value="">Seleccionar producto...</option>
                                     ${productsOptions}
                                 </select>
+                                <span class="stock-hint hidden mt-1 text-[11px] font-semibold whitespace-nowrap"></span>
                             </div>
                             <div class="sm:col-span-3">
-                                <label class="block text-[10px] font-bold text-finora-subtle mb-1">Cantidad</label>
-                                 <input type="number" min="1" name="detalles[${itemIdx}][cantidad]" value="1" required class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
-                                 <span class="stock-hint text-xs font-semibold text-finora-subtle">Selecciona un producto para ver su stock.</span>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad *</label>
+                                <input type="number" min="1" name="detalles[${itemIdx}][cantidad]" value="1" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                             </div>
                             <div class="sm:col-span-3">
-                                 <label class="block text-[10px] font-bold text-finora-subtle mb-1">Precio Unitario (Bs)</label>
-                                <input type="number" step="0.01" min="0" name="detalles[${itemIdx}][precio_unitario]" value="0.00" required class="precio-unitario-input w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-finora-navy outline-none">
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Precio Unitario (Bs) *</label>
+                                <input type="number" step="0.01" min="0" name="detalles[${itemIdx}][precio_unitario]" value="0.00" required class="precio-unitario-input w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#0e1b2e] outline-none">
                             </div>
-                            <div class="sm:col-span-1 text-right pt-3 sm:pt-0">
-                                <button type="button" class="btn-remove-row text-red-500 hover:text-red-700 p-1" title="Eliminar fila">
+                            <div class="sm:col-span-1 text-right pt-6">
+                                <button type="button" class="btn-remove-row text-rose-500 hover:text-rose-700 p-1 cursor-pointer" title="Eliminar fila">
                                     <span class="material-symbols-outlined text-base">delete</span>
                                 </button>
                             </div>
@@ -358,56 +364,56 @@
                 }
             @endif
 
-            // Alternar entre cliente existente y registro rápido de cliente
-            const btnToggleCliente = document.getElementById('btn-toggle-nuevo-cliente');
+            // Alternar entre cliente existente y registro rápido de cliente (estilo pestañas)
+            const tabExistente = document.getElementById('tab-cliente-existente');
+            const tabNuevo = document.getElementById('tab-cliente-nuevo');
             const contClienteExistente = document.getElementById('contenedor-cliente-existente');
             const contClienteNuevo = document.getElementById('contenedor-cliente-nuevo');
             const inputNuevoNombre = document.getElementById('nuevo_cliente_nombre');
             const inputNuevoTelefono = document.getElementById('nuevo_cliente_telefono');
-            const iconoToggleCliente = document.getElementById('icono-toggle-cliente');
-            const textoToggleCliente = document.getElementById('texto-toggle-cliente');
-            let modoNuevoCliente = false;
-
-            if (btnToggleCliente && contClienteExistente && contClienteNuevo) {
-                btnToggleCliente.addEventListener('click', () => {
-                    modoNuevoCliente = !modoNuevoCliente;
-                    if (modoNuevoCliente) {
-                        contClienteExistente.classList.add('hidden');
-                        contClienteNuevo.classList.remove('hidden');
-                        if (selectCliente) {
-                            selectCliente.removeAttribute('required');
-                            selectCliente.value = '';
-                            if (avisoCredito) {
-                                avisoCredito.className = 'hidden';
-                                avisoCredito.innerHTML = '';
-                            }
-                        }
-                        if (inputNuevoNombre) inputNuevoNombre.setAttribute('required', 'required');
-                        if (inputNuevoTelefono) inputNuevoTelefono.setAttribute('required', 'required');
-                        if (iconoToggleCliente) iconoToggleCliente.textContent = 'list';
-                        if (textoToggleCliente) textoToggleCliente.textContent = '← Elegir de clientes existentes';
-                        inputNuevoNombre?.focus();
-                    } else {
-                        contClienteNuevo.classList.add('hidden');
-                        contClienteExistente.classList.remove('hidden');
-                        if (selectCliente) selectCliente.setAttribute('required', 'required');
-                        if (inputNuevoNombre) {
-                            inputNuevoNombre.removeAttribute('required');
-                            inputNuevoNombre.value = '';
-                        }
-                        if (inputNuevoTelefono) {
-                            inputNuevoTelefono.removeAttribute('required');
-                            inputNuevoTelefono.value = '';
-                        }
-                        if (iconoToggleCliente) iconoToggleCliente.textContent = 'person_add';
-                        if (textoToggleCliente) textoToggleCliente.textContent = '+ Registrar Cliente Nuevo (WhatsApp / Rápido)';
-                    }
-                });
-            }
 
             // Alerta de crédito de cliente
             const selectCliente = document.getElementById('cliente_id');
             const avisoCredito = document.getElementById('aviso-cliente-credito');
+
+            if (tabExistente && tabNuevo && contClienteExistente && contClienteNuevo) {
+                const activeTabCls = 'px-3 py-1 rounded-full bg-[#00c1de] text-white transition-all cursor-pointer';
+                const idleTabCls = 'px-3 py-1 rounded-full text-slate-500 hover:text-[#0e1b2e] transition-all cursor-pointer';
+
+                tabExistente.addEventListener('click', () => {
+                    tabExistente.className = activeTabCls;
+                    tabNuevo.className = idleTabCls;
+                    contClienteExistente.classList.remove('hidden');
+                    contClienteNuevo.classList.add('hidden');
+                    if (selectCliente) selectCliente.setAttribute('required', 'required');
+                    if (inputNuevoNombre) {
+                        inputNuevoNombre.removeAttribute('required');
+                        inputNuevoNombre.value = '';
+                    }
+                    if (inputNuevoTelefono) {
+                        inputNuevoTelefono.removeAttribute('required');
+                        inputNuevoTelefono.value = '';
+                    }
+                });
+
+                tabNuevo.addEventListener('click', () => {
+                    tabNuevo.className = activeTabCls;
+                    tabExistente.className = idleTabCls;
+                    contClienteNuevo.classList.remove('hidden');
+                    contClienteExistente.classList.add('hidden');
+                    if (selectCliente) {
+                        selectCliente.removeAttribute('required');
+                        selectCliente.value = '';
+                        if (avisoCredito) {
+                            avisoCredito.className = 'hidden';
+                            avisoCredito.innerHTML = '';
+                        }
+                    }
+                    if (inputNuevoNombre) inputNuevoNombre.setAttribute('required', 'required');
+                    if (inputNuevoTelefono) inputNuevoTelefono.setAttribute('required', 'required');
+                    inputNuevoNombre?.focus();
+                });
+            }
             if (selectCliente && avisoCredito) {
                 const actualizarAvisoCredito = () => {
                     const selected = selectCliente.selectedOptions[0];

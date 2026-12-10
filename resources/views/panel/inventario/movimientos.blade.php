@@ -12,12 +12,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
+                <a class="inline-flex items-center gap-3.5 group" href="{{ auth()->user()?->rol === 'CONSULTOR' ? route('panel.index') : route('panel.colaborador') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
                         <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
@@ -27,12 +27,7 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('panel.inventario.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-finora-blue hover:text-finora-deep-blue">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
-                    Volver a existencias
-                </a>
-            </div>
+@include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -55,63 +50,83 @@
                     Auditoría detallada de entradas, salidas y ajustes manuales del almacén.
                 </p>
             </div>
+            @include('partials.view-mode-toggle', ['storageKey' => 'finora-kardex-vista', 'gridId' => 'kardexGridView', 'listId' => 'kardexListView'])
         </div>
 
-        <div class="finora-data-card bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-[#F8FAFC] border-b border-slate-200 text-finora-subtle uppercase tracking-wider font-bold">
-                        <tr>
-                            <th class="py-3.5 px-4">Fecha</th>
-                            <th class="py-3.5 px-4">Producto</th>
-                            <th class="py-3.5 px-4">Tipo de Movimiento</th>
-                            <th class="py-3.5 px-4 text-center">Cantidad</th>
-                            <th class="py-3.5 px-4">Observación / Origen</th>
-                            <th class="py-3.5 px-4">Registrado Por</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 text-finora-navy">
-                        @forelse ($movimientos as $mov)
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-3 px-4 font-mono text-slate-600 font-bold">
-                                    {{ $mov->fecha ? $mov->fecha->format('d/m/Y H:i') : '-' }}
-                                </td>
-                                <td class="py-3 px-4 font-bold text-finora-navy">
-                                    {{ $mov->producto->nombre }}
-                                </td>
-                                <td class="py-3 px-4 font-bold">
-                                    <span class="px-2 py-0.5 rounded text-[10px] {{ $mov->cantidad > 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700' }}">
-                                        {{ $mov->tipo }}
-                                    </span>
-                                </td>
-                                <td class="py-3 px-4 text-center font-extrabold text-sm {{ $mov->cantidad > 0 ? 'text-emerald-700' : 'text-red-600' }}">
-                                    {{ $mov->cantidad > 0 ? "+{$mov->cantidad}" : $mov->cantidad }}
-                                </td>
-                                <td class="py-3 px-4 text-slate-600">
-                                    {{ $mov->observacion ?? '-' }}
-                                </td>
-                                <td class="py-3 px-4 text-slate-600">
-                                    {{ $mov->registradoPor ? $mov->registradoPor->persona->nombre : 'Sistema' }}
-                                </td>
-                            </tr>
-                        @empty
+        @if ($movimientos->isEmpty())
+            <div class="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-soft">
+                <span class="material-symbols-outlined text-4xl text-slate-300 block mb-2">history</span>
+                <p class="text-sm font-bold text-[#0e1b2e]">No hay movimientos de inventario registrados</p>
+            </div>
+        @else
+            <!-- Vista Cuadrícula -->
+            <div id="kardexGridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach ($movimientos as $mov)
+                    <article class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $mov->cantidad > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
+                                {{ $mov->tipo }}
+                            </span>
+                            <span class="text-sm font-black {{ $mov->cantidad > 0 ? 'text-emerald-600' : 'text-rose-600' }}">
+                                {{ $mov->cantidad > 0 ? "+{$mov->cantidad}" : $mov->cantidad }}
+                            </span>
+                        </div>
+                        <div>
+                            <h2 class="font-heading font-extrabold text-sm text-[#0e1b2e]">{{ $mov->producto->nombre }}</h2>
+                            <p class="text-xs text-slate-500 mt-1 line-clamp-2">{{ $mov->observacion ?? 'Sin observación' }}</p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                            <span>{{ $mov->registradoPor ? $mov->registradoPor->persona->nombre : 'Sistema' }}</span>
+                            <span class="font-mono">{{ $mov->fecha ? $mov->fecha->format('d/m/Y H:i') : '-' }}</span>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+
+            <!-- Vista Lista -->
+            <div id="kardexListView" class="hidden finora-data-card bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-soft">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-[#F8FAFC] border-b border-slate-200 text-finora-subtle uppercase tracking-wider font-bold">
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-finora-subtle">
-                                    <span class="material-symbols-outlined text-3xl text-slate-300 block mb-1">history</span>
-                                    <span>No hay movimientos de inventario registrados.</span>
-                                </td>
+                                <th class="py-3.5 px-4">Fecha</th>
+                                <th class="py-3.5 px-4">Producto</th>
+                                <th class="py-3.5 px-4">Tipo de Movimiento</th>
+                                <th class="py-3.5 px-4 text-center">Cantidad</th>
+                                <th class="py-3.5 px-4">Observación / Origen</th>
+                                <th class="py-3.5 px-4">Registrado Por</th>
                             </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-finora-navy">
+                            @foreach ($movimientos as $mov)
+                                <tr class="hover:bg-slate-50/80 transition-colors">
+                                    <td class="py-3 px-4 font-mono text-slate-600 font-bold">
+                                        {{ $mov->fecha ? $mov->fecha->format('d/m/Y H:i') : '-' }}
+                                    </td>
+                                    <td class="py-3 px-4 font-bold text-finora-navy">{{ $mov->producto->nombre }}</td>
+                                    <td class="py-3 px-4 font-bold">
+                                        <span class="px-2 py-0.5 rounded text-[10px] {{ $mov->cantidad > 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700' }}">
+                                            {{ $mov->tipo }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-4 text-center font-extrabold text-sm {{ $mov->cantidad > 0 ? 'text-emerald-700' : 'text-red-600' }}">
+                                        {{ $mov->cantidad > 0 ? "+{$mov->cantidad}" : $mov->cantidad }}
+                                    </td>
+                                    <td class="py-3 px-4 text-slate-600">{{ $mov->observacion ?? '-' }}</td>
+                                    <td class="py-3 px-4 text-slate-600">{{ $mov->registradoPor ? $mov->registradoPor->persona->nombre : 'Sistema' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             @if ($movimientos->hasPages())
-                <div class="p-4 border-t border-slate-200/80 bg-[#F8FAFC]">
+                <div class="mt-2">
                     {{ $movimientos->links() }}
                 </div>
             @endif
-        </div>
+        @endif
     </main>
 
 </body>

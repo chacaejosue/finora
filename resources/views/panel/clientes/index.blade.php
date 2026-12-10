@@ -11,12 +11,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
+                <a class="inline-flex items-center gap-3.5 group" href="{{ auth()->user()?->rol === 'CONSULTOR' ? route('panel.index') : route('panel.colaborador') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
                         <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                     </div>
@@ -26,8 +26,8 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
-            </div>
+
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -50,8 +50,9 @@
                     Administra tus clientes, sus datos de contacto y revisa sus estados de cuenta.
                 </p>
             </div>
-            <div>
-                <a href="{{ route('panel.clientes.create') }}" class="finora-gradient-btn px-4 py-2 rounded-xl text-white font-heading font-semibold text-xs shadow-finora-btn inline-flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                @include('partials.view-mode-toggle', ['storageKey' => 'finora-clientes-vista', 'gridId' => 'clientesGridView', 'listId' => 'clientesListView'])
+                <a href="{{ route('panel.clientes.create') }}" class="finora-gradient-btn px-5 py-2.5 rounded-full text-white font-heading font-semibold text-xs shadow-finora-btn inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-sm">person_add</span>
                     Nuevo Cliente
                 </a>
@@ -76,89 +77,141 @@
             </div>
         </form>
 
-        <div class="finora-data-card bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-[#F8FAFC] border-b border-slate-200 text-finora-subtle uppercase tracking-wider font-bold">
-                        <tr>
-                            <th class="py-3.5 px-4">Cliente / Persona</th>
-                            <th class="py-3.5 px-4">Teléfono</th>
-                            <th class="py-3.5 px-4">Correo Electrónico</th>
-                            <th class="py-3.5 px-4">Dirección</th>
-                            <th class="py-3.5 px-4 text-center">Estado</th>
-                            <th class="py-3.5 px-4 text-right">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 text-finora-navy">
-                        @forelse ($clientes as $cli)
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-3 px-4 font-bold text-sm text-finora-navy">
-                                    <div class="flex flex-col gap-1 items-start">
-                                        <a href="{{ route('panel.clientes.show', $cli) }}" class="hover:text-finora-blue">
+        @if ($clientes->isEmpty())
+            <div class="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-soft">
+                <span class="material-symbols-outlined text-4xl text-slate-300 block mb-2">group_off</span>
+                <p class="text-sm font-bold text-[#0e1b2e]">No se encontraron clientes registrados</p>
+            </div>
+        @else
+            <!-- Vista Cuadrícula -->
+            <div id="clientesGridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                @foreach ($clientes as $cli)
+                    <article class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4 {{ ! $cli->activo ? 'opacity-75' : '' }}">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-full bg-cyan-50 text-[#00a3bd] font-heading font-extrabold text-xs flex items-center justify-center shrink-0 border border-cyan-100">
+                                        {{ mb_strtoupper(mb_substr($cli->persona->nombre, 0, 1) . mb_substr($cli->persona->apellido, 0, 1)) }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <a href="{{ route('panel.clientes.show', $cli) }}" class="font-heading font-extrabold text-sm text-[#0e1b2e] hover:text-[#00a3bd] truncate block">
                                             {{ $cli->persona->nombre }} {{ $cli->persona->apellido }}
                                         </a>
                                         @if ($cli->estado_crediticio === 'MOROSO')
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-800">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span> Moroso ({{ $cli->cuotas_vencidas_count }} vencidas · Bs {{ number_format($cli->saldo_deudor, 2) }})
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-rose-700">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> Moroso (Bs {{ number_format($cli->saldo_deudor, 2) }})
                                             </span>
                                         @elseif ($cli->estado_crediticio === 'CON_DEUDA')
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Con saldo (Bs {{ number_format($cli->saldo_deudor, 2) }})
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-700">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Saldo: Bs {{ number_format($cli->saldo_deudor, 2) }}
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Al día
                                             </span>
                                         @endif
                                     </div>
-                                </td>
-                                <td class="py-3 px-4 text-slate-600">
-                                    {{ $cli->persona->telefono ?? 'Sin teléfono' }}
-                                </td>
-                                <td class="py-3 px-4 text-slate-600">
-                                    {{ $cli->persona->email ?? 'Sin correo' }}
-                                </td>
-                                <td class="py-3 px-4 text-slate-600">
-                                    {{ $cli->persona->direccion ?? 'Sin dirección' }}
-                                </td>
-                                <td class="py-3 px-4 text-center">
-                                    <form action="{{ route('panel.clientes.toggle', $cli) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors {{ $cli->activo ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100' : 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100' }}">
-                                            {{ $cli->activo ? 'Activo' : 'Inactivo' }}
-                                        </button>
-                                    </form>
-                                </td>
-                                <td class="py-3 px-4 text-right">
-                                    <div class="inline-flex items-center gap-1">
-                                        <a href="{{ route('panel.clientes.show', $cli) }}" class="p-1.5 text-slate-600 hover:text-finora-blue hover:bg-blue-50 rounded-lg transition-colors" title="Ver detalle">
-                                            <span class="material-symbols-outlined text-base">visibility</span>
-                                        </a>
-                                        <a href="{{ route('panel.clientes.edit', $cli) }}" class="p-1.5 text-slate-600 hover:text-finora-blue hover:bg-blue-50 rounded-lg transition-colors" title="Editar cliente">
-                                            <span class="material-symbols-outlined text-base">edit</span>
-                                        </a>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
+                                </div>
+
+                                <form action="{{ route('panel.clientes.toggle', $cli) }}" method="POST" class="shrink-0">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors {{ $cli->activo ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100' : 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100' }}">
+                                        {{ $cli->activo ? 'Activo' : 'Inactivo' }}
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="space-y-1 text-xs text-slate-500">
+                                <p class="truncate">{{ $cli->persona->telefono ?? 'Sin teléfono' }}</p>
+                                <p class="truncate">{{ $cli->persona->email ?? 'Sin correo' }}</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <a href="{{ route('panel.clientes.show', $cli) }}" class="text-xs font-bold text-[#00a3bd] hover:underline">
+                                Ver ficha &rarr;
+                            </a>
+                            <a href="{{ route('panel.clientes.edit', $cli) }}" class="p-1.5 text-slate-400 hover:text-[#00a3bd] hover:bg-cyan-50 rounded-full transition-colors" title="Editar cliente">
+                                <span class="material-symbols-outlined text-[18px]">edit</span>
+                            </a>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+
+            <!-- Vista Lista -->
+            <div id="clientesListView" class="hidden finora-data-card bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-soft">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-[#F8FAFC] border-b border-slate-200 text-finora-subtle uppercase tracking-wider font-bold">
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-finora-subtle">
-                                    <span class="material-symbols-outlined text-3xl text-slate-300 block mb-1">group_off</span>
-                                    <span>No se encontraron clientes registrados.</span>
-                                </td>
+                                <th class="py-3.5 px-4">Cliente / Persona</th>
+                                <th class="py-3.5 px-4">Teléfono</th>
+                                <th class="py-3.5 px-4">Correo Electrónico</th>
+                                <th class="py-3.5 px-4">Dirección</th>
+                                <th class="py-3.5 px-4 text-center">Estado</th>
+                                <th class="py-3.5 px-4 text-right">Acciones</th>
                             </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-finora-navy">
+                            @foreach ($clientes as $cli)
+                                <tr class="hover:bg-slate-50/80 transition-colors">
+                                    <td class="py-3 px-4 font-bold text-sm text-finora-navy">
+                                        <div class="flex flex-col gap-1 items-start">
+                                            <a href="{{ route('panel.clientes.show', $cli) }}" class="hover:text-finora-blue">
+                                                {{ $cli->persona->nombre }} {{ $cli->persona->apellido }}
+                                            </a>
+                                            @if ($cli->estado_crediticio === 'MOROSO')
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-800">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span> Moroso ({{ $cli->cuotas_vencidas_count }} vencidas · Bs {{ number_format($cli->saldo_deudor, 2) }})
+                                                </span>
+                                            @elseif ($cli->estado_crediticio === 'CON_DEUDA')
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Con saldo (Bs {{ number_format($cli->saldo_deudor, 2) }})
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Al día
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4 text-slate-600">{{ $cli->persona->telefono ?? 'Sin teléfono' }}</td>
+                                    <td class="py-3 px-4 text-slate-600">{{ $cli->persona->email ?? 'Sin correo' }}</td>
+                                    <td class="py-3 px-4 text-slate-600">{{ $cli->persona->direccion ?? 'Sin dirección' }}</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <form action="{{ route('panel.clientes.toggle', $cli) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors {{ $cli->activo ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100' : 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100' }}">
+                                                {{ $cli->activo ? 'Activo' : 'Inactivo' }}
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="py-3 px-4 text-right">
+                                        <div class="inline-flex items-center gap-1">
+                                            <a href="{{ route('panel.clientes.show', $cli) }}" class="p-1.5 text-slate-600 hover:text-finora-blue hover:bg-blue-50 rounded-lg transition-colors" title="Ver detalle">
+                                                <span class="material-symbols-outlined text-base">visibility</span>
+                                            </a>
+                                            <a href="{{ route('panel.clientes.edit', $cli) }}" class="p-1.5 text-slate-600 hover:text-finora-blue hover:bg-blue-50 rounded-lg transition-colors" title="Editar cliente">
+                                                <span class="material-symbols-outlined text-base">edit</span>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             @if ($clientes->hasPages())
-                <div class="p-4 border-t border-slate-200/80 bg-[#F8FAFC]">
+                <div class="mt-6">
                     {{ $clientes->links() }}
                 </div>
             @endif
-        </div>
+        @endif
     </main>
 
     @include('partials.panel-footer')
