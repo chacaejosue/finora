@@ -6,115 +6,152 @@
     <title>Finora | Mi Cuenta</title>
     <link rel="icon" type="image/png" href="{{ asset('images/branding/finora-icono.png') }}"/>
 
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <!-- Google Fonts: Plus Jakarta Sans & Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#f7fafd] text-slate-800 antialiased selection:bg-[#00c1de] selection:text-white flex flex-col">
 
-    <!-- Encabezado público estandarizado -->
-    @include('partials.header')
+    @php
+        $cliNombre = $usuario->persona?->nombre ?? 'Cliente';
+        $cliApellido = $usuario->persona?->apellido ?? '';
+        $cliIniciales = mb_strtoupper(mb_substr($cliNombre, 0, 1) . mb_substr($cliApellido, 0, 1)) ?: 'CL';
+        $totalPedidos = $pedidos->count();
+        $pedidosListos = $pedidos->whereIn('estado', ['LISTO_ENTREGA', 'RESERVADO']);
+        $totalCompras = $ventas->count();
+        $totalInvertido = $ventas->sum('total');
+        $saldoPendiente = $ventas->sum(fn ($venta) => $venta->saldo_pendiente);
+        $cuotasPendientes = $ventas->flatMap->cuotas->where('estado', '!=', 'PAGADA');
+        $proximaCuotaGlobal = $cuotasPendientes->sortBy('fecha_vencimiento')->first();
+    @endphp
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-20 space-y-8">
-
-        <!-- Cabecera de Cuenta (Saludo neutro sin género + Acciones rápidas) -->
-        <section aria-labelledby="welcome-title"
-                 class="finora-enter rounded-3xl bg-white border border-slate-100/90 p-6 sm:p-8 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-6"
-                 data-delay="40">
-            <div class="space-y-2">
-                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-50 border border-cyan-100 text-cyan-800 font-semibold">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        Mi Cuenta
-                    </span>
-                    @if ($usuario->persona?->email)
-                        <span>{{ $usuario->persona->email }}</span>
-                    @endif
+    <!-- Header exclusivo de Mi Cuenta (sin menú de landing) -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+            <a class="inline-flex items-center gap-3 group" href="{{ route('mi-cuenta') }}">
+                <div class="w-8 h-8 flex items-center justify-center shrink-0">
+                    <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-7 w-auto object-contain group-hover:scale-105 transition-transform"/>
                 </div>
-                <h1 id="welcome-title" class="text-2xl sm:text-4xl font-extrabold text-[#0e1b2e] tracking-tight">
-                    ¡Hola, {{ $usuario->persona?->nombre ?? 'Cliente' }}!
-                </h1>
-                <p class="text-slate-500 text-xs sm:text-sm max-w-xl leading-relaxed">
-                    Consulta tus pedidos, compras y saldo pendiente.
-                </p>
-            </div>
+                <div class="flex flex-col">
+                    <span class="font-heading text-lg font-extrabold tracking-tight text-[#0e1b2e] leading-tight">Finora</span>
+                    <span class="text-[10px] font-medium text-slate-400 -mt-0.5 tracking-wide">Mi Cuenta</span>
+                </div>
+            </a>
 
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ route('categorias') }}"
-                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-xs sm:text-sm shadow-md shadow-cyan-300/30 transition-all cursor-pointer">
-                    <span>Explorar catálogo</span>
-                    <span>→</span>
+                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-[#008da2] bg-slate-50 hover:bg-cyan-50/70 border border-slate-200/70 transition-colors">
+                    <span class="material-symbols-outlined text-[16px] text-[#00c1de]">storefront</span>
+                    <span class="hidden sm:inline">Ir a la Tienda</span>
                 </a>
                 <a href="{{ route('ofertas') }}"
-                   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+                   class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 transition-colors">
                     <span>Ofertas</span>
                 </a>
+                <span class="w-8 h-8 rounded-full bg-cyan-50 border border-cyan-200/80 flex items-center justify-center text-[#008da2] font-heading font-extrabold text-xs" title="{{ $cliNombre }} {{ $cliApellido }}">
+                    {{ $cliIniciales }}
+                </span>
                 <form action="{{ route('logout') }}" method="POST" class="inline">
                     @csrf
                     <button type="submit"
-                            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 font-semibold text-xs sm:text-sm transition-colors cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                        </svg>
-                        <span>Cerrar sesión</span>
+                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                            title="Cerrar sesión">
+                        <span class="material-symbols-outlined text-[16px]">logout</span>
+                        <span class="hidden md:inline">Salir</span>
                     </button>
                 </form>
             </div>
-        </section>
+        </div>
+    </header>
 
-        <!-- Tarjetas de Resumen (KPIs del cliente) -->
-        @php
-            $totalPedidos = $pedidos->count();
-            $totalCompras = $ventas->count();
-            $totalInvertido = $ventas->sum('total');
-            $saldoPendiente = $ventas->sum(fn ($venta) => $venta->saldo_pendiente);
-        @endphp
-        <section aria-label="Resumen de cuenta" class="grid grid-cols-2 lg:grid-cols-4 gap-4 finora-enter" data-delay="130">
-            <div class="bg-white rounded-3xl border border-slate-100/90 p-5 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pedidos</span>
-                    <span class="w-8 h-8 rounded-full bg-cyan-50 text-[#00c1de] flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                    </span>
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Cabecera minimalista -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 id="welcome-title" class="text-2xl sm:text-3xl font-extrabold text-[#0e1b2e] tracking-tight">
+                    ¡Hola, {{ $cliNombre }}!
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Consulta tus pedidos, compras y saldo pendiente.
+                </p>
+            </div>
+            <a href="{{ route('categorias') }}"
+               class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-xs shadow-sm transition-all self-start sm:self-auto">
+                <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+                <span>Hacer un pedido</span>
+            </a>
+        </div>
+
+        <!-- Aviso destacado si tiene pedidos listos para entrega -->
+        @if ($pedidosListos->isNotEmpty())
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs text-emerald-900">
+                    <span class="material-symbols-outlined text-emerald-600 text-xl shrink-0">check_circle</span>
+                    <div>
+                        <strong class="font-extrabold">
+                            {{ $pedidosListos->count() === 1 ? '¡Tu pedido #' . $pedidosListos->first()->id . ' está listo!' : '¡Tienes ' . $pedidosListos->count() . ' pedidos listos para entrega!' }}
+                        </strong>
+                        <span class="text-emerald-800 block sm:inline sm:ml-1">Ya puedes coordinar la entrega o retiro.</span>
+                    </div>
                 </div>
-                <strong class="block mt-2 text-2xl sm:text-3xl font-extrabold text-[#0e1b2e]">{{ $totalPedidos }}</strong>
-                <span class="text-[11px] text-slate-400">Solicitudes recientes</span>
+                @if (config('services.whatsapp.phone'))
+                    <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.whatsapp.phone')) }}?text={{ urlencode('¡Hola! Soy ' . $cliNombre . ' y quiero coordinar la entrega de mi pedido.') }}"
+                       target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors self-start sm:self-auto shrink-0">
+                        <span class="material-symbols-outlined text-[15px]">chat</span>
+                        <span>Coordinar entrega</span>
+                    </a>
+                @endif
+            </div>
+        @endif
+
+        <!-- Tira compacta de indicadores -->
+        <section aria-label="Resumen de cuenta" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-soft">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
+                    <span>Pedidos</span>
+                    <span class="material-symbols-outlined text-base text-[#00c1de]">shopping_bag</span>
+                </div>
+                <strong class="block mt-1 text-2xl font-extrabold text-[#0e1b2e]">{{ $totalPedidos }}</strong>
+                <span class="text-[11px] text-slate-500">{{ $pedidosListos->count() }} listo(s) para entrega</span>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-100/90 p-5 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Compras</span>
-                    <span class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </span>
+            <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-soft">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
+                    <span>Compras</span>
+                    <span class="material-symbols-outlined text-base text-emerald-500">receipt_long</span>
                 </div>
-                <strong class="block mt-2 text-2xl sm:text-3xl font-extrabold text-[#0e1b2e]">{{ $totalCompras }}</strong>
-                <span class="text-[11px] text-slate-400">Notas registradas</span>
+                <strong class="block mt-1 text-2xl font-extrabold text-[#0e1b2e]">{{ $totalCompras }}</strong>
+                <span class="text-[11px] text-slate-500">Total: @money($totalInvertido)</span>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-100/90 p-5 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Comprado</span>
-                    <span class="w-8 h-8 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </span>
+            <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-soft">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
+                    <span>Cuotas pendientes</span>
+                    <span class="material-symbols-outlined text-base {{ $cuotasPendientes->count() > 0 ? 'text-amber-500' : 'text-emerald-500' }}">calendar_month</span>
                 </div>
-                <strong class="block mt-2 text-xl sm:text-2xl font-extrabold text-[#0e1b2e]">@money($totalInvertido)</strong>
-                <span class="text-[11px] text-slate-400">Historial acumulado</span>
+                <strong class="block mt-1 text-2xl font-extrabold {{ $cuotasPendientes->count() > 0 ? 'text-amber-600' : 'text-emerald-600' }}">{{ $cuotasPendientes->count() }}</strong>
+                <span class="text-[11px] text-slate-500">
+                    @if ($proximaCuotaGlobal)
+                        Próx: {{ $proximaCuotaGlobal->fecha_vencimiento?->format('d/m') ?? 'Pronto' }}
+                    @else
+                        Sin cuotas pendientes
+                    @endif
+                </span>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-100/90 p-5 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Pendiente</span>
-                    <span class="w-8 h-8 rounded-full {{ $saldoPendiente > 0 ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600' }} flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                    </span>
+            <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-soft">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
+                    <span>Saldo por pagar</span>
+                    <span class="material-symbols-outlined text-base {{ $saldoPendiente > 0 ? 'text-amber-500' : 'text-emerald-500' }}">account_balance_wallet</span>
                 </div>
-                <strong class="block mt-2 text-xl sm:text-2xl font-extrabold {{ $saldoPendiente > 0 ? 'text-amber-600' : 'text-emerald-600' }}">@money($saldoPendiente)</strong>
-                <span class="text-[11px] text-slate-400">{{ $saldoPendiente > 0 ? 'Por liquidar' : 'Al día' }}</span>
+                <strong class="block mt-1 text-xl sm:text-2xl font-extrabold {{ $saldoPendiente > 0 ? 'text-amber-600' : 'text-emerald-600' }}">@money($saldoPendiente)</strong>
+                <span class="text-[11px] text-slate-500">{{ $saldoPendiente > 0 ? 'En cuotas activas' : 'Cuenta al día' }}</span>
             </div>
         </section>
 
@@ -122,19 +159,19 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             <!-- Mis Pedidos (7 cols) -->
-            <section aria-labelledby="orders-title" class="lg:col-span-7 bg-white rounded-3xl border border-slate-100/90 p-6 sm:p-7 shadow-card finora-reveal">
-                <div class="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
+            <section aria-labelledby="orders-title" class="lg:col-span-7 bg-white rounded-3xl border border-slate-100 p-5 sm:p-6 shadow-soft">
+                <div class="flex items-center justify-between gap-4 pb-3.5 mb-4 border-b border-slate-100">
                     <div>
-                        <h2 id="orders-title" class="text-lg sm:text-xl font-extrabold text-[#0e1b2e]">Mis pedidos</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Pedidos recientes · consulta el estado o vuelve a pedir con un clic.</p>
+                        <h2 id="orders-title" class="text-base sm:text-lg font-extrabold text-[#0e1b2e]">Mis pedidos</h2>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Seguimiento en tiempo real y recompra en un clic.</p>
                     </div>
-                    <a href="{{ route('categorias') }}" class="text-xs font-bold text-[#00c1de] hover:underline shrink-0">Ver catálogo →</a>
+                    <a href="{{ route('categorias') }}" class="text-xs font-bold text-[#008da2] hover:underline shrink-0">Ver catálogo &rarr;</a>
                 </div>
 
                 @if ($pedidos->isEmpty())
                     <div class="rounded-2xl bg-slate-50/80 border border-dashed border-slate-200 p-8 text-center">
                         <p class="text-sm font-semibold text-slate-700">Aún no tienes pedidos registrados</p>
-                        <p class="text-xs text-slate-500 mt-1 mb-4">Explora nuestras líneas Natura y arma tu primer pedido.</p>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">Explora el catálogo y realiza tu primer pedido.</p>
                         <a href="{{ route('categorias') }}" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white text-xs font-bold transition-colors">
                             Ir al catálogo
                         </a>
@@ -145,9 +182,22 @@
                             @php
                                 $estadoClass = match ($pedido->estado) {
                                     'ENTREGADO' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-                                    'LISTO_ENTREGA', 'RESERVADO' => 'bg-cyan-50 text-cyan-700 border-cyan-200/80',
+                                    'LISTO_ENTREGA', 'RESERVADO' => 'bg-cyan-50 text-[#007c91] border-cyan-200/80',
                                     'CANCELADO', 'ANULADO' => 'bg-rose-50 text-rose-700 border-rose-200/80',
                                     default => 'bg-amber-50 text-amber-700 border-amber-200/80',
+                                };
+                                $estadoTexto = match ($pedido->estado) {
+                                    'ENTREGADO' => 'Entregado',
+                                    'LISTO_ENTREGA', 'RESERVADO' => 'Listo para entrega',
+                                    'PENDIENTE_ABASTECIMIENTO' => 'Preparando stock',
+                                    'CANCELADO', 'ANULADO' => 'Cancelado',
+                                    default => 'Recibido',
+                                };
+                                $pasoPedido = match ($pedido->estado) {
+                                    'ENTREGADO' => 3,
+                                    'LISTO_ENTREGA', 'RESERVADO' => 2,
+                                    'CANCELADO', 'ANULADO' => 0,
+                                    default => 1,
                                 };
                                 $repeatItems = $pedido->detalles->map(function ($d) {
                                     if (! $d->producto) return null;
@@ -161,31 +211,44 @@
                                     ];
                                 })->filter()->values();
                             @endphp
-                            <div class="rounded-2xl border border-slate-100 bg-slate-50/40 hover:bg-white p-4 transition-colors">
+                            <div class="rounded-2xl border border-slate-100 bg-slate-50/40 hover:bg-white p-4 transition-colors space-y-3">
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div>
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <span class="text-sm font-extrabold text-[#0e1b2e]">Pedido #{{ $pedido->id }}</span>
-                                            <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide {{ $estadoClass }}">
-                                                {{ str_replace('_', ' ', $pedido->estado) }}
+                                            <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold {{ $estadoClass }}">
+                                                {{ $estadoTexto }}
                                             </span>
                                         </div>
-                                        <p class="text-xs text-slate-500 mt-1">
+                                        <p class="text-[11px] text-slate-500 mt-1">
                                             {{ $pedido->fecha->format('d/m/Y H:i') }} · {{ $pedido->detalles->count() }} producto(s)
                                         </p>
-                                        @if ($pedido->fecha_entrega)
-                                            <p class="text-xs text-emerald-700 mt-1 font-semibold">
-                                                Entregado el {{ $pedido->fecha_entrega->format('d/m/Y H:i') }}{{ $pedido->recibido_por ? ' a ' . $pedido->recibido_por : '' }}
-                                            </p>
-                                        @endif
                                     </div>
                                     <div class="text-right">
                                         <p class="text-base font-extrabold text-[#0e1b2e]">@money($pedido->total)</p>
                                     </div>
                                 </div>
 
+                                @if ($pasoPedido > 0)
+                                    <!-- Barra visual de progreso del pedido -->
+                                    <div class="grid grid-cols-3 gap-1.5 text-[10px] font-semibold">
+                                        <div class="space-y-1">
+                                            <div class="h-1.5 rounded-full {{ $pasoPedido >= 1 ? 'bg-[#00c1de]' : 'bg-slate-200' }}"></div>
+                                            <span class="{{ $pasoPedido >= 1 ? 'text-[#0e1b2e]' : 'text-slate-400' }}">Recibido</span>
+                                        </div>
+                                        <div class="space-y-1">
+                                            <div class="h-1.5 rounded-full {{ $pasoPedido >= 2 ? 'bg-[#00c1de]' : 'bg-slate-200' }}"></div>
+                                            <span class="{{ $pasoPedido >= 2 ? 'text-[#007c91] font-bold' : 'text-slate-400' }}">Listo</span>
+                                        </div>
+                                        <div class="space-y-1">
+                                            <div class="h-1.5 rounded-full {{ $pasoPedido >= 3 ? 'bg-emerald-500' : 'bg-slate-200' }}"></div>
+                                            <span class="{{ $pasoPedido >= 3 ? 'text-emerald-700 font-bold' : 'text-slate-400' }}">Entregado</span>
+                                        </div>
+                                    </div>
+                                @endif
+
                                 @if ($pedido->detalles->isNotEmpty())
-                                    <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
+                                    <div class="flex flex-wrap gap-1.5">
                                         @foreach ($pedido->detalles->take(3) as $det)
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-slate-200/80 text-[11px] text-slate-600">
                                                 <strong class="text-[#0e1b2e]">{{ $det->cantidad }}×</strong>
@@ -200,18 +263,18 @@
                                     </div>
                                 @endif
 
-                                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+                                <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
                                     @if (config('services.whatsapp.phone'))
-                                        <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.whatsapp.phone')) }}?text={{ urlencode('¡Hola! Soy ' . ($usuario->persona?->nombre ?? '') . ' y consulto por mi Pedido #' . $pedido->id . '.') }}"
+                                        <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.whatsapp.phone')) }}?text={{ urlencode('¡Hola! Soy ' . $cliNombre . ' y consulto por mi Pedido #' . $pedido->id . '.') }}"
                                            target="_blank" rel="noopener noreferrer"
                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition-colors">
-                                            <span>Consultar por WhatsApp</span>
+                                            <span>WhatsApp</span>
                                         </a>
                                     @endif
                                     @if ($repeatItems->isNotEmpty())
                                         <button type="button"
                                                 onclick='window.finoraRepeatOrder(@json($repeatItems))'
-                                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-50 hover:bg-[#00c1de] text-[#00a3bd] hover:text-white border border-cyan-200/80 text-xs font-bold transition-colors cursor-pointer">
+                                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-50 hover:bg-[#00c1de] text-[#008da2] hover:text-white border border-cyan-200/80 text-xs font-bold transition-colors cursor-pointer">
                                             <span>Volver a pedir</span>
                                         </button>
                                     @endif
@@ -222,38 +285,97 @@
                 @endif
             </section>
 
-            <!-- Estado de Cuenta (5 cols) -->
-            <section aria-labelledby="account-title" class="lg:col-span-5 bg-white rounded-3xl border border-slate-100/90 p-6 sm:p-7 shadow-card finora-reveal">
-                <div class="pb-4 mb-5 border-b border-slate-100">
-                    <h2 id="account-title" class="text-lg sm:text-xl font-extrabold text-[#0e1b2e]">Estado de cuenta</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Historial de tus compras y saldos.</p>
+            <!-- Estado de Cuenta y Cuotas (5 cols) -->
+            <section aria-labelledby="account-title" class="lg:col-span-5 bg-white rounded-3xl border border-slate-100 p-5 sm:p-6 shadow-soft">
+                <div class="pb-3.5 mb-4 border-b border-slate-100">
+                    <h2 id="account-title" class="text-base sm:text-lg font-extrabold text-[#0e1b2e]">Mis Compras y Cuotas</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Detalle de cuotas pagadas, próximas fechas y saldos.</p>
                 </div>
 
                 @if ($ventas->isEmpty())
                     <div class="rounded-2xl bg-slate-50/80 border border-dashed border-slate-200 p-8 text-center">
                         <p class="text-sm font-semibold text-slate-700">Sin compras registradas aún</p>
-                        <p class="text-xs text-slate-500 mt-1">Aquí verás tus notas de venta y pagos realizados.</p>
+                        <p class="text-xs text-slate-500 mt-1">Aquí verás tus compras y el detalle de tus cuotas.</p>
                     </div>
                 @else
-                    <div class="space-y-3">
+                    <div class="space-y-3.5">
                         @foreach ($ventas as $venta)
-                            @php $saldo = (float) $venta->saldo_pendiente; @endphp
-                            <div class="rounded-2xl border border-slate-100 p-4 flex items-center justify-between gap-3">
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-sm font-extrabold text-[#0e1b2e]">Compra #{{ $venta->id }}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $saldo <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
-                                            {{ $saldo <= 0 ? 'Pagado' : 'Saldo pendiente' }}
-                                        </span>
+                            @php
+                                $saldo = (float) $venta->saldo_pendiente;
+                                $cuotasTotal = $venta->cuotas->count();
+                                $cuotasPagadas = $venta->cuotas->where('estado', 'PAGADA')->count();
+                                $cuotasRestantes = $cuotasTotal - $cuotasPagadas;
+                                $proximaCuota = $venta->cuotas->where('estado', '!=', 'PAGADA')->sortBy('numero')->first();
+                                $pctCuotas = $cuotasTotal > 0 ? round(($cuotasPagadas / $cuotasTotal) * 100) : 100;
+                            @endphp
+                            <div class="rounded-2xl border border-slate-100 bg-slate-50/40 p-4 space-y-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-sm font-extrabold text-[#0e1b2e]">Compra #{{ $venta->id }}</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $saldo <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                                                {{ $saldo <= 0 ? 'Pagado' : ($cuotasTotal > 0 ? "Debes {$cuotasRestantes} cuota(s)" : 'Pendiente') }}
+                                            </span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-1">
+                                            {{ $venta->fecha->format('d/m/Y') }} · Total @money($venta->total)
+                                        </p>
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-1">
-                                        {{ $venta->fecha->format('d/m/Y') }} · Total @money($venta->total)
-                                    </p>
+                                    <div class="text-right shrink-0">
+                                        <span class="text-[10px] text-slate-400 block">Saldo</span>
+                                        <strong class="text-sm font-extrabold {{ $saldo > 0 ? 'text-amber-600' : 'text-emerald-600' }}">@money($saldo)</strong>
+                                    </div>
                                 </div>
-                                <div class="text-right">
-                                    <span class="text-[11px] text-slate-400 block">Saldo</span>
-                                    <strong class="text-sm font-extrabold {{ $saldo > 0 ? 'text-amber-600' : 'text-emerald-600' }}">@money($saldo)</strong>
-                                </div>
+
+                                @if ($venta->forma_pago === 'CREDITO' && $cuotasTotal > 0)
+                                    <div class="space-y-2 pt-2 border-t border-slate-100">
+                                        <div class="flex items-center justify-between text-[11px]">
+                                            <span class="font-semibold text-slate-600">{{ $cuotasPagadas }} de {{ $cuotasTotal }} cuotas pagadas</span>
+                                            <span class="font-bold text-[#008da2]">{{ $pctCuotas }}%</span>
+                                        </div>
+                                        <div class="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                                            <div class="h-full rounded-full {{ $saldo <= 0 ? 'bg-emerald-500' : 'bg-[#00c1de]' }}" style="width: {{ $pctCuotas }}%"></div>
+                                        </div>
+
+                                        @if ($proximaCuota)
+                                            @php $vencida = $proximaCuota->fecha_vencimiento && $proximaCuota->fecha_vencimiento->isPast(); @endphp
+                                            <div class="flex items-center justify-between text-[11px] rounded-xl px-3 py-2 {{ $vencida ? 'bg-rose-50 text-rose-800 border border-rose-200/70' : 'bg-white text-slate-700 border border-slate-200/70' }}">
+                                                <span>
+                                                    Próxima: <strong>Cuota #{{ $proximaCuota->numero }}</strong>
+                                                    @if ($proximaCuota->fecha_vencimiento)
+                                                        · {{ $vencida ? 'Venció' : 'Vence' }} {{ $proximaCuota->fecha_vencimiento->format('d/m/Y') }}
+                                                    @endif
+                                                </span>
+                                                <strong class="font-mono">@money($proximaCuota->saldo_pendiente)</strong>
+                                            </div>
+                                        @endif
+
+                                        <details class="text-xs">
+                                            <summary class="list-none cursor-pointer text-[11px] font-bold text-[#008da2] hover:underline select-none">
+                                                Ver detalle de {{ $cuotasTotal }} cuotas &darr;
+                                            </summary>
+                                            <div class="mt-2 space-y-1.5">
+                                                @foreach ($venta->cuotas->sortBy('numero') as $c)
+                                                    @php
+                                                        $cVencida = $c->estado !== 'PAGADA' && $c->fecha_vencimiento && $c->fecha_vencimiento->isPast();
+                                                    @endphp
+                                                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white border border-slate-100 text-[11px]">
+                                                        <span class="font-semibold text-[#0e1b2e]">
+                                                            #{{ $c->numero }}
+                                                            <span class="text-slate-400 font-normal ml-1">{{ $c->fecha_vencimiento?->format('d/m/Y') }}</span>
+                                                        </span>
+                                                        <div class="flex items-center gap-2">
+                                                            <span class="font-mono font-bold text-slate-700">@money($c->monto)</span>
+                                                            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase {{ $c->estado === 'PAGADA' ? 'bg-emerald-50 text-emerald-700' : ($cVencida ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700') }}">
+                                                                {{ $c->estado === 'PAGADA' ? 'Pagada' : ($cVencida ? 'Vencida' : $c->estado) }}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </details>
+                                    </div>
+                                @endif
                             </div>
                         @endforeach
                     </div>
@@ -356,8 +478,7 @@
 
     </main>
 
-    <!-- Pie de página estandarizado -->
-    @include('partials.footer')
+    @include('partials.panel-footer')
 
     <!-- Modal horizontal de detalle de producto -->
     @include('partials.modal-detalle-producto')

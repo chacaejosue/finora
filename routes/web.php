@@ -70,10 +70,10 @@ Route::middleware('auth')->prefix('panel')->group(function () {
             Route::resource('usuarios', UsuarioController::class)->except(['destroy', 'show']);
 
             // Administración de Maestros y Catálogo (Reservado a CONSULTOR)
-            Route::resource('proveedores', ProveedorController::class)->except(['create', 'show', 'edit']);
-            Route::resource('categorias', CategoriaController::class)->except(['create', 'show', 'edit']);
+            Route::resource('proveedores', ProveedorController::class)->except(['show']);
+            Route::resource('categorias', CategoriaController::class)->except(['show']);
             Route::patch('productos/{producto}/toggle', [ProductoController::class, 'toggleStatus'])->name('productos.toggle');
-            Route::resource('productos', ProductoController::class)->except(['index']);
+            Route::resource('productos', ProductoController::class)->only(['destroy']);
 
             // Acciones sensibles operativas (Reservado a CONSULTOR)
             Route::post('clientes/{cliente}/acceso', [ClienteController::class, 'crearAcceso'])->name('clientes.acceso');
@@ -86,8 +86,8 @@ Route::middleware('auth')->prefix('panel')->group(function () {
     Route::middleware('rol.operativo')->name('panel.')->group(function () {
         Route::get('/colaborador', [PanelController::class, 'operativo'])->name('colaborador');
 
-        // Consulta de Catálogo de Productos
-        Route::get('productos', [ProductoController::class, 'index'])->name('productos.index');
+        // Catálogo de Productos (Consulta, Creación y Edición para operativos; Desactivar/Toggle solo Consultor)
+        Route::resource('productos', ProductoController::class)->except(['destroy']);
 
         // Clientes (Operativo)
         Route::patch('clientes/{cliente}/toggle', [ClienteController::class, 'toggleStatus'])->name('clientes.toggle');
@@ -146,8 +146,11 @@ Route::middleware(['auth', 'rol.consultor'])->prefix('contabilidad')->name('cont
     Route::get('/estados-financieros', [ContabilidadController::class, 'estadosFinancieros'])->name('estados-financieros');
     Route::get('/kardex-valorado', [ContabilidadController::class, 'kardexValorado'])->name('kardex-valorado');
     Route::get('/plan-cuentas', [ContabilidadController::class, 'planCuentas'])->name('plan-cuentas');
+    Route::get('/plan-cuentas/crear', [ContabilidadController::class, 'createCuenta'])->name('plan-cuentas.crear');
+    Route::get('/plan-cuentas/{cuenta}/editar', [ContabilidadController::class, 'editCuenta'])->name('plan-cuentas.editar');
     Route::get('/plan-cuentas/sugerir-codigo/{padre}', [ContabilidadController::class, 'sugerirCodigoCuenta'])->name('plan-cuentas.sugerir');
     Route::post('/plan-cuentas', [ContabilidadController::class, 'storeCuenta'])->name('plan-cuentas.store');
+    Route::post('/plan-cuentas/paquete', [ContabilidadController::class, 'aplicarPaqueteCuentas'])->name('plan-cuentas.paquete');
     Route::patch('/plan-cuentas/{cuenta}', [ContabilidadController::class, 'updateCuenta'])->name('plan-cuentas.update');
     Route::patch('/plan-cuentas/{cuenta}/toggle', [ContabilidadController::class, 'toggleCuenta'])->name('plan-cuentas.toggle');
     Route::post('/mapeo-cuentas', [ContabilidadController::class, 'updateMapeoCuentas'])->name('mapeo-cuentas.update');
