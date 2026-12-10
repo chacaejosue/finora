@@ -53,7 +53,7 @@ class ProductoTest extends TestCase
     }
 
     /**
-     * Usuarios con otros roles (CLIENTE) tienen acceso prohibido al CRUD, y COLABORADOR no puede crear productos.
+     * Usuarios con otros roles (CLIENTE) tienen acceso prohibido al CRUD, y COLABORADOR puede crear/editar pero no eliminar.
      */
     public function test_roles_no_autorizados_son_bloqueados(): void
     {
@@ -86,7 +86,31 @@ class ProductoTest extends TestCase
         ]);
 
         $this->actingAs($colaborador)->get('/panel/productos/create')->assertStatus(200);
+        $this->actingAs($colaborador)->post('/panel/productos', [
+            'codigo' => 'PROD-COLAB-1',
+            'nombre' => 'Producto Colaborador',
+            'proveedor_id' => $proveedor->id,
+            'categoria_id' => $categoria->id,
+            'precio_venta_actual' => 25.50,
+            'stock_minimo' => 2,
+            'publicado' => false,
+            'activo' => true,
+        ])->assertRedirect(route('panel.productos.index'));
+        $this->assertDatabaseHas('productos', ['codigo' => 'PROD-COLAB-1']);
+
         $this->actingAs($colaborador)->get(route('panel.productos.edit', $producto))->assertStatus(200);
+        $this->actingAs($colaborador)->put(route('panel.productos.update', $producto), [
+            'codigo' => 'PROD-PERM-1',
+            'nombre' => 'Producto Permisos Editado',
+            'proveedor_id' => $proveedor->id,
+            'categoria_id' => $categoria->id,
+            'precio_venta_actual' => 15.00,
+            'stock_minimo' => 1,
+            'publicado' => false,
+            'activo' => true,
+        ])->assertRedirect(route('panel.productos.index'));
+        $this->assertDatabaseHas('productos', ['id' => $producto->id, 'nombre' => 'PRODUCTO PERMISOS EDITADO']);
+
         $this->actingAs($colaborador)->delete(route('panel.productos.destroy', $producto))->assertStatus(403);
     }
 
