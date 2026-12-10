@@ -57,6 +57,7 @@ class ProductoRequest extends FormRequest
             'stock_inicial' => ['nullable', 'integer', 'min:0'],
             'costo_inicial' => ['nullable', 'numeric', 'min:0'],
             'codigo_lote_inicial' => ['nullable', 'string', 'max:120'],
+            'ciclo_natura_inicial' => ['nullable', 'string', 'max:30'],
             'fecha_vencimiento_inicial' => ['nullable', 'date'],
             'costo_promedio' => ['nullable', 'numeric', 'min:0'],
             'imagen' => ['nullable', 'image', 'max:2048'],

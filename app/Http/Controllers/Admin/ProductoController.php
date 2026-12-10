@@ -60,7 +60,7 @@ class ProductoController extends Controller
             $query->where('publicado', $request->boolean('publicado'));
         }
 
-        $productos = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+        $productos = $query->orderBy('created_at', 'desc')->paginate(8)->withQueryString();
 
         $categorias = Categoria::orderBy('nombre')->get();
         $proveedores = Proveedor::orderBy('nombre')->get();
@@ -95,11 +95,13 @@ class ProductoController extends Controller
         $stockInicial = (int) ($datos['stock_inicial'] ?? 0);
         $costoInicial = (float) ($datos['costo_inicial'] ?? 0);
         $codigoLoteInicial = trim((string) ($datos['codigo_lote_inicial'] ?? ''));
+        $cicloNaturaInicial = trim((string) ($datos['ciclo_natura_inicial'] ?? ''));
         $fechaVencimientoInicial = $datos['fecha_vencimiento_inicial'] ?? null;
         unset(
             $datos['stock_inicial'],
             $datos['costo_inicial'],
             $datos['codigo_lote_inicial'],
+            $datos['ciclo_natura_inicial'],
             $datos['fecha_vencimiento_inicial']
         );
 
@@ -148,6 +150,7 @@ class ProductoController extends Controller
                     ? $codigoLoteInicial
                     : 'LOTE-INICIAL-'.str_pad((string) $producto->id, 5, '0', STR_PAD_LEFT),
                 'tipo_lote' => $codigoLoteInicial !== '' ? 'PROVEEDOR' : 'INTERNO',
+                'ciclo_natura' => $cicloNaturaInicial !== '' ? $cicloNaturaInicial : null,
                 'fecha_recepcion' => now()->toDateString(),
                 'fecha_vencimiento' => $fechaVencimientoInicial ?: null,
                 'cantidad_inicial' => $stockInicial,
@@ -242,7 +245,19 @@ class ProductoController extends Controller
                 $campo => ! $producto->{$campo},
             ]);
 
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'ok' => true,
+                    'campo' => $campo,
+                    'valor' => (bool) $producto->{$campo},
+                ]);
+            }
+
             return redirect()->back()->with('exito', 'Estado actualizado correctamente.');
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => false], 422);
         }
 
         return redirect()->back();
