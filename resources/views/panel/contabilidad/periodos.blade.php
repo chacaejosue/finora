@@ -56,7 +56,7 @@
                             <div class="text-[10px] text-slate-400">Período {{ sprintf('%02d/%d', $p->mes, $p->anio) }}</div>
                         </div>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $p->estado === 'CERRADO' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700' }}">
-                            {{ $p->estado }}
+                            {{ \App\Support\EstadoLabel::format($p->estado) }}
                         </span>
                     </div>
                     @if($p->estado === 'CERRADO' && $p->fecha_cierre)

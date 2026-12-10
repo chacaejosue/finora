@@ -4,7 +4,7 @@
     $esInicioPanel = request()->routeIs('panel.index', 'panel.colaborador');
     $esModVentas = request()->routeIs('panel.ventas*', 'panel.pedidos*', 'panel.pagos*', 'panel.caja*');
     $esModCatalogo = request()->routeIs('panel.productos*', 'panel.inventario*', 'panel.compras*', 'panel.categorias*', 'panel.proveedores*');
-    $esModContable = request()->routeIs('contabilidad.index', 'contabilidad.balance-apertura*', 'contabilidad.libro-diario*', 'contabilidad.asientos*', 'contabilidad.libro-mayor*', 'contabilidad.sumas-saldos*', 'contabilidad.estados-financieros*', 'contabilidad.kardex-valorado*', 'contabilidad.plan-cuentas*', 'contabilidad.periodos*', 'panel.reportes*');
+    $esModContable = request()->routeIs('contabilidad.index', 'contabilidad.balance-apertura*', 'contabilidad.libro-diario*', 'contabilidad.asientos*', 'contabilidad.libro-mayor*', 'contabilidad.sumas-saldos*', 'contabilidad.estados-financieros*', 'contabilidad.kardex-valorado*', 'contabilidad.plan-cuentas*', 'contabilidad.periodos*', 'contabilidad.configuracion-empresa*', 'panel.reportes*');
     $esModClientes = request()->routeIs('panel.clientes*', 'panel.usuarios*');
 
     $subpaginasVentas = [];
@@ -27,8 +27,13 @@
     $subpaginasContable = $esConsultor ? [
         ['label' => 'Plan de Cuentas', 'route' => 'contabilidad.plan-cuentas', 'active' => request()->routeIs('contabilidad.plan-cuentas*'), 'icon' => 'account_tree'],
         ['label' => 'Balance Apertura', 'route' => 'contabilidad.balance-apertura', 'active' => request()->routeIs('contabilidad.balance-apertura*'), 'icon' => 'flag'],
-        ['label' => 'Libro Diario', 'route' => 'contabilidad.libro-diario', 'active' => request()->routeIs('contabilidad.libro-diario*', 'contabilidad.asientos*', 'contabilidad.libro-mayor*', 'contabilidad.sumas-saldos*'), 'icon' => 'menu_book'],
-        ['label' => 'Estados Financieros', 'route' => 'contabilidad.estados-financieros', 'active' => request()->routeIs('contabilidad.estados-financieros*', 'contabilidad.kardex-valorado*', 'contabilidad.periodos*'), 'icon' => 'query_stats'],
+        ['label' => 'Libro Diario', 'route' => 'contabilidad.libro-diario', 'active' => request()->routeIs('contabilidad.libro-diario*', 'contabilidad.asientos*'), 'icon' => 'menu_book'],
+        ['label' => 'Libro Mayor', 'route' => 'contabilidad.libro-mayor', 'active' => request()->routeIs('contabilidad.libro-mayor*'), 'icon' => 'library_books'],
+        ['label' => 'Sumas y Saldos', 'route' => 'contabilidad.sumas-saldos', 'active' => request()->routeIs('contabilidad.sumas-saldos*'), 'icon' => 'balance'],
+        ['label' => 'Estados Financieros', 'route' => 'contabilidad.estados-financieros', 'active' => request()->routeIs('contabilidad.estados-financieros*'), 'icon' => 'query_stats'],
+        ['label' => 'Kardex Valorado', 'route' => 'contabilidad.kardex-valorado', 'active' => request()->routeIs('contabilidad.kardex-valorado*'), 'icon' => 'inventory'],
+        ['label' => 'Períodos', 'route' => 'contabilidad.periodos', 'active' => request()->routeIs('contabilidad.periodos*'), 'icon' => 'calendar_month'],
+        ['label' => 'Empresa y Firmas', 'route' => 'contabilidad.configuracion-empresa', 'active' => request()->routeIs('contabilidad.configuracion-empresa*'), 'icon' => 'business'],
         ['label' => 'Reportes', 'route' => 'panel.reportes.index', 'active' => request()->routeIs('panel.reportes*'), 'icon' => 'analytics'],
     ] : [];
 

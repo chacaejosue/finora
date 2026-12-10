@@ -281,7 +281,7 @@
                                     <td class="py-3 px-3 text-right font-extrabold text-finora-navy">@money($uv->total)</td>
                                     <td class="py-3 px-3 text-center">
                                         <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $uv->estado === 'CONFIRMADA' ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
-                                            {{ $uv->estado }}
+                                            {{ \App\Support\EstadoLabel::format($uv->estado) }}
                                         </span>
                                     </td>
                                     <td class="py-3 px-3 text-right">

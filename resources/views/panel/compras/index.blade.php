@@ -113,7 +113,7 @@
                                     #{{ $cmp->id }}
                                 </a>
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">
-                                    {{ $cmp->estado }}
+                                    {{ \App\Support\EstadoLabel::format($cmp->estado) }}
                                 </span>
                             </div>
                             <div>
@@ -170,7 +170,7 @@
                                     <td class="py-3 px-4 text-slate-600">{{ $cmp->fecha_solicitud ? $cmp->fecha_solicitud->format('d/m/Y H:i') : '-' }}</td>
                                     <td class="py-3 px-4 text-slate-600">{{ $cmp->fecha_recepcion ? $cmp->fecha_recepcion->format('d/m/Y H:i') : 'Pendiente' }}</td>
                                     <td class="py-3 px-4 text-center">
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">{{ $cmp->estado }}</span>
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">{{ \App\Support\EstadoLabel::format($cmp->estado) }}</span>
                                     </td>
                                     <td class="py-3 px-4 text-right font-bold text-finora-navy">@money($cmp->total)</td>
                                     <td class="py-3 px-4 text-right">

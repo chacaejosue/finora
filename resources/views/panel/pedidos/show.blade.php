@@ -68,7 +68,7 @@
                         };
                     @endphp
                      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $badgeStyle }} dark:bg-slate-800 dark:border-slate-600 dark:text-slate-200">
-                        {{ $pedido->estado }}
+                        {{ \App\Support\EstadoLabel::format($pedido->estado) }}
                     </span>
                 </div>
                 <p class="text-xs text-finora-subtle mt-1">
@@ -111,7 +111,7 @@
                 @if ($pedido->venta)
                     <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
                         <span class="material-symbols-outlined text-[18px] text-emerald-600">receipt_long</span>
-                        <span>Venta #{{ $pedido->venta->id }} ({{ $pedido->venta->estado }})</span>
+                        <span>Venta #{{ $pedido->venta->id }} ({{ \App\Support\EstadoLabel::format($pedido->venta->estado) }})</span>
                         <a href="{{ route('panel.ventas.show', $pedido->venta) }}" class="underline font-bold hover:text-emerald-950 ml-1">Ver venta</a>
                     </div>
                 @endif

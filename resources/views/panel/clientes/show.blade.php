@@ -139,7 +139,7 @@
                                             <td class="py-2 px-3 font-bold">#{{ $v->id }}</td>
                                             <td class="py-2 px-3 text-slate-600">{{ $v->fecha->format('d/m/Y') }}</td>
                                             <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">{{ $v->forma_pago }}</span></td>
-                                            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px]">{{ $v->estado }}</span></td>
+                                            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px]">{{ \App\Support\EstadoLabel::format($v->estado) }}</span></td>
                                             <td class="py-2 px-3 text-right font-bold">@money($v->total)</td>
                                             <td class="py-2 px-3 text-right font-bold text-red-600">@money($v->saldo_pendiente)</td>
                                         </tr>

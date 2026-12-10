@@ -9,6 +9,7 @@ use App\Models\Cuota;
 use App\Models\DetalleCompra;
 use App\Models\DetallePedido;
 use App\Models\DetalleVenta;
+use App\Models\LoteInventario;
 use App\Models\MovimientoCaja;
 use App\Models\MovimientoInventario;
 use App\Models\Pago;
@@ -59,8 +60,8 @@ class SuperExposicionSeeder extends Seeder
             // 4. Proveedores, 6 categorías y 14 productos
             $catalogo = $this->crearCatalogo();
 
-            // 5. Compras recibidas (con inventario + asientos) y compra solicitada
-            $this->crearComprasEInventario($contabilidad, $consultor, $catalogo['proveedores'], $catalogo['productos']);
+            // 5. Compras recibidas (con inventario + lotes + asientos) y compra solicitada
+            $lotes = $this->crearComprasEInventario($contabilidad, $consultor, $catalogo['proveedores'], $catalogo['productos']);
 
             // 6. Sesión de Caja #1 (Día anterior: abierta, con movimientos y cerrada con arqueo)
             $sesionAyer = $this->crearCajaCerradaAyer($consultor);
@@ -69,7 +70,7 @@ class SuperExposicionSeeder extends Seeder
             $sesionHoy = $this->crearCajaAbiertaHoy($consultor);
 
             // 8. Ventas (contado, crédito con cuotas, borrador) + Pagos + Caja + Asientos
-            $this->crearVentasYPagos($contabilidad, $consultor, $colaborador, $clientes, $catalogo['productos'], $sesionAyer, $sesionHoy);
+            $this->crearVentasYPagos($contabilidad, $consultor, $colaborador, $clientes, $catalogo['productos'], $lotes, $sesionAyer, $sesionHoy);
 
             // 9. Pedidos web en distintos estados
             $this->crearPedidos($consultor, $colaborador, $clientes, $catalogo['productos']);
@@ -103,22 +104,27 @@ class SuperExposicionSeeder extends Seeder
         $clientePass = 'finora123';
 
         $datos = [
-            ['nombre' => 'Ana', 'apellido' => 'López', 'email' => 'ana@finora.com', 'telefono' => '71100001', 'password' => Hash::make($clientePass), 'obs' => 'Cliente demo principal con acceso al portal (/mi-cuenta), cuotas y pedidos.'],
-            ['nombre' => 'Diego', 'apellido' => 'Salas', 'email' => 'diego@finora.com', 'telefono' => '71100002', 'password' => Hash::make($clientePass), 'obs' => 'Cliente frecuente con crédito en cuotas.'],
-            ['nombre' => 'Bruno', 'apellido' => 'Mendoza', 'email' => 'bruno@finora.com', 'telefono' => '71100003', 'password' => null, 'obs' => 'Cliente de tienda física.'],
-            ['nombre' => 'Carla', 'apellido' => 'Ríos', 'email' => 'carla@finora.com', 'telefono' => '71100004', 'password' => null, 'obs' => 'Cliente habitual de perfumería.'],
-            ['nombre' => 'Elena', 'apellido' => 'Vargas', 'email' => 'elena@finora.com', 'telefono' => '71100005', 'password' => null, 'obs' => 'Cliente con venta en borrador.'],
-            ['nombre' => 'Sofía', 'apellido' => 'Gutiérrez', 'email' => 'sofia@finora.com', 'telefono' => '71100006', 'password' => null, 'obs' => 'Cliente nueva de catálogo web.'],
+            ['nombre' => 'Ana', 'apellido' => 'López', 'email' => 'ana.lopez@gmail.com', 'telefono' => '71100001', 'password' => Hash::make($clientePass), 'obs' => 'Cliente frecuente con acceso al portal (/mi-cuenta), cuotas y pedidos.'],
+            ['nombre' => 'Diego', 'apellido' => 'Salas', 'email' => 'diego.salas@hotmail.com', 'telefono' => '71100002', 'password' => Hash::make($clientePass), 'obs' => 'Cliente frecuente con crédito en cuotas.'],
+            ['nombre' => 'Bruno', 'apellido' => 'Mendoza', 'email' => null, 'telefono' => '71100003', 'password' => null, 'obs' => 'Cliente de tienda física (sin correo registrado).'],
+            ['nombre' => 'Carla', 'apellido' => 'Ríos', 'email' => 'carla.rios@gmail.com', 'telefono' => '71100004', 'password' => null, 'obs' => 'Cliente habitual de perfumería.'],
+            ['nombre' => 'Elena', 'apellido' => 'Vargas', 'email' => null, 'telefono' => '71100005', 'password' => null, 'obs' => 'Cliente con venta en borrador (contacto por teléfono).'],
+            ['nombre' => 'Sofía', 'apellido' => 'Gutiérrez', 'email' => null, 'telefono' => '71100006', 'password' => null, 'obs' => 'Cliente nueva de catálogo web (contacto por WhatsApp).'],
         ];
 
         $clientes = [];
         foreach ($datos as $dato) {
+            $criterio = $dato['email'] !== null
+                ? ['email' => $dato['email']]
+                : ['telefono' => $dato['telefono'], 'rol' => 'CLIENTE'];
+
             $clientes[] = Usuario::firstOrCreate(
-                ['email' => $dato['email']],
+                $criterio,
                 [
                     'nombre' => $dato['nombre'],
                     'apellido' => $dato['apellido'],
                     'telefono' => $dato['telefono'],
+                    'email' => $dato['email'],
                     'rol' => 'CLIENTE',
                     'password' => $dato['password'],
                     'activo' => true,
@@ -176,20 +182,20 @@ class SuperExposicionSeeder extends Seeder
         }
 
         $datosProductos = [
-            ['codigo' => 'NAT-64750', 'nombre' => 'Eau de Toilette Paz y Humor', 'categoria' => 'Perfumería Masculina', 'linea' => 'Humor', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 560.00, 'costo' => 350.00, 'stock' => 6, 'likes' => 34, 'imagen' => 'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&q=80'],
-            ['codigo' => 'NAT-93619', 'nombre' => 'Eau de Parfum Essencial Oud', 'categoria' => 'Perfumería Masculina', 'linea' => 'Essencial', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 800.00, 'precio_oferta' => 720.00, 'en_oferta' => true, 'costo' => 500.00, 'stock' => 4, 'likes' => 29, 'imagen' => 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=600&q=80'],
-            ['codigo' => 'NAT-59848', 'nombre' => 'Eau de Parfum Homem Essence', 'categoria' => 'Perfumería Masculina', 'linea' => 'Homem', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 680.00, 'costo' => 430.00, 'stock' => 5, 'likes' => 21, 'imagen' => 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600&q=80'],
-            ['codigo' => 'NAT-71001', 'nombre' => 'Eau de Toilette Biografía Clásico', 'categoria' => 'Perfumería Masculina', 'linea' => 'Biografía', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 610.00, 'costo' => 380.00, 'stock' => 0, 'likes' => 18, 'imagen' => 'https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=600&q=80'],
-            ['codigo' => 'NAT-82104', 'nombre' => 'Luna Radiante Deo Parfum 75 ml', 'categoria' => 'Perfumería Femenina', 'linea' => 'Luna', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 590.00, 'precio_oferta' => 510.00, 'en_oferta' => true, 'costo' => 360.00, 'stock' => 8, 'likes' => 42, 'imagen' => 'https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=600&q=80'],
-            ['codigo' => 'NAT-82109', 'nombre' => 'Ilía Secreto Eau de Parfum', 'categoria' => 'Perfumería Femenina', 'linea' => 'Ilía', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 640.00, 'costo' => 400.00, 'stock' => 3, 'likes' => 15, 'imagen' => 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=600&q=80'],
-            ['codigo' => 'NAT-31011', 'nombre' => 'Chronos Gel Crema Antisignos', 'categoria' => 'Cuidado Facial', 'linea' => 'Chronos', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 320.00, 'precio_oferta' => 275.00, 'en_oferta' => true, 'costo' => 190.00, 'stock' => 10, 'likes' => 27, 'imagen' => 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=600&q=80'],
-            ['codigo' => 'NAT-31022', 'nombre' => 'Chronos Espuma de Limpieza Suave 150 ml', 'categoria' => 'Cuidado Facial', 'linea' => 'Chronos', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 165.00, 'costo' => 95.00, 'stock' => 14, 'likes' => 12, 'imagen' => 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=600&q=80'],
-            ['codigo' => 'NAT-41001', 'nombre' => 'Crema Nutritiva Tododia Frambuesa', 'categoria' => 'Cuidado Corporal', 'linea' => 'Tododia', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 145.00, 'costo' => 82.00, 'stock' => 20, 'likes' => 31, 'imagen' => 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600&q=80'],
-            ['codigo' => 'NAT-41005', 'nombre' => 'Caja de Jabones Tododia Avena x5', 'categoria' => 'Cuidado Corporal', 'linea' => 'Tododia', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 85.00, 'costo' => 48.00, 'stock' => 18, 'likes' => 14, 'imagen' => 'https://images.unsplash.com/photo-1584302179602-e4c3d3fd629d?w=600&q=80'],
-            ['codigo' => 'NAT-41008', 'nombre' => 'Óleo Trifásico Ekos Maracuyá', 'categoria' => 'Cuidado Corporal', 'linea' => 'Ekos', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 210.00, 'costo' => 125.00, 'stock' => 9, 'likes' => 19, 'imagen' => 'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?w=600&q=80'],
-            ['codigo' => 'NAT-51001', 'nombre' => 'Labial Velvet Una Coral Intenso', 'categoria' => 'Maquillaje', 'linea' => 'Una', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 135.00, 'costo' => 75.00, 'stock' => 12, 'likes' => 24, 'imagen' => 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=600&q=80'],
-            ['codigo' => 'NAT-51004', 'nombre' => 'Máscara Pestañas Secret Una', 'categoria' => 'Maquillaje', 'linea' => 'Una', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 155.00, 'precio_oferta' => 129.00, 'en_oferta' => true, 'costo' => 88.00, 'stock' => 11, 'likes' => 26, 'imagen' => 'https://images.unsplash.com/photo-1631214524020-7e18db9a8f92?w=600&q=80'],
-            ['codigo' => 'NAT-61001', 'nombre' => 'Lumina Óleo Reparador Capilar', 'categoria' => 'Cabello', 'linea' => 'Lumina', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 175.00, 'costo' => 100.00, 'stock' => 16, 'likes' => 20, 'imagen' => 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&q=80'],
+            ['codigo' => 'NAT-64750', 'nombre' => 'Eau de Toilette Paz y Humor', 'categoria' => 'Perfumería Masculina', 'linea' => 'Humor', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 560.00, 'costo' => 350.00, 'stock' => 6, 'likes' => 34, 'vence_meses' => 24, 'desc' => 'Fragancia masculina aromática herbal de 75 ml con notas vibrantes de bergamota, geranio y cedro. Ideal para el uso diario.', 'imagen' => 'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&q=80'],
+            ['codigo' => 'NAT-93619', 'nombre' => 'Eau de Parfum Essencial Oud', 'categoria' => 'Perfumería Masculina', 'linea' => 'Essencial', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 800.00, 'precio_oferta' => 720.00, 'en_oferta' => true, 'costo' => 500.00, 'stock' => 4, 'likes' => 29, 'vence_meses' => 30, 'desc' => 'Perfume amaderado intenso de 100 ml que combina la nobleza de la madera oud con copaíba y especias cálidas de larga duración.', 'imagen' => 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=600&q=80'],
+            ['codigo' => 'NAT-59848', 'nombre' => 'Eau de Parfum Homem Essence', 'categoria' => 'Perfumería Masculina', 'linea' => 'Homem', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 680.00, 'costo' => 430.00, 'stock' => 5, 'likes' => 21, 'vence_meses' => 28, 'desc' => 'Deo parfum masculino de 100 ml con maderas nobles, cedro, pachulí y un toque cítrico sofisticado para ocasiones especiales.', 'imagen' => 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600&q=80'],
+            ['codigo' => 'NAT-71001', 'nombre' => 'Eau de Toilette Biografía Clásico', 'categoria' => 'Perfumería Masculina', 'linea' => 'Biografía', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 610.00, 'costo' => 380.00, 'stock' => 0, 'likes' => 18, 'vence_meses' => 24, 'desc' => 'Clásico masculino fresco y amaderado de 100 ml con notas de salvia, nuez moscada y sándalo. Equilibrado y atemporal.', 'imagen' => 'https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=600&q=80'],
+            ['codigo' => 'NAT-82104', 'nombre' => 'Luna Radiante Deo Parfum 75 ml', 'categoria' => 'Perfumería Femenina', 'linea' => 'Luna', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 590.00, 'precio_oferta' => 510.00, 'en_oferta' => true, 'costo' => 360.00, 'stock' => 8, 'likes' => 42, 'vence_meses' => 26, 'desc' => 'Chipre floral luminoso con notas de naranja amarga, flor de paramela y pachulí. Aporta frescura y elegancia todo el día.', 'imagen' => 'https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=600&q=80'],
+            ['codigo' => 'NAT-82109', 'nombre' => 'Ilía Secreto Eau de Parfum', 'categoria' => 'Perfumería Femenina', 'linea' => 'Ilía', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 640.00, 'costo' => 400.00, 'stock' => 3, 'likes' => 15, 'vence_meses' => 22, 'desc' => 'Fragancia floral intensa y envolvente de 50 ml con muguet, jazmín, haba tonka y un toque cremoso de café arábigo.', 'imagen' => 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=600&q=80'],
+            ['codigo' => 'NAT-31011', 'nombre' => 'Chronos Gel Crema Antisignos', 'categoria' => 'Cuidado Facial', 'linea' => 'Chronos', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 320.00, 'precio_oferta' => 275.00, 'en_oferta' => true, 'costo' => 190.00, 'stock' => 10, 'likes' => 27, 'vence_meses' => 18, 'desc' => 'Tratamiento facial hidratante con ácido hialurónico y activos de jambú que suaviza líneas de expresión y mejora la firmeza.', 'imagen' => 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=600&q=80'],
+            ['codigo' => 'NAT-31022', 'nombre' => 'Chronos Espuma de Limpieza Suave 150 ml', 'categoria' => 'Cuidado Facial', 'linea' => 'Chronos', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 165.00, 'costo' => 95.00, 'stock' => 14, 'likes' => 12, 'vence_meses' => 16, 'desc' => 'Espuma cremosa libre de sulfatos con betaína de cupuaçu que limpia suavemente sin resecar, manteniendo la hidratación natural.', 'imagen' => 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=600&q=80'],
+            ['codigo' => 'NAT-41001', 'nombre' => 'Crema Nutritiva Tododia Frambuesa', 'categoria' => 'Cuidado Corporal', 'linea' => 'Tododia', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 145.00, 'costo' => 82.00, 'stock' => 20, 'likes' => 31, 'vence_meses' => 20, 'desc' => 'Crema corporal prebiótica de 400 ml con manteca de cacao y aceite de linaza. Nutrición profunda y aroma frutal a frambuesa y pimienta rosa.', 'imagen' => 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600&q=80'],
+            ['codigo' => 'NAT-41005', 'nombre' => 'Caja de Jabones Tododia Avena x5', 'categoria' => 'Cuidado Corporal', 'linea' => 'Tododia', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 85.00, 'costo' => 48.00, 'stock' => 18, 'likes' => 14, 'vence_meses' => 24, 'desc' => 'Pack de 5 jabones en barra 100% vegetales de 90 g cada uno. Limpieza gentil con espuma cremosa y fragancia suave a avena.', 'imagen' => 'https://images.unsplash.com/photo-1584302179602-e4c3d3fd629d?w=600&q=80'],
+            ['codigo' => 'NAT-41008', 'nombre' => 'Óleo Trifásico Ekos Maracuyá', 'categoria' => 'Cuidado Corporal', 'linea' => 'Ekos', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 210.00, 'costo' => 125.00, 'stock' => 9, 'likes' => 19, 'vence_meses' => 18, 'desc' => 'Aceite corporal trifásico de 200 ml con óleo bruto de maracuyá de la Amazonía. Hidrata la piel en la ducha y ayuda a calmar tensiones.', 'imagen' => 'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?w=600&q=80'],
+            ['codigo' => 'NAT-51001', 'nombre' => 'Labial Velvet Una Coral Intenso', 'categoria' => 'Maquillaje', 'linea' => 'Una', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 135.00, 'costo' => 75.00, 'stock' => 12, 'likes' => 24, 'vence_meses' => 18, 'desc' => 'Labial de acabado aterciopelado con alta pigmentación desde la primera pasada, enriquecido con manteca de tukumá y vitamina E.', 'imagen' => 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=600&q=80'],
+            ['codigo' => 'NAT-51004', 'nombre' => 'Máscara Pestañas Secret Una', 'categoria' => 'Maquillaje', 'linea' => 'Una', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 155.00, 'precio_oferta' => 129.00, 'en_oferta' => true, 'costo' => 88.00, 'stock' => 11, 'likes' => 26, 'vence_meses' => 12, 'desc' => 'Máscara multifunción con cepillo articulable de 180° que aporta volumen extremo, alargamiento y curvatura sin grumos.', 'imagen' => 'https://images.unsplash.com/photo-1631214524020-7e18db9a8f92?w=600&q=80'],
+            ['codigo' => 'NAT-61001', 'nombre' => 'Lumina Óleo Reparador Capilar', 'categoria' => 'Cabello', 'linea' => 'Lumina', 'proveedor' => 'Natura Cosméticos Bolivia', 'precio' => 175.00, 'costo' => 100.00, 'stock' => 16, 'likes' => 20, 'vence_meses' => 20, 'desc' => 'Óleo ligero de 100 ml con biotecnología Pró-teia que sella puntas abiertas, controla el frizz y protege del calor del secador.', 'imagen' => 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&q=80'],
         ];
 
         $productos = [];
@@ -201,7 +207,7 @@ class SuperExposicionSeeder extends Seeder
                     'marca_linea' => $dato['linea'],
                     'categoria_id' => $categorias[$dato['categoria']]->id,
                     'nombre' => mb_strtoupper($dato['nombre'], 'UTF-8'),
-                    'descripcion' => 'Producto original Natura seleccionado para demostración integral de catálogo, inventario y facturación.',
+                    'descripcion' => $dato['desc'],
                     'precio_venta_actual' => $dato['precio'],
                     'precio_oferta' => $dato['precio_oferta'] ?? null,
                     'en_oferta' => $dato['en_oferta'] ?? false,
@@ -221,13 +227,14 @@ class SuperExposicionSeeder extends Seeder
     /**
      * @param  array<string, Proveedor>  $proveedores
      * @param  array<string, array<string, mixed>>  $productos
+     * @return array<string, LoteInventario>
      */
     private function crearComprasEInventario(
         ContabilidadService $contabilidad,
         Usuario $consultor,
         array $proveedores,
         array $productos
-    ): void {
+    ): array {
         $compra1 = Compra::create([
             'proveedor_id' => $proveedores['Natura Cosméticos Bolivia']->id,
             'registrado_por_usuario_id' => $consultor->id,
@@ -237,7 +244,9 @@ class SuperExposicionSeeder extends Seeder
             'observaciones' => 'Abastecimiento inicial Ciclo 14 Natura.',
         ]);
 
-        foreach ($productos as $dato) {
+        $cicloActual = 'Ciclo 14/2026';
+        $lotesPorCodigo = [];
+        foreach ($productos as $codigo => $dato) {
             if ($dato['stock'] <= 0) {
                 continue;
             }
@@ -246,15 +255,32 @@ class SuperExposicionSeeder extends Seeder
                 'producto_id' => $dato['producto']->id,
                 'cantidad' => $dato['stock'],
                 'costo_unitario' => $dato['costo'],
+                'ciclo_natura' => $cicloActual,
             ]);
+            $lote = LoteInventario::create([
+                'producto_id' => $dato['producto']->id,
+                'detalle_compra_id' => $detalle->id,
+                'ciclo_natura' => $cicloActual,
+                'codigo_lote' => 'LOT-C14-'.substr($codigo, -4),
+                'tipo_lote' => 'PROVEEDOR',
+                'fecha_recepcion' => now()->subDays(5)->toDateString(),
+                'fecha_vencimiento' => now()->addMonths($dato['vence_meses'] ?? 24)->toDateString(),
+                'cantidad_inicial' => $dato['stock'],
+                'cantidad_disponible' => $dato['stock'],
+                'costo_unitario' => $dato['costo'],
+                'estado' => 'DISPONIBLE',
+                'observaciones' => "Lote recibido en compra #{$compra1->id} ({$cicloActual}).",
+            ]);
+            $lotesPorCodigo[$codigo] = $lote;
             MovimientoInventario::create([
                 'producto_id' => $dato['producto']->id,
+                'lote_inventario_id' => $lote->id,
                 'registrado_por_usuario_id' => $consultor->id,
                 'detalle_compra_id' => $detalle->id,
                 'tipo' => 'ENTRADA_COMPRA',
                 'cantidad' => $dato['stock'],
                 'fecha' => now()->subDays(5),
-                'observacion' => "Ingreso por compra #{$compra1->id}.",
+                'observacion' => "Ingreso por compra #{$compra1->id} ({$lote->codigo_lote}).",
             ]);
         }
         $contabilidad->procesarRecepcionCompra($compra1->fresh('detalles.producto'));
@@ -272,7 +298,10 @@ class SuperExposicionSeeder extends Seeder
             'producto_id' => $productos['NAT-71001']['producto']->id,
             'cantidad' => 5,
             'costo_unitario' => $productos['NAT-71001']['costo'],
+            'ciclo_natura' => 'Ciclo 15/2026',
         ]);
+
+        return $lotesPorCodigo;
     }
 
     private function crearCajaCerradaAyer(Usuario $consultor): SesionCaja
@@ -306,6 +335,7 @@ class SuperExposicionSeeder extends Seeder
     /**
      * @param  array<int, Usuario>  $clientes
      * @param  array<string, array<string, mixed>>  $productos
+     * @param  array<string, LoteInventario>  $lotes
      */
     private function crearVentasYPagos(
         ContabilidadService $contabilidad,
@@ -313,6 +343,7 @@ class SuperExposicionSeeder extends Seeder
         Usuario $colaborador,
         array $clientes,
         array $productos,
+        array $lotes,
         SesionCaja $sesionAyer,
         SesionCaja $sesionHoy
     ): void {
@@ -334,6 +365,7 @@ class SuperExposicionSeeder extends Seeder
         ]);
         MovimientoInventario::create([
             'producto_id' => $det1->producto_id,
+            'lote_inventario_id' => $lotes['NAT-64750']->id,
             'registrado_por_usuario_id' => $consultor->id,
             'detalle_venta_id' => $det1->id,
             'tipo' => 'SALIDA_VENTA',
@@ -341,6 +373,7 @@ class SuperExposicionSeeder extends Seeder
             'fecha' => now()->subDay()->setTime(11, 15),
             'observacion' => "Salida por venta #{$ventaContadoAyer->id}.",
         ]);
+        $lotes['NAT-64750']->decrement('cantidad_disponible', 1);
         $pago1 = Pago::create([
             'venta_id' => $ventaContadoAyer->id,
             'registrado_por_usuario_id' => $consultor->id,
@@ -395,6 +428,7 @@ class SuperExposicionSeeder extends Seeder
             ]);
             MovimientoInventario::create([
                 'producto_id' => $det->producto_id,
+                'lote_inventario_id' => $lotes[$item['codigo']]->id,
                 'registrado_por_usuario_id' => $consultor->id,
                 'detalle_venta_id' => $det->id,
                 'tipo' => 'SALIDA_VENTA',
@@ -402,6 +436,7 @@ class SuperExposicionSeeder extends Seeder
                 'fecha' => now()->subDays(3),
                 'observacion' => "Salida por venta a crédito #{$ventaCreditoAna->id}.",
             ]);
+            $lotes[$item['codigo']]->decrement('cantidad_disponible', $item['cantidad']);
         }
         $ventaCreditoAna->refresh();
         $totalAna = (float) $ventaCreditoAna->total; // 510 + 145 = 655.00
@@ -464,6 +499,7 @@ class SuperExposicionSeeder extends Seeder
         ]);
         MovimientoInventario::create([
             'producto_id' => $detDiego->producto_id,
+            'lote_inventario_id' => $lotes['NAT-59848']->id,
             'registrado_por_usuario_id' => $colaborador->id,
             'detalle_venta_id' => $detDiego->id,
             'tipo' => 'SALIDA_VENTA',
@@ -471,6 +507,7 @@ class SuperExposicionSeeder extends Seeder
             'fecha' => now()->subDays(2),
             'observacion' => "Salida por venta #{$ventaCreditoDiego->id}.",
         ]);
+        $lotes['NAT-59848']->decrement('cantidad_disponible', 1);
         for ($n = 1; $n <= 4; $n++) {
             Cuota::create([
                 'venta_id' => $ventaCreditoDiego->id,
@@ -511,6 +548,7 @@ class SuperExposicionSeeder extends Seeder
         ]);
         MovimientoInventario::create([
             'producto_id' => $detHoy->producto_id,
+            'lote_inventario_id' => $lotes['NAT-51001']->id,
             'registrado_por_usuario_id' => $colaborador->id,
             'detalle_venta_id' => $detHoy->id,
             'tipo' => 'SALIDA_VENTA',
@@ -518,6 +556,7 @@ class SuperExposicionSeeder extends Seeder
             'fecha' => now(),
             'observacion' => "Salida por venta #{$ventaHoy->id}.",
         ]);
+        $lotes['NAT-51001']->decrement('cantidad_disponible', 2);
         Pago::create([
             'venta_id' => $ventaHoy->id,
             'registrado_por_usuario_id' => $colaborador->id,

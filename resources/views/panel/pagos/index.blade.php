@@ -94,7 +94,7 @@
                                 Venta #{{ $p->venta_id }}
                             </a>
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $p->estado === 'REGISTRADO' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
-                                {{ $p->estado }}
+                                {{ \App\Support\EstadoLabel::format($p->estado) }}
                             </span>
                         </div>
                         <div>
@@ -149,7 +149,7 @@
                                     <td class="py-3 px-4 text-slate-600">{{ $p->observacion ?? '-' }}</td>
                                     <td class="py-3 px-4 text-center">
                                         <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $p->estado === 'REGISTRADO' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700' }}">
-                                            {{ $p->estado }}
+                                            {{ \App\Support\EstadoLabel::format($p->estado) }}
                                         </span>
                                     </td>
                                 </tr>
