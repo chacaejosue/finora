@@ -1,36 +1,35 @@
 @php
     $esConsultor = auth()->check() && auth()->user()->rol === 'CONSULTOR';
+    $rutaInicioPanel = $esConsultor ? route('panel.index') : route('panel.colaborador');
     $esInicioPanel = request()->routeIs('panel.index', 'panel.colaborador');
     $esModVentas = request()->routeIs('panel.ventas*', 'panel.pedidos*', 'panel.pagos*', 'panel.caja*');
     $esModCatalogo = request()->routeIs('panel.productos*', 'panel.inventario*', 'panel.compras*', 'panel.categorias*', 'panel.proveedores*');
-    $esModContable = request()->routeIs('contabilidad.*', 'panel.reportes*');
+    $esModContable = request()->routeIs('contabilidad.index', 'contabilidad.balance-apertura*', 'contabilidad.libro-diario*', 'contabilidad.asientos*', 'contabilidad.libro-mayor*', 'contabilidad.sumas-saldos*', 'contabilidad.estados-financieros*', 'contabilidad.kardex-valorado*', 'contabilidad.plan-cuentas*', 'contabilidad.periodos*', 'panel.reportes*');
     $esModClientes = request()->routeIs('panel.clientes*', 'panel.usuarios*');
 
-    $subpaginasVentas = [
-        ['label' => 'Ventas', 'route' => 'panel.ventas.index', 'active' => request()->routeIs('panel.ventas*'), 'icon' => 'receipt_long'],
-        ['label' => 'Pedidos', 'route' => 'panel.pedidos.index', 'active' => request()->routeIs('panel.pedidos*'), 'icon' => 'shopping_bag'],
-        ['label' => 'Créditos y Pagos', 'route' => 'panel.pagos.index', 'active' => request()->routeIs('panel.pagos*'), 'icon' => 'payments'],
-        ['label' => 'Caja', 'route' => 'panel.caja.index', 'active' => request()->routeIs('panel.caja*'), 'icon' => 'point_of_sale'],
-    ];
+    $subpaginasVentas = [];
+    if ($esConsultor) {
+        $subpaginasVentas[] = ['label' => 'Caja', 'route' => 'panel.caja.index', 'active' => request()->routeIs('panel.caja*'), 'icon' => 'point_of_sale'];
+    }
+    $subpaginasVentas[] = ['label' => 'Pedidos', 'route' => 'panel.pedidos.index', 'active' => request()->routeIs('panel.pedidos*'), 'icon' => 'shopping_bag'];
+    $subpaginasVentas[] = ['label' => 'Ventas', 'route' => 'panel.ventas.index', 'active' => request()->routeIs('panel.ventas*'), 'icon' => 'receipt_long'];
+    $subpaginasVentas[] = ['label' => 'Créditos y Pagos', 'route' => 'panel.pagos.index', 'active' => request()->routeIs('panel.pagos*'), 'icon' => 'payments'];
 
-    $subpaginasCatalogo = [
-        ['label' => 'Productos', 'route' => 'panel.productos.index', 'active' => request()->routeIs('panel.productos*'), 'icon' => 'package_2'],
-        ['label' => 'Existencias', 'route' => 'panel.inventario.index', 'active' => request()->routeIs('panel.inventario.index', 'panel.inventario.ajustar'), 'icon' => 'warehouse'],
-        ['label' => 'Kárdex Físico', 'route' => 'panel.inventario.movimientos', 'active' => request()->routeIs('panel.inventario.movimientos'), 'icon' => 'swap_vert'],
-        ['label' => 'Compras', 'route' => 'panel.compras.index', 'active' => request()->routeIs('panel.compras*'), 'icon' => 'local_shipping'],
-    ];
+    $subpaginasCatalogo = [];
     if ($esConsultor) {
         $subpaginasCatalogo[] = ['label' => 'Categorías', 'route' => 'panel.categorias.index', 'active' => request()->routeIs('panel.categorias*'), 'icon' => 'category'];
         $subpaginasCatalogo[] = ['label' => 'Proveedores', 'route' => 'panel.proveedores.index', 'active' => request()->routeIs('panel.proveedores*'), 'icon' => 'storefront'];
     }
+    $subpaginasCatalogo[] = ['label' => 'Productos', 'route' => 'panel.productos.index', 'active' => request()->routeIs('panel.productos*'), 'icon' => 'package_2'];
+    $subpaginasCatalogo[] = ['label' => 'Compras', 'route' => 'panel.compras.index', 'active' => request()->routeIs('panel.compras*'), 'icon' => 'local_shipping'];
+    $subpaginasCatalogo[] = ['label' => 'Existencias', 'route' => 'panel.inventario.index', 'active' => request()->routeIs('panel.inventario*'), 'icon' => 'warehouse'];
 
     $subpaginasContable = $esConsultor ? [
-        ['label' => 'Resumen Contable', 'route' => 'contabilidad.index', 'active' => request()->routeIs('contabilidad.index'), 'icon' => 'monitoring'],
+        ['label' => 'Plan de Cuentas', 'route' => 'contabilidad.plan-cuentas', 'active' => request()->routeIs('contabilidad.plan-cuentas*'), 'icon' => 'account_tree'],
         ['label' => 'Balance Apertura', 'route' => 'contabilidad.balance-apertura', 'active' => request()->routeIs('contabilidad.balance-apertura*'), 'icon' => 'flag'],
         ['label' => 'Libro Diario', 'route' => 'contabilidad.libro-diario', 'active' => request()->routeIs('contabilidad.libro-diario*', 'contabilidad.asientos*', 'contabilidad.libro-mayor*', 'contabilidad.sumas-saldos*'), 'icon' => 'menu_book'],
-        ['label' => 'Estados Financieros', 'route' => 'contabilidad.estados-financieros', 'active' => request()->routeIs('contabilidad.estados-financieros*', 'contabilidad.kardex-valorado*'), 'icon' => 'query_stats'],
+        ['label' => 'Estados Financieros', 'route' => 'contabilidad.estados-financieros', 'active' => request()->routeIs('contabilidad.estados-financieros*', 'contabilidad.kardex-valorado*', 'contabilidad.periodos*'), 'icon' => 'query_stats'],
         ['label' => 'Reportes', 'route' => 'panel.reportes.index', 'active' => request()->routeIs('panel.reportes*'), 'icon' => 'analytics'],
-        ['label' => 'Empresa y Firmas', 'route' => 'contabilidad.configuracion-empresa', 'active' => request()->routeIs('contabilidad.configuracion-empresa*', 'contabilidad.plan-cuentas*', 'contabilidad.periodos*'), 'icon' => 'draw'],
     ] : [];
 
     $subpaginasClientes = [
@@ -60,11 +59,11 @@
 @endphp
 
 <!-- Barra Minimalista de Navegación del Panel -->
-<div id="panelNavbarContainer" class="bg-white/90 backdrop-blur-md border-b border-slate-100 sticky top-18 z-20">
+<div id="panelNavbarContainer" class="bg-white/90 backdrop-blur-md border-b border-slate-100 sticky top-14 z-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- Vista Móvil: Botón Menú (Drawer) + Selector rápido de submódulo -->
-        <div class="flex md:hidden items-center justify-between gap-2 py-2.5">
+        <div class="flex md:hidden items-center justify-between gap-2 py-2">
             <button id="openPanelDrawerBtn" type="button"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-cyan-50 text-[#0e1b2e] border border-slate-200/80 text-xs font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                     aria-label="Abrir menú de módulos" aria-expanded="false" aria-controls="panelDrawer">
@@ -99,46 +98,25 @@
         </div>
 
         <!-- Vista PC: Una sola fila minimalista con dropdowns limpios por módulo -->
-        <nav class="hidden md:flex items-center justify-between gap-4 py-2.5 text-xs font-semibold" aria-label="Navegación del panel">
+        <nav class="hidden md:flex items-center justify-between gap-4 py-1.5 text-xs font-semibold" aria-label="Navegación del panel">
             <div class="flex items-center gap-1.5">
-                <a href="{{ route('panel.index') }}"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esInicioPanel ? 'bg-[#0e1b2e] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-slate-100/80' }}">
+                <a href="{{ $rutaInicioPanel }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esInicioPanel ? 'bg-[#0e1b2e] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-slate-100/80' }}">
                     <span class="material-symbols-outlined text-[16px]">space_dashboard</span>
                     <span>Inicio</span>
                 </a>
 
                 <span class="h-4 w-px bg-slate-200 mx-1"></span>
 
-                <!-- 1. Ventas -->
-                <div class="relative group">
-                    <a href="{{ route('panel.ventas.index') }}"
-                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esModVentas ? 'bg-[#008da2] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-cyan-50/70' }}">
-                        <span class="material-symbols-outlined text-[16px]">point_of_sale</span>
-                        <span>Ventas</span>
-                        <span class="material-symbols-outlined text-[15px] opacity-80 transition-transform group-hover:rotate-180">expand_more</span>
-                    </a>
-                    <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 w-52 z-40">
-                        <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5">
-                            @foreach($subpaginasVentas as $sub)
-                                <a href="{{ route($sub['route']) }}"
-                                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#007c91] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                    <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
-                                    <span>{{ $sub['label'] }}</span>
-                                </a>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. Catálogo e Inventario -->
+                <!-- 1. Catálogo e Inventario -->
                 <div class="relative group">
                     <a href="{{ route('panel.productos.index') }}"
-                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esModCatalogo ? 'bg-[#008da2] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-cyan-50/70' }}">
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esModCatalogo ? 'bg-[#008da2] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-cyan-50/70' }}">
                         <span class="material-symbols-outlined text-[16px]">inventory_2</span>
                         <span>Catálogo</span>
                         <span class="material-symbols-outlined text-[15px] opacity-80 transition-transform group-hover:rotate-180">expand_more</span>
                     </a>
-                    <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 w-52 z-40">
+                    <div class="opacity-0 translate-y-1.5 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 ease-out absolute left-0 top-full pt-1.5 w-52 z-40">
                         <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5">
                             @foreach($subpaginasCatalogo as $sub)
                                 <a href="{{ route($sub['route']) }}"
@@ -151,33 +129,10 @@
                     </div>
                 </div>
 
-                <!-- 3. Contabilidad (Solo Consultor) -->
-                @if($esConsultor)
-                    <div class="relative group">
-                        <a href="{{ route('contabilidad.index') }}"
-                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esModContable ? 'bg-[#008da2] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-cyan-50/70' }}">
-                            <span class="material-symbols-outlined text-[16px]">monitoring</span>
-                            <span>Contabilidad</span>
-                            <span class="material-symbols-outlined text-[15px] opacity-80 transition-transform group-hover:rotate-180">expand_more</span>
-                        </a>
-                        <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 w-60 z-40">
-                            <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5 max-h-[70vh] overflow-y-auto">
-                                @foreach($subpaginasContable as $sub)
-                                    <a href="{{ route($sub['route']) }}"
-                                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#007c91] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                        <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
-                                        <span>{{ $sub['label'] }}</span>
-                                    </a>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                @endif
-
-                <!-- 4. Clientes y Usuarios -->
+                <!-- 2. Clientes y Usuarios -->
                 <div class="relative group">
                     <a href="{{ route('panel.clientes.index') }}"
-                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esModClientes ? 'bg-[#008da2] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-cyan-50/70' }}">
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esModClientes ? 'bg-[#008da2] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-cyan-50/70' }}">
                         <span class="material-symbols-outlined text-[16px]">group</span>
                         <span>Clientes</span>
                         @if(count($subpaginasClientes) > 1)
@@ -185,7 +140,7 @@
                         @endif
                     </a>
                     @if(count($subpaginasClientes) > 1)
-                        <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 w-52 z-40">
+                        <div class="opacity-0 translate-y-1.5 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 ease-out absolute left-0 top-full pt-1.5 w-52 z-40">
                             <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5">
                                 @foreach($subpaginasClientes as $sub)
                                     <a href="{{ route($sub['route']) }}"
@@ -198,21 +153,58 @@
                         </div>
                     @endif
                 </div>
+
+                <!-- 3. Ventas -->
+                <div class="relative group">
+                    <a href="{{ route('panel.ventas.index') }}"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esModVentas ? 'bg-[#008da2] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-cyan-50/70' }}">
+                        <span class="material-symbols-outlined text-[16px]">point_of_sale</span>
+                        <span>Ventas</span>
+                        <span class="material-symbols-outlined text-[15px] opacity-80 transition-transform group-hover:rotate-180">expand_more</span>
+                    </a>
+                    <div class="opacity-0 translate-y-1.5 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 ease-out absolute left-0 top-full pt-1.5 w-52 z-40">
+                        <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5">
+                            @foreach($subpaginasVentas as $sub)
+                                <a href="{{ route($sub['route']) }}"
+                                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#007c91] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
+                                    <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
+                                    <span>{{ $sub['label'] }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Contabilidad (Solo Consultor) -->
+                @if($esConsultor)
+                    <div class="relative group">
+                        <a href="{{ route('contabilidad.plan-cuentas') }}"
+                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esModContable ? 'bg-[#008da2] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-cyan-50/70' }}">
+                            <span class="material-symbols-outlined text-[16px]">monitoring</span>
+                            <span>Contabilidad</span>
+                            <span class="material-symbols-outlined text-[15px] opacity-80 transition-transform group-hover:rotate-180">expand_more</span>
+                        </a>
+                        <div class="opacity-0 translate-y-1.5 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 ease-out absolute left-0 top-full pt-1.5 w-60 z-40">
+                            <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5 max-h-[70vh] overflow-y-auto">
+                                @foreach($subpaginasContable as $sub)
+                                    <a href="{{ route($sub['route']) }}"
+                                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#007c91] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
+                                        <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
+                                        <span>{{ $sub['label'] }}</span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </div>
 
-            <!-- Indicador sutil de ubicación actual + acceso rápido -->
+            <!-- Indicador sutil de ubicación actual -->
             <div class="flex items-center gap-2 shrink-0">
                 @if(count($subpaginasActivas) > 0)
                     <span class="text-[11px] font-semibold text-slate-500 hidden lg:inline whitespace-nowrap">
                         <strong class="text-[#0e1b2e]">{{ $subpaginaActual }}</strong>
                     </span>
-                @endif
-                @if($esModVentas)
-                    <a href="{{ route('panel.ventas.create') }}"
-                       class="btn-bounce inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0e1b2e] text-white text-[11px] font-bold hover:bg-slate-800 transition-all shadow-xs whitespace-nowrap shrink-0">
-                        <span class="material-symbols-outlined text-[14px]">add</span>
-                        <span>Venta</span>
-                    </a>
                 @endif
             </div>
         </nav>
@@ -239,7 +231,7 @@
     </div>
 
     <nav class="flex-1 overflow-y-auto p-3.5 space-y-1.5" aria-label="Módulos del sistema">
-        <a href="{{ route('panel.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ $esInicioPanel ? 'bg-[#0e1b2e] text-white shadow-xs' : 'text-[#0e1b2e] hover:bg-slate-50' }}">
+        <a href="{{ $rutaInicioPanel }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ $esInicioPanel ? 'bg-[#0e1b2e] text-white shadow-xs' : 'text-[#0e1b2e] hover:bg-slate-50' }}">
             <span class="material-symbols-outlined text-lg">space_dashboard</span>
             <span>Inicio del Panel</span>
         </a>
@@ -247,18 +239,25 @@
         @php
             $gruposDrawer = [
                 [
-                    'id' => 'ventas',
-                    'label' => 'Ventas y Pedidos',
-                    'icon' => 'point_of_sale',
-                    'active' => $esModVentas,
-                    'items' => $subpaginasVentas,
-                ],
-                [
                     'id' => 'catalogo',
                     'label' => 'Catálogo e Inventario',
                     'icon' => 'inventory_2',
                     'active' => $esModCatalogo,
                     'items' => $subpaginasCatalogo,
+                ],
+                [
+                    'id' => 'clientes',
+                    'label' => $esConsultor ? 'Clientes y Usuarios' : 'Clientes',
+                    'icon' => 'group',
+                    'active' => $esModClientes,
+                    'items' => $subpaginasClientes,
+                ],
+                [
+                    'id' => 'ventas',
+                    'label' => 'Ventas y Pedidos',
+                    'icon' => 'point_of_sale',
+                    'active' => $esModVentas,
+                    'items' => $subpaginasVentas,
                 ],
             ];
             if ($esConsultor) {
@@ -270,13 +269,6 @@
                     'items' => $subpaginasContable,
                 ];
             }
-            $gruposDrawer[] = [
-                'id' => 'clientes',
-                'label' => $esConsultor ? 'Clientes y Usuarios' : 'Clientes',
-                'icon' => 'group',
-                'active' => $esModClientes,
-                'items' => $subpaginasClientes,
-            ];
         @endphp
 
         @foreach($gruposDrawer as $grupo)

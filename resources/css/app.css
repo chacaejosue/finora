@@ -148,7 +148,22 @@
 
     body {
         overscroll-behavior: none;
-        overflow-x: hidden;
+        overflow-x: clip;
+    }
+
+    @keyframes finoraSoftDrop {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    details[open] > *:not(summary) {
+        animation: finoraSoftDrop 0.22s ease-out both;
     }
 
     button,
@@ -943,11 +958,6 @@ button:active:not(:disabled), a.rounded-full:active, a.rounded-xl:active {
         backdrop-filter: blur(12px);
         border-bottom-color: rgba(241, 245, 249, 0.9);
         box-shadow: none;
-    }
-
-    body.bg-finora-surface header a,
-    body.bg-finora-surface header button {
-        min-height: 42px;
     }
 }
 

@@ -19,11 +19,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-[#00c1de] selection:text-white flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-[#00c1de] selection:text-white flex flex-col min-h-screen">
 
     <!-- Barra de navegación superior minimalista (Estilo Landing) -->
     <header class="bg-white/85 backdrop-blur-md border-b border-slate-100 sticky top-0 z-30 transition-all">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-2">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2">
             <!-- Marca Finora -->
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <a class="inline-flex items-center gap-2.5 sm:gap-3 group min-w-0" href="{{ route('panel.index') }}">
@@ -44,47 +44,7 @@
             </div>
 
             <!-- Acciones de usuario -->
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                <a href="{{ route('landing') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-slate-600 hover:text-[#00c1de] bg-slate-50 hover:bg-cyan-50/60 border border-slate-200/70 transition-colors" title="Abrir tienda en otra pestaña">
-                    <span class="material-symbols-outlined text-[16px] text-[#00c1de]">storefront</span>
-                    <span class="hidden sm:inline">Ver Tienda</span>
-                    <span class="material-symbols-outlined text-[12px] text-slate-400">open_in_new</span>
-                </a>
-
-                <!-- Perfil desplegable al tocar el avatar -->
-                <div class="relative" id="userProfileDropdownContainer">
-                    <button id="userProfileBtn" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-cyan-50 hover:bg-cyan-100 border border-cyan-200/80 flex items-center justify-center text-[#00a3bd] font-heading font-extrabold text-xs transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#00c1de]" title="Perfil de usuario" aria-expanded="false" aria-haspopup="true">
-                        {{ mb_strtoupper(mb_substr($usuario->persona->nombre, 0, 1) . mb_substr($usuario->persona->apellido, 0, 1)) }}
-                    </button>
-
-                    <!-- Menú emergente de usuario -->
-                    <div id="userProfileDropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white shadow-xl border border-slate-100 py-2 z-50 transform origin-top-right transition-all">
-                        <div class="px-4 py-3 border-b border-slate-100">
-                            <p class="text-xs font-bold text-slate-900 leading-tight">
-                                {{ $usuario->persona->nombre }} {{ $usuario->persona->apellido }}
-                            </p>
-                            @if ($usuario->email)
-                                <p class="text-[11px] text-slate-400 truncate mt-0.5">{{ $usuario->email }}</p>
-                            @endif
-                            <div class="mt-2">
-                                <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-50 text-[#00a3bd] border border-cyan-100">
-                                    {{ $usuario->rol }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="px-2 pt-2">
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left">
-                                    <span class="material-symbols-outlined text-[16px]">logout</span>
-                                    <span>Cerrar sesión</span>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -131,32 +91,28 @@
         </section>
 
         @if (! empty($guiaInicial))
-        <!-- Guía Inteligente de Puesta en Marcha -->
-        <section id="guiaPuestaEnMarcha" class="finora-reveal bg-white rounded-3xl p-6 sm:p-7 border border-cyan-100 shadow-soft space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="space-y-1">
-                    <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#00a3bd]">
-                        <span class="material-symbols-outlined text-[16px]">rocket_launch</span>
-                        <span>Guía de puesta en marcha</span>
-                    </div>
-                    <h2 class="font-heading font-extrabold text-lg sm:text-xl text-[#0e1b2e]">
-                        Configura tu negocio en orden
+        @php
+            $pasoActual = collect($guiaInicial['pasos'])->firstWhere('actual', true);
+        @endphp
+        <!-- Guía de Puesta en Marcha (Equilibrada y Minimalista) -->
+        <section id="guiaPuestaEnMarcha" class="finora-reveal bg-white rounded-3xl p-5 sm:p-6 border border-cyan-100/80 shadow-soft space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-heading font-extrabold text-base sm:text-lg text-[#0e1b2e]">
+                        Primeros pasos para empezar
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-500">
-                        Sigue estos pasos en secuencia para evitar retrocesos. Esta guía desaparecerá automáticamente al completarlos.
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Configura tu negocio en orden antes de registrar ventas.
                     </p>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
-                    <div class="min-w-[150px] bg-slate-50 rounded-2xl p-3 border border-slate-100">
-                        <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
-                            <span>Progreso</span>
-                            <span class="text-[#00a3bd]">{{ $guiaInicial['completados'] }}/{{ $guiaInicial['total'] }}</span>
-                        </div>
-                        <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
+                        <span class="text-[11px] font-bold text-[#00a3bd]">{{ $guiaInicial['completados'] }}/{{ $guiaInicial['total'] }}</span>
+                        <div class="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden">
                             <div class="h-full rounded-full bg-[#00c1de] transition-all duration-500" style="width: {{ $guiaInicial['porcentaje'] }}%"></div>
                         </div>
                     </div>
-                    <button type="button" onclick="window.localStorage.setItem('finora-ocultar-guia', '1'); document.getElementById('guiaPuestaEnMarcha')?.remove();" class="px-3 py-2 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer" title="Ocultar guía">
+                    <button type="button" onclick="window.localStorage.setItem('finora-ocultar-guia', '1'); document.getElementById('guiaPuestaEnMarcha')?.remove();" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition-colors cursor-pointer" title="Ocultar guía">
                         Ocultar
                     </button>
                 </div>
@@ -167,157 +123,120 @@
                 }
             </script>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                 @foreach ($guiaInicial['pasos'] as $index => $paso)
-                    <div class="rounded-2xl p-4 border transition-all flex flex-col justify-between gap-3 {{ $paso['completado'] ? 'bg-emerald-50/50 border-emerald-200/80' : ($paso['actual'] ? 'bg-cyan-50/60 border-[#00c1de] shadow-sm ring-1 ring-[#00c1de]/20' : 'bg-slate-50/70 border-slate-200/70 opacity-80') }}">
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center {{ $paso['completado'] ? 'bg-emerald-500 text-white' : ($paso['actual'] ? 'bg-[#00c1de] text-white' : 'bg-slate-200 text-slate-600') }}">
-                                    @if ($paso['completado'])
-                                        <span class="material-symbols-outlined text-[16px]">check</span>
-                                    @else
-                                        {{ $index + 1 }}
-                                    @endif
-                                </span>
-                                @if ($paso['actual'])
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#00c1de]/15 text-[#00a3bd]">
-                                        Siguiente
-                                    </span>
-                                @elseif ($paso['completado'])
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                                        Listo
-                                    </span>
-                                @endif
-                            </div>
-                            <h3 class="font-bold text-xs sm:text-sm text-[#0e1b2e] leading-snug">
-                                {{ $paso['titulo'] }}
-                            </h3>
-                            <p class="text-[11px] text-slate-500 leading-relaxed">
-                                {{ $paso['descripcion'] }}
-                            </p>
-                        </div>
-
-                        <div>
+                    <a href="{{ $paso['completado'] ? ($paso['url_revisar'] ?? $paso['url']) : $paso['url'] }}"
+                       class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border text-xs transition-all {{ $paso['completado'] ? 'bg-emerald-50/50 border-emerald-200/70 text-emerald-800 hover:bg-emerald-50' : ($paso['actual'] ? 'bg-cyan-50/80 border-[#00c1de] text-[#0e1b2e] font-bold shadow-2xs' : 'bg-slate-50/70 border-slate-200/60 text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100/70') }}">
+                        <span class="w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0 {{ $paso['completado'] ? 'bg-emerald-500 text-white' : ($paso['actual'] ? 'bg-[#00c1de] text-white' : 'bg-slate-200 text-slate-600') }}">
                             @if ($paso['completado'])
-                                <a href="{{ $paso['url_revisar'] ?? $paso['url'] }}" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline">
-                                    <span>Revisar</span>
-                                    <span>&rarr;</span>
-                                </a>
-                            @elseif ($paso['actual'])
-                                <a href="{{ $paso['url'] }}" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#00c1de] hover:bg-[#00a3bd] text-white text-xs font-bold shadow-xs transition-colors">
-                                    <span>{{ $paso['cta'] }}</span>
-                                    <span>&rarr;</span>
-                                </a>
+                                <span class="material-symbols-outlined text-[13px]">check</span>
                             @else
-                                <a href="{{ $paso['url'] }}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-700">
-                                    <span>{{ $paso['cta'] }}</span>
-                                    <span>&rarr;</span>
-                                </a>
+                                {{ $index + 1 }}
                             @endif
-                        </div>
-                    </div>
+                        </span>
+                        <span class="truncate">{{ $paso['titulo'] }}</span>
+                    </a>
                 @endforeach
             </div>
+
+            @if ($pasoActual)
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                    <p class="text-xs text-slate-600">
+                        <span class="font-bold text-[#00a3bd]">Siguiente:</span>
+                        <span class="font-semibold text-[#0e1b2e]">{{ $pasoActual['titulo'] }}</span>
+                        <span class="text-slate-400 mx-1">&mdash;</span>
+                        <span>{{ $pasoActual['descripcion'] }}</span>
+                    </p>
+                    <a href="{{ $pasoActual['url'] }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white text-xs font-bold shadow-xs transition-colors shrink-0">
+                        <span>{{ $pasoActual['cta'] }}</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+            @endif
         </section>
         @endif
 
-        <!-- Tarjetas de Métricas Clave (KPIs de Negocio para Consultora) -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            <!-- Cobros Pendientes del Mes -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-soft card-hover-lift group">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Cuentas por Cobrar</span>
-                    <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
-                        <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+        <!-- Tarjetas de Métricas Clave (KPIs Minimalistas) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Cuentas por Cobrar -->
+            <a href="{{ route('panel.pagos.index') }}"
+               class="bg-white rounded-3xl p-5 border border-slate-100 hover:border-amber-200/80 shadow-soft hover:shadow-md transition-all group flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500">Por Cobrar</span>
                     </div>
+                    <span class="material-symbols-outlined text-[16px] text-slate-300 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-all">arrow_forward</span>
                 </div>
-                <div class="mt-4">
-                    <div class="text-2xl font-black text-finora-navy font-heading">
+                <div>
+                    <div class="text-2xl sm:text-[26px] font-black text-[#0e1b2e] font-heading tracking-tight">
                         @money($cobrosPendientesMes ?? 0)
                     </div>
-                    <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm text-amber-500">schedule</span>
-                        <span>Cobros pendientes del mes</span>
-                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">Cobros pendientes del mes</p>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <a href="{{ route('panel.pagos.index') }}" class="font-bold text-finora-blue hover:underline">
-                        Ver cartera de pagos &rarr;
-                    </a>
-                </div>
-            </div>
+            </a>
 
-            <!-- Ganancia Estimada del Mes -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-soft card-hover-lift group">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Ganancia del Mes</span>
-                    <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
-                        <span class="material-symbols-outlined text-[20px]">trending_up</span>
+            <!-- Ganancia del Mes -->
+            <a href="{{ route('contabilidad.estados-financieros') }}"
+               class="bg-white rounded-3xl p-5 border border-slate-100 hover:border-emerald-200/80 shadow-soft hover:shadow-md transition-all group flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">trending_up</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500">Ganancia del Mes</span>
                     </div>
+                    <span class="material-symbols-outlined text-[16px] text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all">arrow_forward</span>
                 </div>
-                <div class="mt-4">
-                    <div class="text-2xl font-black text-emerald-600 font-heading">
+                <div>
+                    <div class="text-2xl sm:text-[26px] font-black text-emerald-600 font-heading tracking-tight">
                         @money($gananciaEstimadaMes ?? 0)
                     </div>
-                    <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm text-emerald-500">insights</span>
-                        <span>Margen neto ventas confirmadas</span>
-                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">Margen neto confirmado</p>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <a href="{{ route('contabilidad.estados-financieros') }}" class="font-bold text-finora-blue hover:underline">
-                        Ver Estado de Resultados &rarr;
-                    </a>
-                </div>
-            </div>
+            </a>
 
-            <!-- Clientes Morosos / Cuotas Vencidas -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-soft card-hover-lift group">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Alerta de Morosidad</span>
-                    <div class="w-10 h-10 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
-                        <span class="material-symbols-outlined text-[20px]">error_outline</span>
+            <!-- Alerta de Morosidad -->
+            <a href="{{ route('panel.clientes.index') }}"
+               class="bg-white rounded-3xl p-5 border border-slate-100 hover:border-rose-200/80 shadow-soft hover:shadow-md transition-all group flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">timer_off</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500">Morosidad</span>
                     </div>
+                    <span class="material-symbols-outlined text-[16px] text-slate-300 group-hover:text-rose-600 group-hover:translate-x-0.5 transition-all">arrow_forward</span>
                 </div>
-                <div class="mt-4">
-                    <div class="text-2xl font-black {{ ($cuotasVencidasCount ?? 0) > 0 ? 'text-red-600' : 'text-finora-navy' }} font-heading">
+                <div>
+                    <div class="text-2xl sm:text-[26px] font-black {{ ($cuotasVencidasCount ?? 0) > 0 ? 'text-rose-600' : 'text-[#0e1b2e]' }} font-heading tracking-tight">
                         {{ $cuotasVencidasCount ?? 0 }} {{ ($cuotasVencidasCount ?? 0) === 1 ? 'venta' : 'ventas' }}
                     </div>
-                    <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm text-red-500">timer_off</span>
-                        <span>Con cuotas vencidas impagas</span>
-                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">Con cuotas vencidas impagas</p>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <a href="{{ route('panel.clientes.index') }}" class="font-bold text-finora-blue hover:underline">
-                        Cobranza a morosos &rarr;
-                    </a>
-                </div>
-            </div>
+            </a>
 
             <!-- Stock Crítico -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-soft card-hover-lift group">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Stock Crítico</span>
-                    <div class="w-10 h-10 rounded-2xl bg-cyan-50 text-finora-blue flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
-                        <span class="material-symbols-outlined text-[20px]">inventory</span>
+            <a href="{{ route('panel.inventario.index') }}"
+               class="bg-white rounded-3xl p-5 border border-slate-100 hover:border-cyan-200/80 shadow-soft hover:shadow-md transition-all group flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#00a3bd] flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">inventory</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500">Stock Crítico</span>
                     </div>
+                    <span class="material-symbols-outlined text-[16px] text-slate-300 group-hover:text-[#00a3bd] group-hover:translate-x-0.5 transition-all">arrow_forward</span>
                 </div>
-                <div class="mt-4">
-                    <div class="text-2xl font-black {{ ($stockCriticoCount ?? 0) > 0 ? 'text-amber-600' : 'text-finora-navy' }} font-heading">
+                <div>
+                    <div class="text-2xl sm:text-[26px] font-black {{ ($stockCriticoCount ?? 0) > 0 ? 'text-amber-600' : 'text-[#0e1b2e]' }} font-heading tracking-tight">
                         {{ $stockCriticoCount ?? 0 }} {{ ($stockCriticoCount ?? 0) === 1 ? 'producto' : 'productos' }}
                     </div>
-                    <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm text-cyan-600">warning</span>
-                        <span>Existencias &le; 3 unidades</span>
-                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">Existencias &le; 3 unidades</p>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <a href="{{ route('panel.inventario.index') }}" class="font-bold text-finora-blue hover:underline">
-                        Reponer para Ciclo Natura &rarr;
-                    </a>
-                </div>
-            </div>
+            </a>
         </section>
 
         <!-- Últimas Ventas y Operaciones Recientes -->

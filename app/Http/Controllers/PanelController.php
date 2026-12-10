@@ -97,7 +97,7 @@ class PanelController extends Controller
         if ($usuario->rol === 'CONSULTOR') {
             $pasos = [
                 [
-                    'titulo' => 'Crea tu primera categoría',
+                    'titulo' => 'Crear categorías',
                     'descripcion' => 'Organiza el catálogo (ej. Perfumería, Cuidado Facial, Corporal).',
                     'completado' => Categoria::exists(),
                     'url' => route('panel.categorias.index'),
@@ -105,7 +105,7 @@ class PanelController extends Controller
                     'icono' => 'category',
                 ],
                 [
-                    'titulo' => 'Registra un proveedor',
+                    'titulo' => 'Registrar proveedor',
                     'descripcion' => 'Asocia tus productos y futuras compras de reposición.',
                     'completado' => Proveedor::exists(),
                     'url' => route('panel.proveedores.index'),
@@ -113,7 +113,7 @@ class PanelController extends Controller
                     'icono' => 'local_shipping',
                 ],
                 [
-                    'titulo' => 'Agrega tu primer producto',
+                    'titulo' => 'Agregar productos',
                     'descripcion' => 'Carga imagen, precio, categoría y stock previo si tienes.',
                     'completado' => Producto::exists(),
                     'url' => route('panel.productos.create'),
@@ -122,7 +122,7 @@ class PanelController extends Controller
                     'icono' => 'inventory_2',
                 ],
                 [
-                    'titulo' => 'Registra el Balance de Apertura',
+                    'titulo' => 'Balance de apertura',
                     'descripcion' => 'Define tu capital inicial en Caja y Bancos para operar.',
                     'completado' => Asiento::where('tipo_comprobante', 'APE')->where('estado', 'APROBADO')->exists(),
                     'url' => route('contabilidad.balance-apertura'),
@@ -130,7 +130,7 @@ class PanelController extends Controller
                     'icono' => 'account_balance',
                 ],
                 [
-                    'titulo' => 'Registra una compra inicial',
+                    'titulo' => 'Compra inicial',
                     'descripcion' => 'Ingresa mercadería nueva y calcula el costo promedio.',
                     'completado' => Compra::exists(),
                     'url' => route('panel.compras.create'),
@@ -139,7 +139,7 @@ class PanelController extends Controller
                     'icono' => 'shopping_bag',
                 ],
                 [
-                    'titulo' => 'Abre tu primera sesión de caja',
+                    'titulo' => 'Abrir caja',
                     'descripcion' => 'Habilita cobros en efectivo y control diario de ingresos.',
                     'completado' => SesionCaja::exists(),
                     'url' => route('panel.caja.index'),
