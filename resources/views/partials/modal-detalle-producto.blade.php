@@ -1,5 +1,5 @@
 <!-- Modal minimalista horizontal de detalle de producto (Compartido entre Landing y Catálogo) -->
-<style>
+<style id="productModalStyles">
     #productModal {
         opacity: 0;
         transform: scale(0.96) translateY(10px);
@@ -117,6 +117,15 @@
 <script>
     (function() {
         const modal = document.getElementById('productModal');
+        if (!modal) return;
+
+        // Evitar duplicar listeners cuando la navegación SPA re-ejecuta scripts fuera de <main>
+        if (modal.dataset.finoraBound === 'true') {
+            modal.classList.remove('is-closing');
+            return;
+        }
+        modal.dataset.finoraBound = 'true';
+
         const stage = document.getElementById('modalImageStage');
         const modalImage = document.getElementById('modalImage');
         const zoomResetBtn = document.getElementById('modalZoomReset');
@@ -289,7 +298,9 @@
         }, { passive: true });
 
         addBtn?.addEventListener('click', (e) => {
+            e.preventDefault();
             e.stopPropagation();
+            if (isClosing) return;
             if (window.finoraAddProduct && addBtn.dataset.addProduct) {
                 window.finoraAddProduct(addBtn);
                 closeModalSmooth();
@@ -350,20 +361,23 @@
             modal.showModal();
         };
 
-        document.addEventListener('click', (e) => {
-            const detailBtn = e.target.closest('[data-open-detail]');
-            if (detailBtn) {
-                e.preventDefault();
-                e.stopPropagation();
-                const card = detailBtn.closest('.product-item');
-                if (card) window.openProductModal(card);
-                return;
-            }
-            if (e.target.closest('[data-close-modal]')) {
-                e.preventDefault();
-                closeModalSmooth();
-            }
-        });
+        if (!window.__finoraModalDocClickBound) {
+            window.__finoraModalDocClickBound = true;
+            document.addEventListener('click', (e) => {
+                const detailBtn = e.target.closest('[data-open-detail]');
+                if (detailBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const card = detailBtn.closest('.product-item');
+                    if (card) window.openProductModal?.(card);
+                    return;
+                }
+                if (e.target.closest('[data-close-modal]')) {
+                    e.preventDefault();
+                    closeModalSmooth();
+                }
+            });
+        }
 
         if (modal) {
             modal.addEventListener('cancel', (e) => {
