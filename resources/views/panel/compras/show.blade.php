@@ -67,7 +67,7 @@
                         };
                     @endphp
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $badgeStyle }}">
-                        {{ $compra->estado }}
+                        {{ \App\Support\EstadoLabel::format($compra->estado) }}
                     </span>
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $compra->forma_pago === 'CREDITO' ? 'bg-purple-50 border-purple-200 text-purple-800' : 'bg-blue-50 border-blue-200 text-blue-800' }}">
                         {{ $compra->forma_pago === 'CREDITO' ? 'Crédito Proveedor' : 'Al Contado (' . ($compra->metodo_pago ?: 'Efectivo') . ')' }}

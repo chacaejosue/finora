@@ -136,7 +136,7 @@
                                             };
                                         @endphp
                                         <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase {{ $badgeTipo }} mr-1">
-                                            {{ str_replace('_', ' ', $k->tipo) }}
+                                            {{ \App\Support\EstadoLabel::format($k->tipo) }}
                                         </span>
                                         <span class="text-[11px]">{{ $k->observacion }}</span>
                                     </td>

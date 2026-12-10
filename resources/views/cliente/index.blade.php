@@ -367,7 +367,7 @@
                                                         <div class="flex items-center gap-2">
                                                             <span class="font-mono font-bold text-slate-700">@money($c->monto)</span>
                                                             <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase {{ $c->estado === 'PAGADA' ? 'bg-emerald-50 text-emerald-700' : ($cVencida ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700') }}">
-                                                                {{ $c->estado === 'PAGADA' ? 'Pagada' : ($cVencida ? 'Vencida' : $c->estado) }}
+                                                                {{ $c->estado === 'PAGADA' ? 'Pagada' : ($cVencida ? 'Vencida' : \App\Support\EstadoLabel::format($c->estado)) }}
                                                             </span>
                                                         </div>
                                                     </div>

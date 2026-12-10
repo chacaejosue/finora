@@ -65,7 +65,7 @@
                     <article class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-3">
                         <div class="flex items-center justify-between gap-2">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $mov->cantidad > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
-                                {{ $mov->tipo }}
+                                {{ \App\Support\EstadoLabel::format($mov->tipo) }}
                             </span>
                             <span class="text-sm font-black {{ $mov->cantidad > 0 ? 'text-emerald-600' : 'text-rose-600' }}">
                                 {{ $mov->cantidad > 0 ? "+{$mov->cantidad}" : $mov->cantidad }}
@@ -106,7 +106,7 @@
                                     <td class="py-3 px-4 font-bold text-finora-navy">{{ $mov->producto->nombre }}</td>
                                     <td class="py-3 px-4 font-bold">
                                         <span class="px-2 py-0.5 rounded text-[10px] {{ $mov->cantidad > 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700' }}">
-                                            {{ $mov->tipo }}
+                                            {{ \App\Support\EstadoLabel::format($mov->tipo) }}
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 text-center font-extrabold text-sm {{ $mov->cantidad > 0 ? 'text-emerald-700' : 'text-red-600' }}">

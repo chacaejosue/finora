@@ -130,7 +130,7 @@
                         };
                     @endphp
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $badgeStyle }} dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100">
-                        {{ $venta->estado }}
+                        {{ \App\Support\EstadoLabel::format($venta->estado) }}
                     </span>
                 </div>
                 <p class="text-xs text-finora-subtle mt-1">
@@ -254,7 +254,7 @@
                                                 $cuota->estado === 'PARCIAL' => 'bg-blue-50 border-blue-200 text-blue-700',
                                                 default => 'bg-amber-50 border-amber-200 text-amber-800',
                                             };
-                                            $cuotaLabel = $cuota->estado === 'PAGADA' ? 'PAGADA' : ($isVencida ? 'VENCIDA' : $cuota->estado);
+                                            $cuotaLabel = \App\Support\EstadoLabel::format($cuota->estado === 'PAGADA' ? 'PAGADA' : ($isVencida ? 'VENCIDA' : $cuota->estado));
 
                                             // Mensaje de recordatorio WhatsApp
                                             $msgRecordatorio = "*RECORDATORIO DE PAGO*\n"
@@ -353,7 +353,7 @@
                                 </span>
                             </div>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $p->estado === 'REGISTRADO' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700' }}">
-                                {{ $p->estado }}
+                                {{ \App\Support\EstadoLabel::format($p->estado) }}
                             </span>
                         </div>
                     @empty

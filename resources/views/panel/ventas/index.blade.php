@@ -118,10 +118,10 @@
                                 </a>
                                 <div class="flex items-center gap-1.5">
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $vnt->forma_pago === 'CREDITO' ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">
-                                        {{ $vnt->forma_pago }}
+                                        {{ \App\Support\EstadoLabel::format($vnt->forma_pago) }}
                                     </span>
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">
-                                        {{ $vnt->estado }}
+                                        {{ \App\Support\EstadoLabel::format($vnt->estado) }}
                                     </span>
                                 </div>
                             </div>
@@ -194,7 +194,7 @@
                                     <td class="py-3 px-4 font-bold">{{ $vnt->cliente->persona->nombre }} {{ $vnt->cliente->persona->apellido }}</td>
                                     <td class="py-3 px-4 font-bold">
                                         <span class="px-2.5 py-0.5 rounded-full text-[10px] {{ $vnt->forma_pago === 'CREDITO' ? 'bg-purple-50 text-purple-800 border border-purple-200' : 'bg-blue-50 text-blue-800 border border-blue-200' }}">
-                                            {{ $vnt->forma_pago }}
+                                            {{ \App\Support\EstadoLabel::format($vnt->forma_pago) }}
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 text-slate-600">{{ $vnt->fecha ? $vnt->fecha->format('d/m/Y H:i') : '-' }}</td>
@@ -206,7 +206,7 @@
                                         @endif
                                     </td>
                                     <td class="py-3 px-4 text-center">
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">{{ $vnt->estado }}</span>
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">{{ \App\Support\EstadoLabel::format($vnt->estado) }}</span>
                                     </td>
                                     <td class="py-3 px-4 text-right font-bold text-finora-navy">@money($vnt->total)</td>
                                     <td class="py-3 px-4 text-right font-bold {{ $vnt->saldo_pendiente > 0 ? 'text-red-600' : 'text-emerald-600' }}">@money($vnt->saldo_pendiente)</td>

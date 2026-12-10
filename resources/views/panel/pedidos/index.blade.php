@@ -118,7 +118,7 @@
                                     #{{ $ped->id }}
                                 </a>
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">
-                                    {{ $ped->estado }}
+                                    {{ \App\Support\EstadoLabel::format($ped->estado) }}
                                 </span>
                             </div>
                             <div>
@@ -180,7 +180,7 @@
                                     <td class="py-3 px-4 text-slate-600">{{ $ped->fecha ? $ped->fecha->format('d/m/Y H:i') : '-' }}</td>
                                     <td class="py-3 px-4 text-center">
                                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }} dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100">
-                                            {{ $ped->estado }}
+                                            {{ \App\Support\EstadoLabel::format($ped->estado) }}
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 text-center">
