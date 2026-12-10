@@ -293,6 +293,22 @@ async function executeSpaNavigation(targetUrl, replaceHistory = false) {
             // Limpiar modales portaleados al body en vistas anteriores
             document.querySelectorAll('body > [data-finora-modal-portal], body > #modalApertura, body > #modalFirmaBalance, body > #modalFirma, body > #modalConfirmarVenta, body > #modalDescartarBorrador, body > #modalAnularVenta, body > #modalConfirmarRecepcion, body > #modalCancelarCompra, body > #modalNuevaCuenta, body > #modalEditarCuenta').forEach(el => el.remove());
 
+            // Cerrar modal de detalle si quedó abierto al navegar y asegurar que exista en el DOM si la vista destino lo incluye
+            const existingProductModal = document.getElementById('productModal');
+            if (existingProductModal) {
+                if (existingProductModal.open) existingProductModal.close();
+                existingProductModal.classList.remove('is-closing');
+            } else if (!isCurrentPanel) {
+                const newModalStyle = newDoc.getElementById('productModalStyles');
+                const newModal = newDoc.getElementById('productModal');
+                if (newModalStyle && !document.getElementById('productModalStyles')) {
+                    document.head.appendChild(document.importNode(newModalStyle, true));
+                }
+                if (newModal) {
+                    document.body.appendChild(document.importNode(newModal, true));
+                }
+            }
+
             // 2. Intercambio atómico del contenedor principal (<main>)
             currentMain.replaceWith(newMain);
 
@@ -738,7 +754,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.finoraAddProduct = (button) => {
+        if (!button || !button.dataset.addProduct) return;
         const productId = String(button.dataset.addProduct);
+        const now = Date.now();
+        const lastAt = Number(button.dataset.lastAddedAt || 0);
+        if (button.dataset.lastAddedKey === productId && now - lastAt < 450) {
+            return;
+        }
+        button.dataset.lastAddedKey = productId;
+        button.dataset.lastAddedAt = String(now);
+
         const cart = JSON.parse(window.localStorage.getItem('finora-carrito') || '[]');
         const existing = cart.find(item => String(item.id) === productId);
 
