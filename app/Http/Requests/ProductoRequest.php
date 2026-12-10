@@ -12,7 +12,7 @@ class ProductoRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() && $this->user()->rol === 'CONSULTOR';
+        return $this->user() && in_array($this->user()->rol, ['CONSULTOR', 'COLABORADOR'], true);
     }
 
     protected function prepareForValidation(): void
