@@ -1700,7 +1700,7 @@ html.dark body.bg-finora-surface textarea::placeholder {
         min-width: 0;
     }
 
-    body[class*="bg-[#f7fafd]"] main .overflow-x-auto {
+    body[class*="bg-[#f7fafd]"] main .overflow-x-auto:not(.no-scrollbar):not(.-mx-4) {
         max-width: 100%;
         overflow-x: auto;
         scrollbar-width: thin;
