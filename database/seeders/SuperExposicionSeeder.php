@@ -29,7 +29,7 @@ class SuperExposicionSeeder extends Seeder
 {
     public function run(): void
     {
-        $consultorEmail = (string) config('finora.demo_consultor_email', 'consultora.demo@finora.test');
+        $consultorEmail = 'consultora@finora.com';
 
         if (Usuario::where('email', $consultorEmail)->exists() && Producto::count() >= 10) {
             $this->command?->warn('Los datos de exposición ya parecen estar cargados.');
@@ -48,9 +48,9 @@ class SuperExposicionSeeder extends Seeder
             $contabilidad->asegurarConfiguracionContable();
 
             // 2. Usuarios administrativos y clientes
-            $consultor = $this->crearUsuario('CONSULTOR', config('finora.demo_consultor_email', 'consultora.demo@finora.test'), 'Maricel', 'Demo');
-            $colaborador = $this->crearUsuario('COLABORADOR', config('finora.demo_colaborador_email', 'colaborador.demo@finora.test'), 'Alex', 'Operaciones');
-            $this->crearUsuario('COLABORADOR', 'camila.colab@finora.test', 'Camila', 'Torrez');
+            $consultor = $this->crearUsuario('CONSULTOR', 'consultora@finora.com', 'Maricel', 'Demo');
+            $colaborador = $this->crearUsuario('COLABORADOR', 'colaborador@finora.com', 'Alex', 'Operaciones');
+            $this->crearUsuario('COLABORADOR', 'camila@finora.com', 'Camila', 'Torrez');
             $clientes = $this->crearClientes();
 
             // 3. Período contable y Balance de Apertura
@@ -80,9 +80,7 @@ class SuperExposicionSeeder extends Seeder
 
     private function crearUsuario(string $rol, string $email, string $nombre, string $apellido): Usuario
     {
-        $password = $rol === 'CONSULTOR'
-            ? (string) config('finora.demo_consultor_password', 'FinoraDemo2026!')
-            : (string) config('finora.demo_colaborador_password', 'FinoraDemo2026!');
+        $password = 'finora123';
 
         return Usuario::firstOrCreate(
             ['email' => $email],
@@ -102,15 +100,15 @@ class SuperExposicionSeeder extends Seeder
      */
     private function crearClientes(): array
     {
-        $clientePass = (string) config('finora.demo_cliente_password', 'FinoraDemo2026!');
+        $clientePass = 'finora123';
 
         $datos = [
-            ['nombre' => 'Ana', 'apellido' => 'López', 'email' => (string) config('finora.demo_cliente_email', 'ana.cliente@finora.test'), 'telefono' => '71100001', 'password' => Hash::make($clientePass), 'obs' => 'Cliente demo principal con acceso al portal (/mi-cuenta), cuotas y pedidos.'],
-            ['nombre' => 'Diego', 'apellido' => 'Salas', 'email' => 'diego.cliente@finora.test', 'telefono' => '71100002', 'password' => Hash::make($clientePass), 'obs' => 'Cliente frecuente con crédito en cuotas.'],
-            ['nombre' => 'Bruno', 'apellido' => 'Mendoza', 'email' => 'bruno.cliente@finora.test', 'telefono' => '71100003', 'password' => null, 'obs' => 'Cliente de tienda física.'],
-            ['nombre' => 'Carla', 'apellido' => 'Ríos', 'email' => 'carla.cliente@finora.test', 'telefono' => '71100004', 'password' => null, 'obs' => 'Cliente habitual de perfumería.'],
-            ['nombre' => 'Elena', 'apellido' => 'Vargas', 'email' => 'elena.cliente@finora.test', 'telefono' => '71100005', 'password' => null, 'obs' => 'Cliente con venta en borrador.'],
-            ['nombre' => 'Sofía', 'apellido' => 'Gutiérrez', 'email' => 'sofia.cliente@finora.test', 'telefono' => '71100006', 'password' => null, 'obs' => 'Cliente nueva de catálogo web.'],
+            ['nombre' => 'Ana', 'apellido' => 'López', 'email' => 'ana@finora.com', 'telefono' => '71100001', 'password' => Hash::make($clientePass), 'obs' => 'Cliente demo principal con acceso al portal (/mi-cuenta), cuotas y pedidos.'],
+            ['nombre' => 'Diego', 'apellido' => 'Salas', 'email' => 'diego@finora.com', 'telefono' => '71100002', 'password' => Hash::make($clientePass), 'obs' => 'Cliente frecuente con crédito en cuotas.'],
+            ['nombre' => 'Bruno', 'apellido' => 'Mendoza', 'email' => 'bruno@finora.com', 'telefono' => '71100003', 'password' => null, 'obs' => 'Cliente de tienda física.'],
+            ['nombre' => 'Carla', 'apellido' => 'Ríos', 'email' => 'carla@finora.com', 'telefono' => '71100004', 'password' => null, 'obs' => 'Cliente habitual de perfumería.'],
+            ['nombre' => 'Elena', 'apellido' => 'Vargas', 'email' => 'elena@finora.com', 'telefono' => '71100005', 'password' => null, 'obs' => 'Cliente con venta en borrador.'],
+            ['nombre' => 'Sofía', 'apellido' => 'Gutiérrez', 'email' => 'sofia@finora.com', 'telefono' => '71100006', 'password' => null, 'obs' => 'Cliente nueva de catálogo web.'],
         ];
 
         $clientes = [];
