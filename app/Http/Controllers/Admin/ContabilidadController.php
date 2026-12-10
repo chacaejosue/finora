@@ -776,6 +776,31 @@ class ContabilidadController extends Controller
     }
 
     /**
+     * Formulario dedicado para crear una o varias cuentas contables.
+     */
+    public function createCuenta(Request $request)
+    {
+        $cuentasPadre = CuentaContable::where('nivel', '<', 5)
+            ->where('activo', true)
+            ->orderBy('codigo')
+            ->get();
+
+        $padreSeleccionado = $request->integer('padre_id') ?: null;
+
+        return view('panel.contabilidad.plan-cuentas-crear', compact('cuentasPadre', 'padreSeleccionado'));
+    }
+
+    /**
+     * Formulario dedicado para editar una cuenta contable.
+     */
+    public function editCuenta(CuentaContable $cuenta)
+    {
+        $cuenta->loadCount(['hijos', 'detallesAsiento']);
+
+        return view('panel.contabilidad.plan-cuentas-editar', compact('cuenta'));
+    }
+
+    /**
      * Sugiere el siguiente código correlativo para una cuenta padre.
      */
     public function sugerirCodigoCuenta(CuentaContable $padre)
@@ -797,6 +822,8 @@ class ContabilidadController extends Controller
             'padre_id' => ['required', 'exists:cuentas_contables,id'],
             'codigo' => ['nullable', 'string', 'max:50', 'unique:cuentas_contables,codigo'],
             'nombre' => ['required', 'string', 'max:150'],
+            'nombres_extra' => ['nullable', 'array'],
+            'nombres_extra.*' => ['nullable', 'string', 'max:150'],
             'permite_movimiento' => ['nullable', 'boolean'],
         ]);
 
@@ -810,33 +837,136 @@ class ContabilidadController extends Controller
             return back()->withErrors(['error' => "No se pueden agregar subcuentas bajo {$padre->codigo} porque ya posee asientos contables registrados."]);
         }
 
-        $codigo = trim((string) ($validated['codigo'] ?? ''));
-        if ($codigo === '') {
-            $codigo = $this->contabilidad->sugerirSiguienteCodigo($padre);
-        }
-
         $nivel = $padre->nivel + 1;
         $permiteMovimiento = $nivel === 5 ? true : (bool) ($validated['permite_movimiento'] ?? false);
 
-        DB::transaction(function () use ($padre, $codigo, $validated, $nivel, $permiteMovimiento) {
+        $nombres = collect([$validated['nombre']])
+            ->merge($validated['nombres_extra'] ?? [])
+            ->map(fn ($n) => trim((string) $n))
+            ->filter(fn ($n) => $n !== '')
+            ->values();
+
+        $creadas = [];
+
+        DB::transaction(function () use ($padre, $validated, $nivel, $permiteMovimiento, $nombres, &$creadas) {
             if ($padre->permite_movimiento) {
                 $padre->update(['permite_movimiento' => false]);
             }
 
-            CuentaContable::create([
-                'codigo' => $codigo,
-                'nombre' => trim($validated['nombre']),
-                'nivel' => $nivel,
-                'tipo' => $padre->tipo,
-                'naturaleza' => $padre->naturaleza,
-                'padre_id' => $padre->id,
-                'permite_movimiento' => $permiteMovimiento,
-                'activo' => true,
-            ]);
+            foreach ($nombres as $idx => $nombreCuenta) {
+                $codigo = $idx === 0 ? trim((string) ($validated['codigo'] ?? '')) : '';
+                if ($codigo === '') {
+                    $codigo = $this->contabilidad->sugerirSiguienteCodigo($padre);
+                }
+
+                $cuenta = CuentaContable::create([
+                    'codigo' => $codigo,
+                    'nombre' => $nombreCuenta,
+                    'nivel' => $nivel,
+                    'tipo' => $padre->tipo,
+                    'naturaleza' => $padre->naturaleza,
+                    'padre_id' => $padre->id,
+                    'permite_movimiento' => $permiteMovimiento,
+                    'activo' => true,
+                ]);
+                $creadas[] = "{$cuenta->codigo} - {$cuenta->nombre}";
+            }
         });
 
+        $mensaje = count($creadas) === 1
+            ? "Cuenta {$creadas[0]} agregada correctamente al plan de cuentas."
+            : count($creadas) . ' cuentas agregadas correctamente al plan de cuentas.';
+
         return redirect()->route('contabilidad.plan-cuentas')
-            ->with('exito', "Cuenta {$codigo} - {$validated['nombre']} agregada correctamente al plan de cuentas.");
+            ->with('exito', $mensaje);
+    }
+
+    /**
+     * Aplica un paquete predefinido de cuentas contables según rubro.
+     */
+    public function aplicarPaqueteCuentas(Request $request)
+    {
+        $validated = $request->validate([
+            'paquete' => ['required', 'string', 'in:comercio,bancos,servicios,nomina'],
+        ]);
+
+        $paquetes = [
+            'comercio' => [
+                'titulo' => 'Comercio y Retail',
+                'cuentas' => [
+                    ['padre_codigo' => '1.1.1', 'nombre' => 'Caja Chica Sucursal'],
+                    ['padre_codigo' => '1.1.3', 'nombre' => 'Mercadería en Tránsito'],
+                    ['padre_codigo' => '6.2.1', 'nombre' => 'Material de Empaque y Bolsas'],
+                    ['padre_codigo' => '6.2.1', 'nombre' => 'Publicidad y Redes Sociales'],
+                ],
+            ],
+            'bancos' => [
+                'titulo' => 'Bancos y Pagos QR (Bolivia)',
+                'cuentas' => [
+                    ['padre_codigo' => '1.1.1', 'nombre' => 'Banco Unión M/N'],
+                    ['padre_codigo' => '1.1.1', 'nombre' => 'Banco Ganadero M/N'],
+                    ['padre_codigo' => '1.1.1', 'nombre' => 'Banco Mercantil Santa Cruz M/N'],
+                    ['padre_codigo' => '1.1.1', 'nombre' => 'Billetera Móvil / QR por Cobrar'],
+                ],
+            ],
+            'servicios' => [
+                'titulo' => 'Servicios y Consultoría',
+                'cuentas' => [
+                    ['padre_codigo' => '4.1.1', 'nombre' => 'Ingresos por Servicios y Asesorías'],
+                    ['padre_codigo' => '6.1.1', 'nombre' => 'Honorarios Profesionales'],
+                    ['padre_codigo' => '6.1.1', 'nombre' => 'Suscripciones y Software'],
+                    ['padre_codigo' => '6.1.1', 'nombre' => 'Viáticos y Movilidad'],
+                ],
+            ],
+            'nomina' => [
+                'titulo' => 'Nómina y Cargas Sociales',
+                'cuentas' => [
+                    ['padre_codigo' => '2.1.3', 'nombre' => 'Aportes CNS por Pagar (10%)'],
+                    ['padre_codigo' => '2.1.3', 'nombre' => 'Gestora Pública / AFP por Pagar'],
+                    ['padre_codigo' => '2.1.3', 'nombre' => 'Provisión Aguinaldos'],
+                    ['padre_codigo' => '6.1.1', 'nombre' => 'Cargas Sociales Patronales'],
+                ],
+            ],
+        ];
+
+        $config = $paquetes[$validated['paquete']];
+        $agregadas = 0;
+
+        DB::transaction(function () use ($config, &$agregadas) {
+            foreach ($config['cuentas'] as $item) {
+                $padre = CuentaContable::where('codigo', $item['padre_codigo'])->first();
+                if (! $padre || $padre->nivel >= 5 || $padre->detallesAsiento()->exists()) {
+                    continue;
+                }
+
+                $existe = CuentaContable::whereRaw('LOWER(nombre) = ?', [mb_strtolower($item['nombre'])])->exists();
+                if ($existe) {
+                    continue;
+                }
+
+                if ($padre->permite_movimiento) {
+                    $padre->update(['permite_movimiento' => false]);
+                }
+
+                CuentaContable::create([
+                    'codigo' => $this->contabilidad->sugerirSiguienteCodigo($padre),
+                    'nombre' => $item['nombre'],
+                    'nivel' => $padre->nivel + 1,
+                    'tipo' => $padre->tipo,
+                    'naturaleza' => $padre->naturaleza,
+                    'padre_id' => $padre->id,
+                    'permite_movimiento' => true,
+                    'activo' => true,
+                ]);
+                $agregadas++;
+            }
+        });
+
+        $msg = $agregadas > 0
+            ? "Paquete «{$config['titulo']}» aplicado: {$agregadas} cuentas agregadas."
+            : "El paquete «{$config['titulo']}» ya estaba aplicado en tu plan de cuentas.";
+
+        return redirect()->route('contabilidad.plan-cuentas')->with('exito', $msg);
     }
 
     /**

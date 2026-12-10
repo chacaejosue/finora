@@ -11,10 +11,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
@@ -26,12 +26,8 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-3">
-                <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer">
-                    <span class="material-symbols-outlined text-sm">print</span>
-                    <span>Imprimir Kardex</span>
-                </button>
-            </div>
+
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -39,9 +35,9 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
 
         @include('panel.contabilidad.header-nav', [
-            'titulo' => 'Kardex Físico-Valorado por Costo Promedio Ponderado (CPP)',
-            'subtitulo' => 'Control de inventario permanente valuado al 87% neto de compras y descarga automática en ventas.',
-            'accionBoton' => '<button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir</button>'
+            'titulo' => 'Kardex Valorado',
+            'subtitulo' => 'Control físico y valuación al Costo Promedio Ponderado (CPP).',
+            'accionBoton' => '<button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir</button>'
         ])
 
         <!-- Selector de Producto -->
@@ -58,42 +54,42 @@
                     </select>
                 </div>
                 <noscript>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Ver Kardex</button>
+                    <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-finora-cyan to-[#00b0cc] text-finora-navy shadow-xs hover:shadow-sm transition-all cursor-pointer">Ver Kardex</button>
                 </noscript>
             </form>
         </div>
 
         @if($productoSeleccionado)
             <!-- Resumen del Producto Seleccionado -->
-            <div class="bg-gradient-to-r from-slate-900 to-finora-navy rounded-2xl p-6 text-white mb-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 mb-6 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-cyan-50 text-[#007c91] border border-cyan-100">
                         Método: Costo Promedio Ponderado (CPP)
                     </span>
-                    <h2 class="text-xl font-heading font-extrabold text-white mt-2">
+                    <h2 class="text-base sm:text-lg font-heading font-extrabold text-finora-navy mt-2">
                         [{{ $productoSeleccionado->codigo }}] {{ $productoSeleccionado->nombre }}
                     </h2>
-                    <p class="text-xs text-slate-300 mt-0.5">
-                        Categoría: {{ $productoSeleccionado->categoria?->nombre ?? 'General' }} • Precio Venta Actual: Bs {{ number_format($productoSeleccionado->precio_venta_actual, 2) }}
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Categoría: {{ $productoSeleccionado->categoria?->nombre ?? 'General' }} · Precio Venta: Bs {{ number_format($productoSeleccionado->precio_venta_actual, 2) }}
                     </p>
                 </div>
 
-                <div class="flex items-center gap-4">
-                    <div class="bg-white/10 px-4 py-2.5 rounded-xl border border-white/10 text-right">
-                        <div class="text-[10px] uppercase font-bold text-slate-300">Stock Físico Actual</div>
-                        <div class="text-xl font-mono font-extrabold text-cyan-300">
-                            {{ $saldoFisicoActual }} <span class="text-xs font-normal">und</span>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="bg-slate-50/80 px-4 py-2.5 rounded-2xl border border-slate-100 text-right">
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Stock Actual</div>
+                        <div class="text-base font-mono font-extrabold text-[#008da2]">
+                            {{ $saldoFisicoActual }} <span class="text-[11px] font-sans font-semibold text-slate-500">und</span>
                         </div>
                     </div>
-                    <div class="bg-white/10 px-4 py-2.5 rounded-xl border border-white/10 text-right">
-                        <div class="text-[10px] uppercase font-bold text-slate-300">CPP Vigente</div>
-                        <div class="text-xl font-mono font-extrabold text-emerald-300">
+                    <div class="bg-slate-50/80 px-4 py-2.5 rounded-2xl border border-slate-100 text-right">
+                        <div class="text-[10px] uppercase font-bold text-slate-400">CPP Vigente</div>
+                        <div class="text-base font-mono font-extrabold text-emerald-600">
                             Bs {{ number_format($productoSeleccionado->costo_promedio, 2) }}
                         </div>
                     </div>
-                    <div class="bg-white/10 px-4 py-2.5 rounded-xl border border-white/10 text-right">
-                        <div class="text-[10px] uppercase font-bold text-slate-300">Valor en Almacén</div>
-                        <div class="text-xl font-mono font-extrabold text-amber-300">
+                    <div class="bg-slate-50/80 px-4 py-2.5 rounded-2xl border border-slate-100 text-right">
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Valor Almacén</div>
+                        <div class="text-base font-mono font-extrabold text-amber-600">
                             Bs {{ number_format($saldoValoradoActual, 2) }}
                         </div>
                     </div>

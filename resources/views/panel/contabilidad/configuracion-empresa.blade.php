@@ -38,31 +38,33 @@
         .anim-bg-clear { animation: fadeWhiteBg 3s ease-in-out infinite; }
     </style>
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased flex flex-col min-h-screen">
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
                 <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
                     <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
                 </div>
                 <div class="flex flex-col">
                     <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
-                    <span class="text-[10px] font-medium text-finora-subtle -mt-1 tracking-wide">Configuración de Empresa y Firmas</span>
+                    <span class="text-[10px] font-medium text-finora-subtle -mt-1 tracking-wide">Configuración de Empresa</span>
                 </div>
             </a>
-            <a href="{{ route('contabilidad.estados-financieros') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
-                <span class="material-symbols-outlined text-sm">description</span>
-                Ver en Estados Financieros
-            </a>
+
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
-        @include('panel.contabilidad.header-nav', [
-            'titulo' => 'Configuración de Empresa y Firmas Digitales',
-            'subtitulo' => 'Personaliza los datos legales (NIT, razón social, tipo societario) y sube firmas en papel blanco con transparencia automática.'
-        ])
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="font-heading text-2xl font-extrabold text-[#0e1b2e]">Configuración de Empresa</h1>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Datos legales de tu empresa y firmas oficiales para reportes.
+                </p>
+            </div>
+        </div>
 
         @if(session('exito'))
             <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-emerald-800 flex items-center gap-2">
@@ -76,124 +78,128 @@
             </div>
         @endif
 
-        <form id="formConfigEmpresa" action="{{ route('contabilidad.configuracion-empresa.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <form id="formConfigEmpresa" action="{{ route('contabilidad.configuracion-empresa.update') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
 
-            <!-- Datos Legales de la Empresa -->
-            <section class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs">
-                <h3 class="font-heading font-extrabold text-sm text-finora-navy mb-4">1. Datos Legales de la Empresa (Bolivia)</h3>
+            <!-- Datos de la Empresa -->
+            <section class="bg-white rounded-3xl border border-slate-100 p-6 shadow-soft space-y-4">
+                <h2 class="font-heading font-bold text-xs uppercase tracking-wider text-slate-400">Datos de la Empresa</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Tipo Societario</label>
-                        <select name="tipo_empresa" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-finora-blue outline-none">
-                            <option value="UNIPERSONAL" @selected($empresaConfig['tipo'] === 'UNIPERSONAL')>Empresa Unipersonal</option>
-                            <option value="SRL" @selected($empresaConfig['tipo'] === 'SRL')>Sociedad de Resp. Ltda. (S.R.L.)</option>
-                            <option value="SA" @selected($empresaConfig['tipo'] === 'SA')>Sociedad Anónima (S.A.)</option>
+                        <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Tipo de Empresa</label>
+                        <select name="tipo_empresa" class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-semibold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                            <option value="UNIPERSONAL" @selected($empresaConfig['tipo'] === 'UNIPERSONAL')>Unipersonal</option>
+                            <option value="SRL" @selected($empresaConfig['tipo'] === 'SRL')>S.R.L.</option>
+                            <option value="SA" @selected($empresaConfig['tipo'] === 'SA')>S.A.</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Razón Social</label>
-                        <input type="text" name="razon_social" value="{{ old('razon_social', $empresaConfig['razon_social']) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 focus:border-finora-blue outline-none"/>
+                        <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Razón Social</label>
+                        <input type="text" name="razon_social" value="{{ old('razon_social', $empresaConfig['razon_social']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">NIT</label>
-                        <input type="text" name="nit" value="{{ old('nit', $empresaConfig['nit']) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold text-slate-700 focus:border-finora-blue outline-none"/>
+                        <label class="block text-xs font-bold text-[#0e1b2e] mb-1">NIT</label>
+                        <input type="text" name="nit" value="{{ old('nit', $empresaConfig['nit']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-mono font-bold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Ciudad / País</label>
-                        <input type="text" name="ciudad" value="{{ old('ciudad', $empresaConfig['ciudad']) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 focus:border-finora-blue outline-none"/>
+                        <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Ciudad / País</label>
+                        <input type="text" name="ciudad" value="{{ old('ciudad', $empresaConfig['ciudad']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
                     </div>
                 </div>
             </section>
 
-            <!-- Firmas Oficiales con Procesador Canvas -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Firmas Oficiales -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 @foreach([
-                    ['prefijo' => 'contador', 'titulo' => '2. Firma del Asesor Contable', 'nombre' => $empresaConfig['contador_nombre'], 'cargo' => $empresaConfig['contador_cargo'], 'url' => $empresaConfig['contador_firma_url'], 'personalizada' => $empresaConfig['contador_firma_personalizada']],
-                    ['prefijo' => 'propietario', 'titulo' => '3. Firma de Propietario / Representante Legal', 'nombre' => $empresaConfig['propietario_nombre'], 'cargo' => $empresaConfig['propietario_cargo'], 'url' => $empresaConfig['propietario_firma_url'], 'personalizada' => $empresaConfig['propietario_firma_personalizada']],
+                    ['prefijo' => 'contador', 'titulo' => 'Firma del Asesor Contable', 'nombre' => $empresaConfig['contador_nombre'], 'cargo' => $empresaConfig['contador_cargo'], 'url' => $empresaConfig['contador_firma_url'], 'personalizada' => $empresaConfig['contador_firma_personalizada']],
+                    ['prefijo' => 'propietario', 'titulo' => 'Firma del Propietario / Representante', 'nombre' => $empresaConfig['propietario_nombre'], 'cargo' => $empresaConfig['propietario_cargo'], 'url' => $empresaConfig['propietario_firma_url'], 'personalizada' => $empresaConfig['propietario_firma_personalizada']],
                 ] as $bloque)
                     @php $p = $bloque['prefijo']; @endphp
-                    <section class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-heading font-extrabold text-sm text-finora-navy">{{ $bloque['titulo'] }}</h3>
+                    <section class="bg-white rounded-3xl border border-slate-100 p-5 sm:p-6 shadow-soft space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-heading font-bold text-xs uppercase tracking-wider text-slate-400">{{ $bloque['titulo'] }}</h3>
                             @if($bloque['personalizada'])
                                 <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 cursor-pointer">
                                     <input type="checkbox" name="eliminar_firma_{{ $p }}" value="1" class="rounded border-rose-300 text-rose-600"/>
-                                    Restaurar firma por defecto
+                                    <span>Restaurar</span>
                                 </label>
                             @endif
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Nombre Completo</label>
-                                <input type="text" name="{{ $p }}_nombre" value="{{ old($p.'_nombre', $bloque['nombre']) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 focus:border-finora-blue outline-none"/>
+                                <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Nombre completo</label>
+                                <input type="text" name="{{ $p }}_nombre" value="{{ old($p.'_nombre', $bloque['nombre']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Cargo / Matrícula</label>
-                                <input type="text" name="{{ $p }}_cargo" value="{{ old($p.'_cargo', $bloque['cargo']) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 focus:border-finora-blue outline-none"/>
+                                <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Cargo / Matrícula</label>
+                                <input type="text" name="{{ $p }}_cargo" value="{{ old($p.'_cargo', $bloque['cargo']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
                             </div>
                         </div>
 
-                        <div class="rounded-2xl border border-slate-200 p-4 checkerboard flex flex-col items-center justify-center min-h-32">
-                            <button type="button" onclick="abrirModalFirma('{{ $p }}')" class="group relative flex min-h-24 w-full items-center justify-center rounded-2xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-finora-blue focus:ring-offset-2" title="Clic para subir o cambiar la firma">
-                                <img id="preview_{{ $p }}" src="{{ $bloque['url'] }}" alt="Firma {{ $p }}. Clic para subir o cambiar" class="max-h-24 w-auto object-contain transition-transform group-hover:scale-105"/>
+                        <div class="rounded-2xl border border-slate-200/80 p-3 checkerboard flex flex-col items-center justify-center min-h-28 gap-2">
+                            <button type="button" onclick="abrirModalFirma('{{ $p }}')" class="group relative flex min-h-16 w-full items-center justify-center rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#00c1de]" title="Clic para subir o cambiar la firma">
+                                <img id="preview_{{ $p }}" src="{{ $bloque['url'] }}" alt="Firma {{ $p }}" class="max-h-16 w-auto object-contain transition-transform group-hover:scale-105"/>
+                            </button>
+                            <button type="button" onclick="abrirModalFirma('{{ $p }}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-slate-200 text-[11px] font-bold text-[#0e1b2e] hover:border-[#00c1de] hover:text-[#008da2] shadow-2xs transition-colors cursor-pointer">
+                                <span class="material-symbols-outlined text-sm">upload</span>
+                                <span>Cambiar firma</span>
                             </button>
                         </div>
 
-                        <div class="space-y-2">
-                            <label class="block text-xs font-bold text-slate-700">Subir Imagen de Firma (JPG / PNG / WebP)</label>
-                            <input id="input_{{ $p }}" type="file" name="{{ $p }}_firma" accept="image/png,image/jpeg,image/webp" onchange="cargarFirmaCanvas('{{ $p }}', this)" class="hidden"/>
-                            <div id="controles_{{ $p }}" class="hidden pt-2 space-y-1">
-                                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
-                                    <span>Sensibilidad de fondo blanco (Umbral)</span>
-                                    <span id="umbralVal_{{ $p }}" class="font-mono text-finora-blue">205</span>
-                                </div>
-                                <input id="umbral_{{ $p }}" type="range" min="120" max="250" value="205" oninput="reprocesarFirma('{{ $p }}')" class="w-full accent-finora-blue cursor-pointer"/>
+                        <input id="input_{{ $p }}" type="file" name="{{ $p }}_firma" accept="image/png,image/jpeg,image/webp" onchange="cargarFirmaCanvas('{{ $p }}', this)" class="hidden"/>
+                        <div id="controles_{{ $p }}" class="hidden space-y-1">
+                            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                                <span>Umbral fondo blanco</span>
+                                <span id="umbralVal_{{ $p }}" class="font-mono text-[#008da2]">205</span>
                             </div>
+                            <input id="umbral_{{ $p }}" type="range" min="120" max="250" value="205" oninput="reprocesarFirma('{{ $p }}')" class="w-full accent-[#00c1de] cursor-pointer"/>
                         </div>
                     </section>
                 @endforeach
             </div>
 
             <div class="flex justify-end">
-                <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-xs font-extrabold bg-finora-blue text-white hover:bg-blue-700 shadow-md transition-all cursor-pointer">
-                    <span class="material-symbols-outlined text-base">save</span>
-                    Guardar Configuración y Firmas
+                <button type="submit" class="btn-bounce inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold bg-[#00c1de] hover:bg-[#00a3bd] text-white shadow-sm transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px]">save</span>
+                    <span>Guardar Configuración</span>
                 </button>
             </div>
         </form>
 
-    <div id="modalFirma" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="modalFirmaTitulo">
-        <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-3 shadow-2xl sm:p-5">
+    <div id="modalFirma" data-finora-modal-portal="1" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="modalFirmaTitulo">
+        <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-4 shadow-2xl sm:p-6">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-finora-blue">Carga de firma</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#008da2]">Carga de firma</p>
                     <h2 id="modalFirmaTitulo" class="mt-1 font-heading text-lg font-extrabold text-finora-navy">Subir firma</h2>
                     <p class="mt-1 text-xs text-slate-500">Usa únicamente una firma sobre papel blanco limpio.</p>
                 </div>
+                <button type="button" onclick="cerrarModalFirma()" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
             </div>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
-                    <span class="material-symbols-outlined text-4xl text-finora-blue">draw</span>
-                    <p class="mt-2 text-xs font-extrabold text-finora-navy">1. Firma</p>
-                    <p class="mt-1 text-[11px] text-slate-600">Firma con tinta oscura sobre una hoja blanca.</p>
+                    <span class="material-symbols-outlined text-3xl text-[#00a3bd]">draw</span>
+                    <p class="mt-1.5 text-xs font-extrabold text-finora-navy">1. Firma</p>
+                    <p class="mt-0.5 text-[11px] text-slate-600">Tinta oscura sobre hoja blanca.</p>
                 </div>
                 <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
-                    <span class="material-symbols-outlined text-4xl text-finora-blue">photo_camera</span>
-                    <p class="mt-2 text-xs font-extrabold text-finora-navy">2. Fotografía</p>
-                    <p class="mt-1 text-[11px] text-slate-600">Toma la foto desde arriba y con buena iluminación.</p>
+                    <span class="material-symbols-outlined text-3xl text-[#00a3bd]">photo_camera</span>
+                    <p class="mt-1.5 text-xs font-extrabold text-finora-navy">2. Fotografía</p>
+                    <p class="mt-0.5 text-[11px] text-slate-600">Desde arriba y bien iluminada.</p>
                 </div>
                 <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
-                    <span class="material-symbols-outlined text-4xl text-finora-blue">upload</span>
-                    <p class="mt-2 text-xs font-extrabold text-finora-navy">3. Sube</p>
-                    <p class="mt-1 text-[11px] text-slate-600">Selecciona o arrastra la imagen aquí.</p>
+                    <span class="material-symbols-outlined text-3xl text-[#00a3bd]">upload</span>
+                    <p class="mt-1.5 text-xs font-extrabold text-finora-navy">3. Sube</p>
+                    <p class="mt-0.5 text-[11px] text-slate-600">Selecciona o arrastra aquí.</p>
                 </div>
             </div>
-            <div id="zonaArrastreFirma" class="mt-4 rounded-2xl border-2 border-dashed border-cyan-300 bg-cyan-50/40 p-4 text-center transition-colors hover:bg-cyan-50">
-                <span class="material-symbols-outlined text-5xl text-finora-blue">cloud_upload</span>
+            <div id="zonaArrastreFirma" class="mt-4 rounded-2xl border-2 border-dashed border-cyan-300 bg-cyan-50/40 p-5 text-center transition-colors hover:bg-cyan-50">
+                <span class="material-symbols-outlined text-4xl text-[#00a3bd]">cloud_upload</span>
                 <p class="mt-2 text-sm font-extrabold text-finora-navy">Arrastra tu firma aquí</p>
                 <p class="mt-1 text-xs text-slate-500">o selecciona una imagen desde tu dispositivo</p>
-                <button type="button" onclick="document.getElementById('modalFirmaInput').click()" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-finora-blue px-4 py-2.5 text-xs font-extrabold text-white hover:bg-blue-700">
+                <button type="button" onclick="document.getElementById('modalFirmaInput').click()" class="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#00c1de] to-[#00b0cc] px-5 py-2.5 text-xs font-extrabold text-finora-navy shadow-sm hover:shadow-md cursor-pointer">
                     <span class="material-symbols-outlined text-base">folder_open</span> Seleccionar imagen
                 </button>
                 <input id="modalFirmaInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"/>
@@ -201,7 +207,7 @@
             </div>
             <div id="modalFirmaEstado" class="mt-3 hidden rounded-xl px-3 py-2 text-xs font-semibold"></div>
             <div class="mt-4 flex justify-end gap-2">
-                <button type="button" onclick="cerrarModalFirma()" class="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cerrar</button>
+                <button type="button" onclick="cerrarModalFirma()" class="rounded-full px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cerrar</button>
             </div>
         </div>
     </div>
@@ -346,19 +352,21 @@
             }, 'image/png');
         }
 
-        document.getElementById('modalFirmaInput').addEventListener('change', function () {
+        document.getElementById('modalFirmaInput')?.addEventListener('change', function () {
             procesarArchivoModal(this.files[0]);
         });
-        const zonaArrastreFirma = document.getElementById('zonaArrastreFirma');
-        ['dragenter', 'dragover'].forEach(eventName => zonaArrastreFirma.addEventListener(eventName, event => {
-            event.preventDefault();
-            zonaArrastreFirma.classList.add('bg-cyan-100');
-        }));
-        ['dragleave', 'drop'].forEach(eventName => zonaArrastreFirma.addEventListener(eventName, event => {
-            event.preventDefault();
-            zonaArrastreFirma.classList.remove('bg-cyan-100');
-        }));
-        zonaArrastreFirma.addEventListener('drop', event => procesarArchivoModal(event.dataTransfer.files[0]));
+        var zonaArrastreFirma = document.getElementById('zonaArrastreFirma');
+        if (zonaArrastreFirma) {
+            ['dragenter', 'dragover'].forEach(eventName => zonaArrastreFirma.addEventListener(eventName, event => {
+                event.preventDefault();
+                zonaArrastreFirma.classList.add('bg-cyan-100');
+            }));
+            ['dragleave', 'drop'].forEach(eventName => zonaArrastreFirma.addEventListener(eventName, event => {
+                event.preventDefault();
+                zonaArrastreFirma.classList.remove('bg-cyan-100');
+            }));
+            zonaArrastreFirma.addEventListener('drop', event => procesarArchivoModal(event.dataTransfer.files[0]));
+        }
         if (!window._finoraEmpresaEscBound) {
             window._finoraEmpresaEscBound = true;
             document.addEventListener('keydown', event => {

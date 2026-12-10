@@ -11,27 +11,20 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
-                    <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
-                        <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform"/>
-                    </div>
-                    <div class="flex flex-col">
-                        <span class="font-heading text-xl font-extrabold tracking-tight text-finora-navy">Finora</span>
-                        <span class="text-[10px] font-medium text-finora-subtle -mt-1 tracking-wide">Libro Mayor General</span>
-                    </div>
-                </a>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('contabilidad.libro-diario') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-finora-navy hover:bg-slate-100 transition-colors">
-                    <span class="material-symbols-outlined text-sm">menu_book</span>
-                    <span>Libro Diario</span>
-                </a>
-            </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+            <a class="inline-flex items-center gap-3 group" href="{{ route('panel.index') }}">
+                <div class="relative w-8 h-8 flex items-center justify-center shrink-0">
+                    <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-7 w-auto object-contain group-hover:scale-105 transition-transform"/>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-heading text-lg font-extrabold tracking-tight text-finora-navy leading-tight">Finora</span>
+                    <span class="text-[10px] font-medium text-finora-subtle -mt-0.5 tracking-wide">Libro Mayor</span>
+                </div>
+            </a>
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -39,9 +32,9 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
 
         @include('panel.contabilidad.header-nav', [
-            'titulo' => 'Libro Mayor General (Cuentas en T)',
-            'subtitulo' => 'Desglose cronológico de pases del Libro Diario con saldo progresivo según naturaleza deudora o acreedora.',
-            'accionBoton' => '<button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir Mayor</button>'
+            'titulo' => 'Libro Mayor',
+            'subtitulo' => 'Movimientos y saldos acumulados por cuenta contable.',
+            'accionBoton' => '<button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir</button>'
         ])
 
         <!-- Selector de Cuenta y Filtros -->
@@ -68,7 +61,7 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">Fecha Hasta</label>
                         <input type="date" name="fecha_hasta" value="{{ request('fecha_hasta') }}" class="w-full text-xs px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-finora-blue"/>
                     </div>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors h-9">
+                    <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-finora-cyan to-[#00b0cc] text-finora-navy shadow-xs hover:shadow-sm transition-all h-9 cursor-pointer">
                         Filtrar
                     </button>
                 </div>
@@ -77,25 +70,25 @@
 
         @if($cuentaSeleccionada)
             <!-- Ficha Técnica de la Cuenta Seleccionada -->
-            <div class="bg-gradient-to-r from-slate-900 to-finora-navy rounded-2xl p-6 text-white mb-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 mb-6 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-white/20 text-cyan-300">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-cyan-50 text-[#007c91] border border-cyan-100">
                             {{ $cuentaSeleccionada->tipo }}
                         </span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-white/10 text-slate-300">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-slate-100 text-slate-600">
                             Naturaleza: {{ $cuentaSeleccionada->naturaleza }}
                         </span>
-                        <span class="text-xs text-slate-400">Nivel {{ $cuentaSeleccionada->nivel }}</span>
+                        <span class="text-[11px] text-slate-400">Nivel {{ $cuentaSeleccionada->nivel }}</span>
                     </div>
-                    <h2 class="text-xl font-heading font-extrabold text-white">
-                        <span class="font-mono text-cyan-400">{{ $cuentaSeleccionada->codigo }}</span> • {{ $cuentaSeleccionada->nombre }}
+                    <h2 class="text-base sm:text-lg font-heading font-extrabold text-finora-navy">
+                        <span class="font-mono text-[#008da2]">{{ $cuentaSeleccionada->codigo }}</span> · {{ $cuentaSeleccionada->nombre }}
                     </h2>
                 </div>
 
-                <div class="text-right bg-white/10 px-5 py-3 rounded-xl border border-white/10">
-                    <div class="text-[10px] uppercase font-bold tracking-wider text-slate-300">Saldo Final Actual</div>
-                    <div class="text-2xl font-mono font-extrabold {{ $saldoFinal >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">
+                <div class="text-right bg-slate-50/80 px-4 py-2.5 rounded-2xl border border-slate-100">
+                    <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Saldo Final Actual</div>
+                    <div class="text-lg font-mono font-extrabold {{ $saldoFinal >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
                         Bs {{ number_format($saldoFinal, 2) }}
                     </div>
                     <div class="text-[10px] text-slate-400">

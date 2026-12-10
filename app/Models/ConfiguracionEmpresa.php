@@ -38,11 +38,11 @@ class ConfiguracionEmpresa extends Model
         return [
             'tipo' => $tipo,
             'es_unipersonal' => $esUnipersonal,
-            'razon_social' => $registro?->razon_social ?: (string) config('finora.empresa_nombre', 'Natura Cosméticos Bolivia'),
+            'razon_social' => $registro?->razon_social ?: (string) config('finora.empresa_nombre', 'Finora Comercial'),
             'nit' => $registro?->nit ?: (string) config('finora.empresa_nit', '1234567890'),
             'ciudad' => $registro?->ciudad ?: (string) config('finora.empresa_ciudad', 'Camiri - Bolivia'),
             'propietario_nombre' => $registro?->propietario_nombre ?: (string) config('finora.empresa_propietario', 'Lic. María'),
-            'propietario_cargo' => $registro?->propietario_cargo ?: (string) config('finora.empresa_cargo', 'Propietaria • Consultora Natura'),
+            'propietario_cargo' => $registro?->propietario_cargo ?: (string) config('finora.empresa_cargo', 'Propietaria / Titular'),
             'propietario_firma_url' => $propFirmaPath ? Storage::url($propFirmaPath) : asset('images/firmas/firma-maria.svg'),
             'propietario_firma_personalizada' => (bool) $propFirmaPath,
             'contador_nombre' => $registro?->contador_nombre ?: 'Lic. Carlos Morales',

@@ -11,9 +11,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased flex flex-col min-h-screen">
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
                 <img src="{{ asset('images/branding/finora-isotipo.svg') }}" alt="Finora" class="h-9 w-auto object-contain"/>
                 <div class="flex flex-col">
@@ -21,14 +21,16 @@
                     <span class="text-[10px] font-medium text-finora-subtle -mt-1">Períodos Contables</span>
                 </div>
             </a>
+        
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
         @include('panel.contabilidad.header-nav', [
-            'titulo' => 'Períodos Contables (Gestión ' . $anio . ')',
-            'subtitulo' => 'Control mensual de apertura y cierre (12 meses). En un mes cerrado no se pueden registrar ni anular asientos.'
+            'titulo' => 'Períodos Contables (' . $anio . ')',
+            'subtitulo' => 'Apertura y cierre mensual; los meses cerrados bloquean nuevos asientos.'
         ])
 
         @if(session('exito'))
@@ -38,7 +40,7 @@
         <form method="GET" action="{{ route('contabilidad.periodos') }}" class="flex items-center gap-2">
             <label class="text-xs font-bold text-slate-600">Gestión:</label>
             <input type="number" name="anio" value="{{ $anio }}" min="2020" max="2100" class="w-28 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono font-bold"/>
-            <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-finora-blue text-white cursor-pointer">Cambiar Año</button>
+            <button type="submit" class="px-4 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-finora-cyan to-[#00b0cc] text-finora-navy shadow-xs hover:shadow-sm cursor-pointer">Cambiar Año</button>
         </form>
 
         @php

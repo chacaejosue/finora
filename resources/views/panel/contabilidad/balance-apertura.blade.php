@@ -11,10 +11,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-finora-cyan selection:text-finora-navy flex flex-col min-h-screen">
 
     <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <a class="inline-flex items-center gap-3.5 group" href="{{ route('panel.index') }}">
                     <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
@@ -26,12 +26,8 @@
                     </div>
                 </a>
             </div>
-            <div class="flex items-center gap-2.5">
-                <button type="button" onclick="abrirModalApertura()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-sm transition-all cursor-pointer">
-                    <span class="material-symbols-outlined text-sm">edit_note</span>
-                    <span>{{ $asientoApertura ? 'Modificar / Nueva Apertura' : 'Registrar Balance de Apertura' }}</span>
-                </button>
-            </div>
+
+            @include('partials.panel-header-actions')
         </div>
     </header>
     @include('partials.panel-nav')
@@ -58,9 +54,9 @@
         @endif
 
         @include('panel.contabilidad.header-nav', [
-            'titulo' => 'Balance de Apertura e Inicio de Actividades',
-            'subtitulo' => 'Estado de Situación Patrimonial inicial bajo Norma Contable N.° 1 y legislación comercial boliviana.',
-            'accionBoton' => '<button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir Reporte</button>'
+            'titulo' => 'Balance de Apertura',
+            'subtitulo' => 'Estado patrimonial inicial bajo Norma Contable N.° 1.',
+            'accionBoton' => '<button type="button" onclick="abrirModalApertura()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#00c1de] hover:bg-[#00a3bd] text-white shadow-sm transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">edit_note</span><span>' . ($asientoApertura ? 'Modificar Apertura' : 'Registrar Balance de Apertura') . '</span></button><button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir</button>'
         ])
 
         @if($asientoApertura)
@@ -279,34 +275,35 @@
                 </div>
             </div>
         @else
-            <!-- Estado Inicial Sin Apertura -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-2xl mx-auto shadow-xs">
-                <div class="w-16 h-16 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-4">
-                    <span class="material-symbols-outlined text-3xl">flag</span>
+            <!-- Estado Inicial Sin Apertura (Minimalista) -->
+            <div class="bg-white rounded-3xl border border-slate-100 p-8 sm:p-10 text-center max-w-lg mx-auto shadow-soft space-y-5">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-[#00a3bd] flex items-center justify-center mx-auto">
+                    <span class="material-symbols-outlined text-2xl">flag</span>
                 </div>
-                <h2 class="text-xl font-heading font-extrabold text-finora-navy">No se ha registrado un Balance de Apertura</h2>
-                <p class="text-xs text-slate-500 mt-2 max-w-md mx-auto">
-                    El Balance de Apertura es el punto de partida legal del ciclo contable comercial en Bolivia. Permite declarar los aportes iniciales de caja, inventario, muebles o pasivos con su contrapartida en {{ $empresaConfig['nombre_cuenta_capital'] }}.
-                </p>
+                <div>
+                    <h2 class="text-lg font-heading font-extrabold text-[#0e1b2e]">Sin Balance de Apertura</h2>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Declara el capital inicial de tu negocio (caja, inventario y aportes).
+                    </p>
+                </div>
 
-                <!-- Resumen actual de empresa + acceso directo antes de generar la apertura -->
-                <div class="mt-5 mx-auto max-w-lg rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left">
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 flex items-center justify-between gap-3 text-left">
                     <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Empresa configurada</p>
-                        <p class="text-xs font-bold text-finora-navy truncate">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Empresa</p>
+                        <p class="text-xs font-bold text-[#0e1b2e] truncate">
                             {{ $empresaConfig['razon_social'] }} · {{ $empresaConfig['es_unipersonal'] ? 'Unipersonal' : $empresaConfig['tipo'] }} · NIT {{ $empresaConfig['nit'] }}
                         </p>
                     </div>
-                    <a href="{{ route('contabilidad.configuracion-empresa') }}" class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-finora-blue hover:underline">
+                    <a href="{{ route('contabilidad.configuracion-empresa') }}" class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-[#008da2] hover:underline">
                         <span class="material-symbols-outlined text-sm">tune</span>
-                        <span>Configurar Empresa y Firmas</span>
+                        <span>Configurar</span>
                     </a>
                 </div>
 
-                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    <button type="button" onclick="abrirModalApertura()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-md transition-all cursor-pointer">
-                        <span class="material-symbols-outlined text-sm">edit_calendar</span>
-                        <span>Registrar Balance de Apertura Inicial</span>
+                <div>
+                    <button type="button" onclick="abrirModalApertura()" class="btn-bounce inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold bg-[#00c1de] hover:bg-[#00a3bd] text-white shadow-sm transition-all cursor-pointer">
+                        <span class="material-symbols-outlined text-sm">edit_note</span>
+                        <span>Registrar Balance de Apertura</span>
                     </button>
                 </div>
             </div>
@@ -528,28 +525,20 @@
 
     <!-- Plantilla HTML oculta para nuevas filas adicionales -->
     <template id="tplFilaAdicional">
-        <div class="fila-adicional flex items-center gap-2 bg-slate-50/80 p-2.5 rounded-xl border border-slate-200">
-            <div class="flex-1 min-w-[200px]">
-                <select name="partidas[__INDEX__][cuenta_contable_id]" onchange="calcularCapitalSocial()" class="select-cuenta-adicional w-full text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-finora-blue bg-white">
-                    <optgroup label="Activos Iniciales (Bienes e Inventarios)">
-                        @foreach($cuentasActivoRestantes as $cta)
-                            <option value="{{ $cta->id }}" data-tipo="ACTIVO">
-                                {{ $cta->codigo }} - {{ $cta->nombre }}
-                            </option>
-                        @endforeach
-                    </optgroup>
-                    <optgroup label="Pasivos Iniciales (Deudas / Obligaciones)">
-                        @foreach($cuentasPasivo as $cta)
-                            <option value="{{ $cta->id }}" data-tipo="PASIVO">
-                                {{ $cta->codigo }} - {{ $cta->nombre }}
-                            </option>
-                        @endforeach
-                    </optgroup>
-                </select>
+        <div class="fila-adicional flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-50/80 p-2.5 rounded-xl border border-slate-200">
+            <div class="w-full sm:w-auto sm:flex-1 min-w-[180px] relative picker-apertura-wrap">
+                <input type="hidden" name="partidas[__INDEX__][cuenta_contable_id]" value="" data-tipo="ACTIVO" class="select-cuenta-adicional"/>
+                <div class="relative">
+                    <span class="material-symbols-outlined text-sm text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                    <input type="text" autocomplete="off" placeholder="Buscar cuenta (activo o pasivo)..."
+                           onfocus="abrirPickerApertura(this)" oninput="filtrarPickerApertura(this)"
+                           class="input-apertura-search w-full text-xs font-semibold pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-finora-cyan bg-white"/>
+                </div>
+                <div class="dropdown-apertura hidden absolute z-50 left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-xl bg-white border border-slate-200 shadow-xl divide-y divide-slate-100"></div>
             </div>
             <div class="w-36 relative">
                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">Bs</span>
-                <input type="number" step="0.01" min="0" name="partidas[__INDEX__][monto]" value="0.00" oninput="calcularCapitalSocial()" class="input-monto-adicional w-full text-xs font-mono font-bold text-slate-800 pl-8 pr-2 py-1.5 rounded-lg bg-white border border-slate-200 focus:outline-none focus:border-finora-blue text-right"/>
+                <input type="number" step="0.01" min="0" name="partidas[__INDEX__][monto]" value="0.00" oninput="calcularCapitalSocial()" class="input-monto-adicional w-full text-xs font-mono font-bold text-slate-800 pl-8 pr-2 py-1.5 rounded-lg bg-white border border-slate-200 focus:outline-none focus:border-finora-cyan text-right"/>
             </div>
             <button type="button" onclick="eliminarFilaAdicional(this)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer" title="Quitar partida">
                 <span class="material-symbols-outlined text-base">delete</span>
@@ -557,7 +546,60 @@
         </div>
     </template>
 
+    @php
+        $cuentasAperturaJson = $cuentasActivoRestantes
+            ->map(fn($c) => ['id' => $c->id, 'codigo' => $c->codigo, 'nombre' => $c->nombre, 'tipo' => 'ACTIVO'])
+            ->merge($cuentasPasivo->map(fn($c) => ['id' => $c->id, 'codigo' => $c->codigo, 'nombre' => $c->nombre, 'tipo' => 'PASIVO']))
+            ->values();
+    @endphp
     <script>
+        var cuentasAperturaDisponibles = @json($cuentasAperturaJson);
+
+        function normTextoApertura(t) {
+            return (t || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function abrirPickerApertura(inputEl) {
+            document.querySelectorAll('.dropdown-apertura').forEach(d => d.classList.add('hidden'));
+            filtrarPickerApertura(inputEl, true);
+        }
+
+        function filtrarPickerApertura(inputEl, mostrarTodo = false) {
+            const wrap = inputEl.closest('.picker-apertura-wrap');
+            const box = wrap.querySelector('.dropdown-apertura');
+            const q = mostrarTodo ? '' : normTextoApertura(inputEl.value.trim());
+            const matches = cuentasAperturaDisponibles.filter(c => !q || normTextoApertura(`${c.codigo} ${c.nombre} ${c.tipo}`).includes(q)).slice(0, 25);
+
+            if (matches.length === 0) {
+                box.innerHTML = '<div class="px-3 py-2 text-xs text-slate-400">Sin cuentas coincidentes</div>';
+            } else {
+                box.innerHTML = matches.map(c => `
+                    <button type="button" onmousedown="seleccionarCuentaApertura(this, ${c.id}, '${c.tipo}', '${c.codigo} — ${c.nombre.replace(/'/g, "\\'")}')"
+                            class="w-full text-left px-3 py-2 hover:bg-cyan-50/70 transition-colors flex items-center justify-between gap-2 text-xs cursor-pointer">
+                        <span class="truncate"><strong class="font-mono text-finora-navy">${c.codigo}</strong> — ${c.nombre}</span>
+                        <span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded ${c.tipo === 'PASIVO' ? 'bg-rose-50 text-rose-700' : 'bg-cyan-50 text-[#008da2]'}">${c.tipo}</span>
+                    </button>
+                `).join('');
+            }
+            box.classList.remove('hidden');
+        }
+
+        function seleccionarCuentaApertura(btn, id, tipo, label) {
+            const wrap = btn.closest('.picker-apertura-wrap');
+            const hidden = wrap.querySelector('.select-cuenta-adicional');
+            hidden.value = id;
+            hidden.setAttribute('data-tipo', tipo);
+            wrap.querySelector('.input-apertura-search').value = label;
+            wrap.querySelector('.dropdown-apertura').classList.add('hidden');
+            calcularCapitalSocial();
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.picker-apertura-wrap')) {
+                document.querySelectorAll('.dropdown-apertura').forEach(d => d.classList.add('hidden'));
+            }
+        });
+
         var indicePartida = 2;
         var firmaBalanceTipo = null;
 
@@ -855,7 +897,7 @@
                 const select = fila.querySelector('.select-cuenta-adicional');
                 const input = fila.querySelector('.input-monto-adicional');
                 const monto = parseFloat(input?.value) || 0;
-                const tipo = select?.options[select.selectedIndex]?.getAttribute('data-tipo');
+                const tipo = select?.getAttribute('data-tipo') || select?.options?.[select.selectedIndex]?.getAttribute('data-tipo');
 
                 if (tipo === 'PASIVO') {
                     totalPasivos += monto;
