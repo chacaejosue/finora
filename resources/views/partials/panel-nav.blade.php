@@ -1,7 +1,7 @@
 @php
     $esConsultor = auth()->check() && auth()->user()->rol === 'CONSULTOR';
     $rutaInicioPanel = $esConsultor ? route('panel.index') : route('panel.colaborador');
-    $esInicioPanel = request()->routeIs('panel.index', 'panel.colaborador');
+    $esInicioPanel = request()->routeIs('panel', 'panel.index', 'panel.colaborador');
     $esModVentas = request()->routeIs('panel.ventas*', 'panel.pedidos*', 'panel.pagos*', 'panel.caja*');
     $esModCatalogo = request()->routeIs('panel.productos*', 'panel.inventario*', 'panel.compras*', 'panel.categorias*', 'panel.proveedores*');
     $esModContable = request()->routeIs('contabilidad.index', 'contabilidad.balance-apertura*', 'contabilidad.libro-diario*', 'contabilidad.asientos*', 'contabilidad.libro-mayor*', 'contabilidad.sumas-saldos*', 'contabilidad.estados-financieros*', 'contabilidad.kardex-valorado*', 'contabilidad.plan-cuentas*', 'contabilidad.periodos*', 'contabilidad.configuracion-empresa*', 'panel.reportes*');
@@ -218,6 +218,62 @@
         </nav>
     </div>
 </div>
+
+@if($esConsultor && request()->routeIs('panel.categorias*', 'panel.proveedores*', 'panel.productos*', 'contabilidad.balance-apertura*', 'panel.compras*', 'panel.caja*'))
+    @php
+        $pasosGuiaNav = [
+            ['numero' => 1, 'titulo' => 'Categorías', 'route_match' => 'panel.categorias*', 'completado' => \App\Models\Categoria::exists(), 'url' => route('panel.categorias.index')],
+            ['numero' => 2, 'titulo' => 'Proveedores', 'route_match' => 'panel.proveedores*', 'completado' => \App\Models\Proveedor::exists(), 'url' => route('panel.proveedores.index')],
+            ['numero' => 3, 'titulo' => 'Productos', 'route_match' => 'panel.productos*', 'completado' => \App\Models\Producto::exists(), 'url' => route('panel.productos.create')],
+            ['numero' => 4, 'titulo' => 'Balance de apertura', 'route_match' => 'contabilidad.balance-apertura*', 'completado' => \App\Models\Asiento::where('tipo_comprobante', 'APE')->where('estado', 'APROBADO')->exists(), 'url' => route('contabilidad.balance-apertura')],
+            ['numero' => 5, 'titulo' => 'Compra inicial', 'route_match' => 'panel.compras*', 'completado' => \App\Models\Compra::exists(), 'url' => route('panel.compras.create')],
+            ['numero' => 6, 'titulo' => 'Abrir caja', 'route_match' => 'panel.caja*', 'completado' => \App\Models\SesionCaja::exists(), 'url' => route('panel.caja.index')],
+        ];
+        $guiaCompletaNav = collect($pasosGuiaNav)->every(fn ($p) => $p['completado']);
+        $pasoActualNav = collect($pasosGuiaNav)->first(fn ($p) => request()->routeIs($p['route_match']));
+        $siguientePasoNav = null;
+        if ($pasoActualNav && ! $guiaCompletaNav) {
+            $siguientePasoNav = collect($pasosGuiaNav)->first(fn ($p) => ! $p['completado'] && $p['numero'] > $pasoActualNav['numero'])
+                ?? collect($pasosGuiaNav)->first(fn ($p) => ! $p['completado']);
+        }
+    @endphp
+    @if(! $guiaCompletaNav && $pasoActualNav)
+        <div class="bg-cyan-50/75 dark:bg-sky-950/40 border-b border-cyan-100 dark:border-sky-900/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <a href="{{ route('panel.index') }}" class="inline-flex items-center gap-1 font-bold text-[#0e1b2e] hover:text-[#00a3bd] transition-colors shrink-0">
+                        <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                        <span class="hidden sm:inline">Inicio</span>
+                    </a>
+                    <span class="text-slate-300">|</span>
+                    <span class="inline-flex items-center gap-1.5 text-slate-600 truncate">
+                        <span class="font-extrabold text-[#008da2] shrink-0">Paso {{ $pasoActualNav['numero'] }}/6</span>
+                        <span class="font-semibold text-[#0e1b2e] truncate">{{ $pasoActualNav['titulo'] }}</span>
+                        @if($pasoActualNav['completado'])
+                            <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px] shrink-0">
+                                <span class="material-symbols-outlined text-[12px]">check</span>
+                                Listo
+                            </span>
+                        @endif
+                    </span>
+                </div>
+                @if($siguientePasoNav && $siguientePasoNav['numero'] !== $pasoActualNav['numero'])
+                    <a href="{{ $siguientePasoNav['url'] }}"
+                       class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-[11px] shadow-xs transition-colors shrink-0">
+                        <span>Siguiente: {{ $siguientePasoNav['titulo'] }}</span>
+                        <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    </a>
+                @elseif($pasoActualNav['completado'])
+                    <a href="{{ route('panel.index') }}"
+                       class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-[11px] shadow-xs transition-colors shrink-0">
+                        <span>Finalizar en Inicio</span>
+                        <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                    </a>
+                @endif
+            </div>
+        </div>
+    @endif
+@endif
 
 <!-- Drawer lateral de Finora Panel (Módulos y submódulos completos para móvil) -->
 <div id="panelDrawerOverlay" class="fixed inset-0 bg-slate-900/35 backdrop-blur-xs z-40 hidden transition-opacity duration-300 opacity-0" aria-hidden="true"></div>
