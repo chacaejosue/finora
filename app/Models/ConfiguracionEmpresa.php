@@ -14,6 +14,7 @@ class ConfiguracionEmpresa extends Model
         'razon_social',
         'nit',
         'ciudad',
+        'whatsapp_telefono',
         'propietario_nombre',
         'propietario_cargo',
         'propietario_firma_path',
@@ -21,6 +22,16 @@ class ConfiguracionEmpresa extends Model
         'contador_cargo',
         'contador_firma_path',
     ];
+
+    /**
+     * Devuelve el número de WhatsApp comercial guardado en base de datos.
+     */
+    public static function telefonoWhatsApp(): ?string
+    {
+        $telefono = static::query()->value('whatsapp_telefono');
+
+        return $telefono !== null && trim($telefono) !== '' ? trim($telefono) : null;
+    }
 
     /**
      * Devuelve la configuración activa de empresa (BD con respaldo en config/finora.php).
@@ -41,6 +52,7 @@ class ConfiguracionEmpresa extends Model
             'razon_social' => $registro?->razon_social ?: (string) config('finora.empresa_nombre', 'Finora Comercial'),
             'nit' => $registro?->nit ?: (string) config('finora.empresa_nit', '1234567890'),
             'ciudad' => $registro?->ciudad ?: (string) config('finora.empresa_ciudad', 'Camiri - Bolivia'),
+            'whatsapp_telefono' => $registro?->whatsapp_telefono ?: '',
             'propietario_nombre' => $registro?->propietario_nombre ?: (string) config('finora.empresa_propietario', 'Lic. María'),
             'propietario_cargo' => $registro?->propietario_cargo ?: (string) config('finora.empresa_cargo', 'Propietaria / Titular'),
             'propietario_firma_url' => $propFirmaPath ? Storage::url($propFirmaPath) : asset('images/firmas/firma-maria.svg'),

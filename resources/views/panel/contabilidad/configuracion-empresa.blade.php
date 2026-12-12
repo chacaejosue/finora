@@ -105,6 +105,11 @@
                         <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Ciudad / País</label>
                         <input type="text" name="ciudad" value="{{ old('ciudad', $empresaConfig['ciudad']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
                     </div>
+                    <div class="sm:col-span-2 lg:col-span-4">
+                        <label class="block text-xs font-bold text-[#0e1b2e] mb-1">WhatsApp Comercial / Pedidos</label>
+                        <input type="text" name="whatsapp_telefono" value="{{ old('whatsapp_telefono', $empresaConfig['whatsapp_telefono']) }}" placeholder="+59170000000" class="w-full sm:max-w-xs rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-mono font-semibold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
+                        <p class="text-[11px] text-slate-400 mt-1">Se usa en los botones de WhatsApp del catálogo, carrito y portal del cliente (incluye código de país, ej. <span class="font-mono">+59170000000</span>).</p>
+                    </div>
                 </div>
             </section>
 
