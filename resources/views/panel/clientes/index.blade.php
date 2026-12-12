@@ -90,11 +90,11 @@
                         <div class="space-y-3">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-10 h-10 rounded-full bg-cyan-50 text-[#00a3bd] font-heading font-extrabold text-xs flex items-center justify-center shrink-0 border border-cyan-100">
+                                    <div class="w-10 h-10 rounded-full bg-cyan-50 text-[#008da2] font-heading font-extrabold text-xs flex items-center justify-center shrink-0 border border-cyan-100">
                                         {{ mb_strtoupper(mb_substr($cli->persona->nombre, 0, 1) . mb_substr($cli->persona->apellido, 0, 1)) }}
                                     </div>
                                     <div class="min-w-0">
-                                        <a href="{{ route('panel.clientes.show', $cli) }}" class="font-heading font-extrabold text-sm text-[#0e1b2e] hover:text-[#00a3bd] truncate block">
+                                        <a href="{{ route('panel.clientes.show', $cli) }}" class="font-heading font-extrabold text-sm text-[#0e1b2e] hover:text-[#008da2] truncate block">
                                             {{ $cli->persona->nombre }} {{ $cli->persona->apellido }}
                                         </a>
                                         @if ($cli->estado_crediticio === 'MOROSO')
@@ -129,10 +129,10 @@
                         </div>
 
                         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <a href="{{ route('panel.clientes.show', $cli) }}" class="text-xs font-bold text-[#00a3bd] hover:underline">
+                            <a href="{{ route('panel.clientes.show', $cli) }}" class="text-xs font-bold text-[#008da2] hover:underline">
                                 Ver ficha &rarr;
                             </a>
-                            <a href="{{ route('panel.clientes.edit', $cli) }}" class="p-1.5 text-slate-400 hover:text-[#00a3bd] hover:bg-cyan-50 rounded-full transition-colors" title="Editar cliente">
+                            <a href="{{ route('panel.clientes.edit', $cli) }}" class="p-1.5 text-slate-400 hover:text-[#008da2] hover:bg-cyan-50 rounded-full transition-colors" title="Editar cliente">
                                 <span class="material-symbols-outlined text-[18px]">edit</span>
                             </a>
                         </div>

@@ -50,7 +50,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="proveedor_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Proveedor *</label>
-                    <select id="proveedor_id" name="proveedor_id" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                    <select id="proveedor_id" name="proveedor_id" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         <option value="">Seleccionar proveedor...</option>
                         @foreach ($proveedores as $prov)
                             <option value="{{ $prov->id }}" {{ old('proveedor_id') == $prov->id ? 'selected' : '' }}>{{ $prov->nombre }}</option>
@@ -61,7 +61,7 @@
 
                 <div>
                     <label for="forma_pago" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Forma de pago *</label>
-                    <select id="forma_pago" name="forma_pago" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                    <select id="forma_pago" name="forma_pago" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         <option value="CREDITO" {{ old('forma_pago', 'CREDITO') === 'CREDITO' ? 'selected' : '' }}>Crédito con proveedor (21 días)</option>
                         <option value="CONTADO" {{ old('forma_pago') === 'CONTADO' ? 'selected' : '' }}>Al contado (pago inmediato)</option>
                     </select>
@@ -79,7 +79,7 @@
                         <span>Bancos: <strong class="text-[#0e1b2e]">Bs {{ number_format($saldoBancos, 2) }}</strong></span>
                     </div>
                 </div>
-                <select id="metodo_pago" name="metodo_pago" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none">
+                <select id="metodo_pago" name="metodo_pago" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none">
                     <option value="EFECTIVO" data-saldo="{{ $saldoCaja }}" {{ old('metodo_pago') === 'EFECTIVO' ? 'selected' : '' }}>Efectivo / Caja (Bs {{ number_format($saldoCaja, 2) }})</option>
                     <option value="TRANSFERENCIA" data-saldo="{{ $saldoBancos }}" {{ old('metodo_pago') === 'TRANSFERENCIA' ? 'selected' : '' }}>Banco / Transferencia / QR (Bs {{ number_format($saldoBancos, 2) }})</option>
                 </select>
@@ -112,7 +112,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                             <div class="sm:col-span-5 campo-prod-existente">
                                 <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
-                                <select name="detalles[0][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none">
+                                <select name="detalles[0][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none">
                                     <option value="">Seleccionar producto...</option>
                                     @foreach ($productos as $prod)
                                         <option value="{{ $prod->id }}" data-costo="{{ number_format((float) $prod->costo_promedio, 2, '.', '') }}">{{ $prod->codigo }} - {{ $prod->nombre }}</option>
@@ -154,7 +154,7 @@
                     <span>Agregar nota u observación</span>
                 </summary>
                 <div class="pt-3">
-                    <textarea id="observaciones" name="observaciones" rows="2" class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none" placeholder="Instrucciones de entrega, N° de factura o pedido...">{{ old('observaciones') }}</textarea>
+                    <textarea id="observaciones" name="observaciones" rows="2" class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none" placeholder="Instrucciones de entrega, N° de factura o pedido...">{{ old('observaciones') }}</textarea>
                 </div>
             </details>
 
@@ -303,7 +303,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                         <div class="sm:col-span-5 campo-prod-existente">
                             <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
-                            <select name="detalles[${itemIdx}][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none">
+                            <select name="detalles[${itemIdx}][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none">
                                 <option value="">Seleccionar producto...</option>
                                 ${productsOptions}
                             </select>

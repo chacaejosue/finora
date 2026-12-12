@@ -291,17 +291,17 @@ input::-ms-clear {
 
 /* Utilidades visuales y fondos interactivos Finora (Landing Aesthetic) */
 .finora-gradient-btn {
-    background: #00c1de;
+    background: #008da2;
     color: #ffffff;
     border-radius: 9999px;
-    box-shadow: 0 10px 25px -5px rgba(0, 193, 222, 0.3);
+    box-shadow: 0 10px 25px -5px rgba(0, 141, 162, 0.3);
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .finora-gradient-btn:hover {
-    background: #00a3bd;
+    background: #007c91;
     transform: translateY(-1px);
-    box-shadow: 0 14px 28px -5px rgba(0, 193, 222, 0.42);
+    box-shadow: 0 14px 28px -5px rgba(0, 141, 162, 0.42);
 }
 
 .hero-gradient {

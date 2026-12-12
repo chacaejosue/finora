@@ -56,7 +56,7 @@
         <section class="hero-gradient rounded-3xl p-6 sm:p-10 border border-white shadow-soft relative overflow-hidden">
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div class="space-y-3 max-w-2xl">
-                    <span class="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-xs text-[#00a3bd] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-2xs border border-cyan-100">
+                    <span class="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-xs text-[#008da2] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-2xs border border-cyan-100">
                         <span class="w-2 h-2 rounded-full bg-[#008da2] animate-pulse"></span>
                         {{ $usuario->rol === 'CONSULTOR' ? 'Panel del Consultor' : 'Panel Comercial' }}
                     </span>
@@ -83,7 +83,7 @@
                     </a>
                     <a href="{{ route('panel.productos.create') }}"
                        class="btn-bounce inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-[#0e1b2e] font-bold px-5 py-3.5 rounded-full border border-slate-200/80 shadow-2xs transition-all text-xs sm:text-sm">
-                        <span class="material-symbols-outlined text-[18px] text-[#00c1de]">add_box</span>
+                        <span class="material-symbols-outlined text-[18px] text-[#008da2]">add_box</span>
                         <span>Nuevo Producto</span>
                     </a>
                 </div>
@@ -107,7 +107,7 @@
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
                     <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
-                        <span class="text-[11px] font-bold text-[#00a3bd]">{{ $guiaInicial['completados'] }}/{{ $guiaInicial['total'] }}</span>
+                        <span class="text-[11px] font-bold text-[#008da2]">{{ $guiaInicial['completados'] }}/{{ $guiaInicial['total'] }}</span>
                         <div class="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden">
                             <div class="h-full rounded-full bg-[#008da2] transition-all duration-500" style="width: {{ $guiaInicial['porcentaje'] }}%"></div>
                         </div>
@@ -126,7 +126,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                 @foreach ($guiaInicial['pasos'] as $index => $paso)
                     <a href="{{ $paso['completado'] ? ($paso['url_revisar'] ?? $paso['url']) : $paso['url'] }}"
-                       class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border text-xs transition-all {{ $paso['completado'] ? 'bg-emerald-50/50 border-emerald-200/70 text-emerald-800 hover:bg-emerald-50' : ($paso['actual'] ? 'bg-cyan-50/80 border-[#00c1de] text-[#0e1b2e] font-bold shadow-2xs' : 'bg-slate-50/70 border-slate-200/60 text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100/70') }}">
+                       class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border text-xs transition-all {{ $paso['completado'] ? 'bg-emerald-50/50 border-emerald-200/70 text-emerald-800 hover:bg-emerald-50' : ($paso['actual'] ? 'bg-cyan-50/80 border-[#008da2] text-[#0e1b2e] font-bold shadow-2xs' : 'bg-slate-50/70 border-slate-200/60 text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100/70') }}">
                         <span class="w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0 {{ $paso['completado'] ? 'bg-emerald-500 text-white' : ($paso['actual'] ? 'bg-[#008da2] text-white' : 'bg-slate-200 text-slate-600') }}">
                             @if ($paso['completado'])
                                 <span class="material-symbols-outlined text-[13px]">check</span>
@@ -142,7 +142,7 @@
             @if ($pasoActual)
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
                     <p class="text-xs text-slate-600">
-                        <span class="font-bold text-[#00a3bd]">Siguiente:</span>
+                        <span class="font-bold text-[#008da2]">Siguiente:</span>
                         <span class="font-semibold text-[#0e1b2e]">{{ $pasoActual['titulo'] }}</span>
                         <span class="text-slate-400 mx-1">&mdash;</span>
                         <span>{{ $pasoActual['descripcion'] }}</span>
@@ -223,12 +223,12 @@
                class="bg-white rounded-3xl p-5 border border-slate-100 hover:border-cyan-200/80 shadow-soft hover:shadow-md transition-all group flex flex-col justify-between gap-4">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#00a3bd] flex items-center justify-center shrink-0">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#008da2] flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-[18px]">inventory</span>
                         </div>
                         <span class="text-xs font-bold text-slate-500">Stock Crítico</span>
                     </div>
-                    <span class="material-symbols-outlined text-[16px] text-slate-300 group-hover:text-[#00a3bd] group-hover:translate-x-0.5 transition-all">arrow_forward</span>
+                    <span class="material-symbols-outlined text-[16px] text-slate-300 group-hover:text-[#008da2] group-hover:translate-x-0.5 transition-all">arrow_forward</span>
                 </div>
                 <div>
                     <div class="text-2xl sm:text-[26px] font-black {{ ($stockCriticoCount ?? 0) > 0 ? 'text-amber-600' : 'text-[#0e1b2e]' }} font-heading tracking-tight">

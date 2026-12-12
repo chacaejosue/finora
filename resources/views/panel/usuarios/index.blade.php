@@ -103,7 +103,7 @@
                         <div class="space-y-3">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-10 h-10 rounded-full bg-cyan-50 text-[#00a3bd] font-heading font-extrabold text-xs flex items-center justify-center shrink-0 border border-cyan-100">
+                                    <div class="w-10 h-10 rounded-full bg-cyan-50 text-[#008da2] font-heading font-extrabold text-xs flex items-center justify-center shrink-0 border border-cyan-100">
                                         {{ mb_strtoupper(mb_substr($usr->persona->nombre, 0, 1) . mb_substr($usr->persona->apellido, 0, 1)) }}
                                     </div>
                                     <div class="min-w-0">
@@ -141,7 +141,7 @@
                             <span class="text-[11px] text-slate-400">
                                 {{ $usr->ultimo_acceso ? 'Acceso: ' . $usr->ultimo_acceso->format('d/m/Y') : 'Sin accesos' }}
                             </span>
-                            <a href="{{ route('panel.usuarios.edit', $usr) }}" class="p-1.5 text-slate-400 hover:text-[#00a3bd] hover:bg-cyan-50 rounded-full transition-colors" title="Editar usuario">
+                            <a href="{{ route('panel.usuarios.edit', $usr) }}" class="p-1.5 text-slate-400 hover:text-[#008da2] hover:bg-cyan-50 rounded-full transition-colors" title="Editar usuario">
                                 <span class="material-symbols-outlined text-[18px]">edit</span>
                             </a>
                         </div>

@@ -9,9 +9,9 @@
 
 <div class="flex items-center gap-2 shrink-0">
     <a href="{{ route('landing') }}" target="_blank" rel="noopener noreferrer"
-       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-[#00c1de] bg-slate-50 hover:bg-cyan-50/60 border border-slate-200/70 transition-colors"
+       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-[#008da2] bg-slate-50 hover:bg-cyan-50/60 border border-slate-200/70 transition-colors"
        title="Abrir tienda en otra pestaña">
-        <span class="material-symbols-outlined text-[16px] text-[#00c1de]">storefront</span>
+        <span class="material-symbols-outlined text-[16px] text-[#008da2]">storefront</span>
         <span class="hidden sm:inline">Ver Tienda</span>
         <span class="material-symbols-outlined text-[12px] text-slate-400">open_in_new</span>
     </a>
@@ -20,7 +20,7 @@
         <!-- Perfil desplegable al tocar el avatar -->
         <div class="relative shrink-0" id="userProfileDropdownContainer">
             <button id="userProfileBtn" type="button"
-                    class="w-9 h-9 shrink-0 aspect-square rounded-full bg-cyan-50 hover:bg-cyan-100 border border-cyan-200/80 flex items-center justify-center text-[#00a3bd] font-heading font-extrabold text-xs leading-none transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#00c1de]"
+                    class="w-9 h-9 shrink-0 aspect-square rounded-full bg-cyan-50 hover:bg-cyan-100 border border-cyan-200/80 flex items-center justify-center text-[#008da2] font-heading font-extrabold text-xs leading-none transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#008da2]"
                     title="Perfil de usuario" aria-expanded="false" aria-haspopup="true">
                 {{ $navIniciales }}
             </button>
@@ -35,7 +35,7 @@
                         <p class="text-[11px] text-slate-400 truncate mt-0.5">{{ $navUser->email }}</p>
                     @endif
                     <div class="mt-2">
-                        <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-50 text-[#00a3bd] border border-cyan-100">
+                        <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-50 text-[#008da2] border border-cyan-100">
                             {{ $navUser->rol }}
                         </span>
                     </div>

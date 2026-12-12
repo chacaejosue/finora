@@ -70,7 +70,7 @@
             <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft">
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <span class="text-xs font-bold text-slate-500">Total Activo</span>
-                    <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#00a3bd] flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#008da2] flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
                     </div>
                 </div>
@@ -116,7 +116,7 @@
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-soft mb-8">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#00a3bd] flex items-center justify-center shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#008da2] flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[18px]">receipt_long</span>
                     </div>
                     <div>

@@ -48,7 +48,7 @@
         @endif
 
         @if($indiceActualFlujo !== null)
-            <a href="{{ route($pasoSiguiente['route']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-[#00c1de] text-xs font-bold text-[#007c91] hover:bg-cyan-50/60 transition-colors whitespace-nowrap">
+            <a href="{{ route($pasoSiguiente['route']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-[#008da2] text-xs font-bold text-[#008da2] hover:bg-cyan-50/60 transition-colors whitespace-nowrap">
                 <span>{{ $pasoSiguiente['label'] }}</span>
                 <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
             </a>

@@ -90,7 +90,7 @@
                             <article class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4 {{ ! $prov->activo ? 'opacity-75' : '' }}">
                                 <div class="space-y-2.5">
                                     <div class="flex items-start justify-between gap-2">
-                                        <div class="w-9 h-9 rounded-2xl bg-cyan-50 text-[#00a3bd] flex items-center justify-center shrink-0">
+                                        <div class="w-9 h-9 rounded-2xl bg-cyan-50 text-[#008da2] flex items-center justify-center shrink-0">
                                             <span class="material-symbols-outlined text-[18px]">storefront</span>
                                         </div>
                                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $prov->activo ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' : 'bg-rose-50 text-rose-700 border border-rose-200/70' }}">
@@ -112,7 +112,7 @@
                                     </span>
                                     <div class="inline-flex items-center gap-1">
                                         <a href="{{ route('panel.proveedores.edit', $prov) }}"
-                                           class="p-1.5 text-slate-400 hover:text-[#00a3bd] hover:bg-cyan-50 rounded-full transition-colors"
+                                           class="p-1.5 text-slate-400 hover:text-[#008da2] hover:bg-cyan-50 rounded-full transition-colors"
                                            title="Editar proveedor">
                                             <span class="material-symbols-outlined text-[18px]">edit</span>
                                         </a>

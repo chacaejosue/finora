@@ -45,7 +45,7 @@
             <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ route('categorias') }}"
                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-[#008da2] bg-slate-50 hover:bg-cyan-50/70 border border-slate-200/70 transition-colors">
-                    <span class="material-symbols-outlined text-[16px] text-[#00c1de]">storefront</span>
+                    <span class="material-symbols-outlined text-[16px] text-[#008da2]">storefront</span>
                     <span class="hidden sm:inline">Ir a la Tienda</span>
                 </a>
                 <a href="{{ route('ofertas') }}"
@@ -115,7 +115,7 @@
             <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-soft">
                 <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
                     <span>Pedidos</span>
-                    <span class="material-symbols-outlined text-base text-[#00c1de]">shopping_bag</span>
+                    <span class="material-symbols-outlined text-base text-[#008da2]">shopping_bag</span>
                 </div>
                 <strong class="block mt-1 text-2xl font-extrabold text-[#0e1b2e]">{{ $totalPedidos }}</strong>
                 <span class="text-[11px] text-slate-500">{{ $pedidosListos->count() }} listo(s) para entrega</span>
@@ -182,7 +182,7 @@
                             @php
                                 $estadoClass = match ($pedido->estado) {
                                     'ENTREGADO' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-                                    'LISTO_ENTREGA', 'RESERVADO' => 'bg-cyan-50 text-[#007c91] border-cyan-200/80',
+                                    'LISTO_ENTREGA', 'RESERVADO' => 'bg-cyan-50 text-[#008da2] border-cyan-200/80',
                                     'CANCELADO', 'ANULADO' => 'bg-rose-50 text-rose-700 border-rose-200/80',
                                     default => 'bg-amber-50 text-amber-700 border-amber-200/80',
                                 };
@@ -238,7 +238,7 @@
                                         </div>
                                         <div class="space-y-1">
                                             <div class="h-1.5 rounded-full {{ $pasoPedido >= 2 ? 'bg-[#008da2]' : 'bg-slate-200' }}"></div>
-                                            <span class="{{ $pasoPedido >= 2 ? 'text-[#007c91] font-bold' : 'text-slate-400' }}">Listo</span>
+                                            <span class="{{ $pasoPedido >= 2 ? 'text-[#008da2] font-bold' : 'text-slate-400' }}">Listo</span>
                                         </div>
                                         <div class="space-y-1">
                                             <div class="h-1.5 rounded-full {{ $pasoPedido >= 3 ? 'bg-emerald-500' : 'bg-slate-200' }}"></div>
@@ -388,10 +388,10 @@
         <section aria-labelledby="recommended-title" class="pt-2">
             <div class="flex items-end justify-between gap-4 pb-3 mb-6 border-b border-slate-200/60 finora-reveal">
                 <div>
-                    <span class="text-xs font-bold tracking-wider uppercase text-[#00c1de] block mb-1">Selección del ciclo</span>
+                    <span class="text-xs font-bold tracking-wider uppercase text-[#008da2] block mb-1">Selección del ciclo</span>
                     <h2 id="recommended-title" class="text-xl sm:text-2xl font-extrabold text-[#0e1b2e]">Recomendados para ti</h2>
                 </div>
-                <a href="{{ route('categorias') }}" class="text-xs sm:text-sm font-semibold text-[#0e1b2e] hover:text-[#00c1de] transition-colors">
+                <a href="{{ route('categorias') }}" class="text-xs sm:text-sm font-semibold text-[#0e1b2e] hover:text-[#008da2] transition-colors">
                     Ver todo →
                 </a>
             </div>
@@ -437,8 +437,8 @@
                                     {{ $hasStock ? 'Entrega Inmediata' : 'A Pedido' }}
                                 </span>
                             </div>
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#00c1de] block">{{ $lineName }}</span>
-                            <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-0.5 mb-3 line-clamp-1 group-hover:text-[#00c1de] transition-colors">{{ $prod->nombre }}</h3>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#008da2] block">{{ $lineName }}</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-0.5 mb-3 line-clamp-1 group-hover:text-[#008da2] transition-colors">{{ $prod->nombre }}</h3>
                         </div>
 
                         <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
@@ -452,7 +452,7 @@
                                 <button type="button"
                                         data-open-detail
                                         aria-label="Ver detalle de {{ $prod->nombre }}"
-                                        class="h-9 px-3 rounded-full bg-slate-100 hover:bg-cyan-50 text-slate-700 hover:text-[#00a3bd] border border-slate-200/80 text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer">
+                                        class="h-9 px-3 rounded-full bg-slate-100 hover:bg-cyan-50 text-slate-700 hover:text-[#008da2] border border-slate-200/80 text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />

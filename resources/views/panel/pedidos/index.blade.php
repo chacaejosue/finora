@@ -102,7 +102,7 @@
                     @php
                         $badgeStyle = match($ped->estado) {
                             'COMPLETADO' => 'bg-emerald-50 border-emerald-200 text-emerald-700',
-                            'LISTO_ENTREGA' => 'bg-cyan-50 border-cyan-200 text-[#007c91]',
+                            'LISTO_ENTREGA' => 'bg-cyan-50 border-cyan-200 text-[#008da2]',
                             'RESERVADO' => 'bg-blue-50 border-blue-200 text-blue-700',
                             'PENDIENTE_ABASTECIMIENTO' => 'bg-amber-50 border-amber-200 text-amber-700',
                             'CANCELADO' => 'bg-rose-50 border-rose-200 text-rose-700',
@@ -134,7 +134,7 @@
                         </div>
                         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                             <span class="font-heading font-black text-base text-[#0e1b2e]">@money($ped->total)</span>
-                            <a href="{{ route('panel.pedidos.show', $ped) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#00a3bd] hover:underline">
+                            <a href="{{ route('panel.pedidos.show', $ped) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#008da2] hover:underline">
                                 <span>Ver pedido</span>
                                 <span>&rarr;</span>
                             </a>

@@ -51,13 +51,13 @@
                     <div>
                         <label for="nombre" class="block text-xs font-bold text-[#0e1b2e] mb-1">Nombre *</label>
                         <input type="text" id="nombre" name="nombre" value="{{ old('nombre') }}" required placeholder="Ej. Ana María"
-                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         @error('nombre') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label for="apellido" class="block text-xs font-bold text-[#0e1b2e] mb-1">Apellido</label>
                         <input type="text" id="apellido" name="apellido" value="{{ old('apellido') }}" placeholder="Ej. Pérez"
-                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         @error('apellido') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -66,13 +66,13 @@
                     <div>
                         <label for="telefono" class="block text-xs font-bold text-[#0e1b2e] mb-1">Teléfono</label>
                         <input type="text" id="telefono" name="telefono" value="{{ old('telefono') }}" placeholder="Ej. 70001122"
-                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         @error('telefono') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label for="email" class="block text-xs font-bold text-[#0e1b2e] mb-1">Correo electrónico</label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="cliente@ejemplo.com"
-                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         @error('email') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -80,7 +80,7 @@
                 <div>
                     <label for="direccion" class="block text-xs font-bold text-[#0e1b2e] mb-1">Dirección</label>
                     <input type="text" id="direccion" name="direccion" value="{{ old('direccion') }}" placeholder="Av. Principal #123"
-                           class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                           class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                     @error('direccion') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
@@ -90,7 +90,7 @@
                         <span>Agregar observación</span>
                     </summary>
                     <div class="pt-3">
-                        <textarea id="observaciones" name="observaciones" rows="2" class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none" placeholder="Preferencias de entrega, notas especiales...">{{ old('observaciones') }}</textarea>
+                        <textarea id="observaciones" name="observaciones" rows="2" class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none" placeholder="Preferencias de entrega, notas especiales...">{{ old('observaciones') }}</textarea>
                         @error('observaciones') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </details>

@@ -45,7 +45,7 @@
                     <span>Períodos Contables</span>
                 </a>
                 <a href="{{ route('panel.reportes.exportar', ['desde' => $desde, 'hasta' => $hasta]) }}"
-                   class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white border border-slate-200 hover:border-[#00c1de] text-xs font-bold text-[#0e1b2e] hover:text-[#008da2] shadow-2xs transition-colors shrink-0">
+                   class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white border border-slate-200 hover:border-[#008da2] text-xs font-bold text-[#0e1b2e] hover:text-[#008da2] shadow-2xs transition-colors shrink-0">
                     <span class="material-symbols-outlined text-[16px]">download</span>
                     <span>Exportar CSV</span>
                 </a>
@@ -57,11 +57,11 @@
             <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="desde" class="block text-[11px] font-bold text-slate-500 mb-1">Desde</label>
-                    <input type="date" id="desde" name="desde" value="{{ $desde }}" class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                    <input type="date" id="desde" name="desde" value="{{ $desde }}" class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                 </div>
                 <div>
                     <label for="hasta" class="block text-[11px] font-bold text-slate-500 mb-1">Hasta</label>
-                    <input type="date" id="hasta" name="hasta" value="{{ $hasta }}" class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                    <input type="date" id="hasta" name="hasta" value="{{ $hasta }}" class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                 </div>
             </div>
             <button type="submit" class="btn-bounce inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-full bg-[#0e1b2e] hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer shrink-0">
@@ -88,7 +88,7 @@
             <article class="bg-white rounded-2xl border border-slate-100 px-4 py-3.5 shadow-soft">
                 <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
                     <span>Ventas del Periodo</span>
-                    <span class="material-symbols-outlined text-base text-[#00a3bd]">point_of_sale</span>
+                    <span class="material-symbols-outlined text-base text-[#008da2]">point_of_sale</span>
                 </div>
                 <p class="mt-1 text-xl font-heading font-black text-[#0e1b2e]">@money($totalVentas)</p>
                 <p class="mt-0.5 text-[11px] text-slate-500">Ticket prom: <strong class="text-[#0e1b2e]">@money($ticketPromedio)</strong></p>
@@ -392,7 +392,7 @@
             <section class="bg-white rounded-3xl border border-slate-100 p-6 shadow-soft">
                 <div class="flex items-center justify-between gap-2 mb-4">
                     <h2 class="font-heading font-extrabold text-sm text-[#0e1b2e]">Alertas de Stock Bajo</h2>
-                    <a href="{{ route('panel.inventario.index') }}" class="text-xs font-bold text-[#00a3bd] hover:underline">Ver inventario &rarr;</a>
+                    <a href="{{ route('panel.inventario.index') }}" class="text-xs font-bold text-[#008da2] hover:underline">Ver inventario &rarr;</a>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     @foreach ($stockBajo as $producto)

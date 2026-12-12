@@ -73,7 +73,7 @@
             <div class="bg-white rounded-3xl border border-slate-100 p-5 mb-6 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1.5">
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-cyan-50 text-[#007c91] border border-cyan-100">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-cyan-50 text-[#008da2] border border-cyan-100">
                             {{ $cuentaSeleccionada->tipo }}
                         </span>
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-slate-100 text-slate-600">
