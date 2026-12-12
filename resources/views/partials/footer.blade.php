@@ -55,7 +55,7 @@
                     <h3 class="font-bold text-[#0e1b2e] text-[11px] sm:text-xs uppercase tracking-wider">Atención</h3>
                 </div>
                 <div class="space-y-2.5 text-xs text-slate-500">
-                    <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.whatsapp.phone')) }}" target="_blank" rel="noopener noreferrer"
+                    <a href="https://wa.me/{{ preg_replace('/\D+/', '', \App\Models\ConfiguracionEmpresa::telefonoWhatsApp()) }}" target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/80 font-semibold transition-all">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>Consultar por WhatsApp</span>

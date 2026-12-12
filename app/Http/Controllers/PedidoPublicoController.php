@@ -143,7 +143,7 @@ class PedidoPublicoController extends Controller
 
     private function crearEnlaceWhatsApp(Pedido $pedido, string $preferenciaPago): ?string
     {
-        $telefono = config('services.whatsapp.phone');
+        $telefono = \App\Models\ConfiguracionEmpresa::telefonoWhatsApp();
 
         if (! filled($telefono)) {
             return null;

@@ -99,8 +99,8 @@
                         <span class="text-emerald-800 block sm:inline sm:ml-1">Ya puedes coordinar la entrega o retiro.</span>
                     </div>
                 </div>
-                @if (config('services.whatsapp.phone'))
-                    <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.whatsapp.phone')) }}?text={{ urlencode('¡Hola! Soy ' . $cliNombre . ' y quiero coordinar la entrega de mi pedido.') }}"
+                @if (\App\Models\ConfiguracionEmpresa::telefonoWhatsApp())
+                    <a href="https://wa.me/{{ preg_replace('/\D+/', '', \App\Models\ConfiguracionEmpresa::telefonoWhatsApp()) }}?text={{ urlencode('¡Hola! Soy ' . $cliNombre . ' y quiero coordinar la entrega de mi pedido.') }}"
                        target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors self-start sm:self-auto shrink-0">
                         <span class="material-symbols-outlined text-[15px]">chat</span>
@@ -264,8 +264,8 @@
                                 @endif
 
                                 <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
-                                    @if (config('services.whatsapp.phone'))
-                                        <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.whatsapp.phone')) }}?text={{ urlencode('¡Hola! Soy ' . $cliNombre . ' y consulto por mi Pedido #' . $pedido->id . '.') }}"
+                                    @if (\App\Models\ConfiguracionEmpresa::telefonoWhatsApp())
+                                        <a href="https://wa.me/{{ preg_replace('/\D+/', '', \App\Models\ConfiguracionEmpresa::telefonoWhatsApp()) }}?text={{ urlencode('¡Hola! Soy ' . $cliNombre . ' y consulto por mi Pedido #' . $pedido->id . '.') }}"
                                            target="_blank" rel="noopener noreferrer"
                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition-colors">
                                             <span>WhatsApp</span>

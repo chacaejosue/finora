@@ -353,7 +353,7 @@
             }
 
             document.getElementById('modalWaLink').href =
-                'https://wa.me/{{ preg_replace('/\D+/', '', config('services.whatsapp.phone')) }}?text=' +
+                'https://wa.me/{{ preg_replace('/\D+/', '', \App\Models\ConfiguracionEmpresa::telefonoWhatsApp()) }}?text=' +
                 encodeURIComponent('¡Hola! Deseo consultar por el producto: ' + (d.nombre || '') + (d.codigo ? ' (' + d.codigo + ')' : ''));
 
             if (modal.open) modal.close();
