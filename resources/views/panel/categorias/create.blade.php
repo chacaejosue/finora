@@ -62,13 +62,13 @@
                 <div>
                     <label for="nombre" class="block text-xs font-bold text-[#0e1b2e] mb-1">Nombre *</label>
                     <input type="text" id="nombre" name="nombre" value="{{ old('nombre') }}" required placeholder="Ej. Perfumería"
-                           class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                           class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                 </div>
 
                 <div>
                     <label for="descripcion" class="block text-xs font-bold text-[#0e1b2e] mb-1">Descripción</label>
                     <textarea id="descripcion" name="descripcion" rows="2" placeholder="Descripción breve (opcional)..."
-                              class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">{{ old('descripcion') }}</textarea>
+                              class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">{{ old('descripcion') }}</textarea>
                 </div>
 
                 <div class="pt-4 flex items-center justify-end gap-2.5 border-t border-slate-100">

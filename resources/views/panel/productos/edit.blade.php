@@ -76,12 +76,12 @@
                     <div>
                         <label for="codigo" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Código *</label>
                         <input type="text" id="codigo" name="codigo" value="{{ old('codigo', $producto->codigo) }}" required
-                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] focus:border-transparent outline-none">
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] focus:border-transparent outline-none">
                     </div>
                     <div class="sm:col-span-2">
                         <label for="nombre" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Nombre del producto *</label>
                         <input type="text" id="nombre" name="nombre" value="{{ old('nombre', $producto->nombre) }}" required
-                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] focus:border-transparent outline-none">
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] focus:border-transparent outline-none">
                     </div>
                 </div>
 
@@ -89,7 +89,7 @@
                     <div>
                         <label for="categoria_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Categoría *</label>
                         <select id="categoria_id" name="categoria_id" required
-                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                             @foreach ($categorias as $cat)
                                 <option value="{{ $cat->id }}" {{ old('categoria_id', $producto->categoria_id) == $cat->id ? 'selected' : '' }}>{{ $cat->nombre }}</option>
                             @endforeach
@@ -99,7 +99,7 @@
                     <div>
                         <label for="proveedor_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Proveedor *</label>
                         <select id="proveedor_id" name="proveedor_id" required
-                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                             @foreach ($proveedores as $prov)
                                 <option value="{{ $prov->id }}" {{ old('proveedor_id', $producto->proveedor_id) == $prov->id ? 'selected' : '' }}>{{ $prov->nombre }}</option>
                             @endforeach
@@ -111,7 +111,7 @@
                     <div>
                         <label for="precio_venta_actual" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Precio de venta (Bs) *</label>
                         <input type="number" step="0.01" min="0" id="precio_venta_actual" name="precio_venta_actual" value="{{ old('precio_venta_actual', $producto->precio_venta_actual) }}" required placeholder="0.00"
-                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                     </div>
 
                     <div>
@@ -142,27 +142,27 @@
                         <div>
                             <label for="marca_linea" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Línea / Marca</label>
                             <input type="text" id="marca_linea" name="marca_linea" value="{{ old('marca_linea', $producto->marca_linea) }}" placeholder="Ej. Ekos, Tododia..."
-                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         </div>
 
                         <div>
                             <label for="imagen_url" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">URL de imagen externa <span class="font-normal text-slate-400">(opcional)</span></label>
                             <input type="url" id="imagen_url" name="imagen_url" value="{{ $valorUrlCampo }}" placeholder="https://..."
-                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         </div>
                     </div>
 
                     <div>
                         <label for="descripcion" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Descripción</label>
                         <textarea id="descripcion" name="descripcion" rows="2" placeholder="Detalles breves del producto..."
-                                  class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">{{ old('descripcion', $producto->descripcion) }}</textarea>
+                                  class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">{{ old('descripcion', $producto->descripcion) }}</textarea>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                         <div>
                             <label for="costo_promedio" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Costo de compra promedio (Bs) <span class="font-normal text-slate-400">(opcional)</span></label>
                             <input type="number" step="0.01" min="0" id="costo_promedio" name="costo_promedio" value="{{ old('costo_promedio', (float) $producto->costo_promedio > 0 ? $producto->costo_promedio : '') }}" placeholder="0.00"
-                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         </div>
                         <div id="badge-ganancia-live" class="text-[11px] font-bold text-emerald-700 pb-2">
                             <span id="texto-ganancia-live">Precio de venta: Bs {{ number_format((float) $producto->precio_venta_actual, 2) }}</span>

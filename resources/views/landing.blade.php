@@ -308,7 +308,7 @@
             </div>
             @else
             <div class="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50/70 via-white to-sky-50/40 p-7 sm:p-10 text-center max-w-xl mx-auto shadow-sm">
-                <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-sky-100 text-[#00c1de] flex items-center justify-center shadow-inner">
+                <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-sky-100 text-[#008da2] flex items-center justify-center shadow-inner">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                     </svg>
@@ -497,7 +497,7 @@
             @else
             <!-- Empty State Elegante cuando aún no hay productos registrados en BD -->
             <div class="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50/70 via-white to-sky-50/40 p-8 sm:p-12 text-center max-w-xl mx-auto shadow-sm my-6">
-                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-sky-100 text-[#00c1de] flex items-center justify-center shadow-inner">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-sky-100 text-[#008da2] flex items-center justify-center shadow-inner">
                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                     </svg>
@@ -514,7 +514,7 @@
 
             <!-- Empty State Recovery en Portada -->
             <div id="landingEmptyCatalog" class="hidden rounded-3xl bg-white p-8 sm:p-12 text-center shadow-card border border-slate-100 mt-4">
-                <div class="w-14 h-14 rounded-full bg-cyan-50 text-[#00c1de] flex items-center justify-center mx-auto mb-3.5 shadow-xs">
+                <div class="w-14 h-14 rounded-full bg-cyan-50 text-[#008da2] flex items-center justify-center mx-auto mb-3.5 shadow-xs">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                     </svg>
@@ -794,7 +794,7 @@
     <!-- Botón flotante para ir arriba en landing -->
     <button id="backToTopLanding"
         type="button"
-        class="fixed bottom-20 sm:bottom-6 right-6 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#008da2] hover:text-white hover:border-[#00c1de] transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none group"
+        class="fixed bottom-20 sm:bottom-6 right-6 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#008da2] hover:text-white hover:border-[#008da2] transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none group"
         aria-label="Volver arriba"
         title="Volver arriba"
         onclick="window.scrollTo({top:0,behavior:'smooth'})">

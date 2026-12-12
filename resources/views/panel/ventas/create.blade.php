@@ -75,7 +75,7 @@
                                 <span class="text-slate-600 dark:text-slate-300">Cliente: <strong>{{ $pedido->cliente->persona->nombre }} {{ $pedido->cliente->persona->apellido }}</strong> &bull; {{ $pedido->detalles->sum('cantidad') }} ítems &bull; Total: <strong>Bs {{ number_format($pedido->total, 2, ',', '.') }}</strong></span>
                             </div>
                         </div>
-                        <a href="{{ route('panel.pedidos.show', $pedido) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#00c1de] hover:underline shrink-0">
+                        <a href="{{ route('panel.pedidos.show', $pedido) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#008da2] hover:underline shrink-0">
                             <span class="material-symbols-outlined text-sm">visibility</span>
                             Ver ficha de pedido
                         </a>
@@ -92,7 +92,7 @@
 
                         <!-- Selector de cliente existente -->
                         <div id="contenedor-cliente-existente">
-                            <select id="cliente_id" name="cliente_id" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none">
+                            <select id="cliente_id" name="cliente_id" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none">
                                 <option value="">Seleccionar cliente...</option>
                                 @foreach ($clientes as $cli)
                                     <option value="{{ $cli->id }}"
@@ -118,16 +118,16 @@
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
                                     <label for="nuevo_cliente_nombre" class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Nombre *</label>
-                                    <input type="text" id="nuevo_cliente_nombre" name="nuevo_cliente_nombre" value="{{ old('nuevo_cliente_nombre') }}" placeholder="Ej. Carla" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none font-semibold">
+                                    <input type="text" id="nuevo_cliente_nombre" name="nuevo_cliente_nombre" value="{{ old('nuevo_cliente_nombre') }}" placeholder="Ej. Carla" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none font-semibold">
                                     @error('nuevo_cliente_nombre') <span class="text-rose-600 text-[10px] mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
                                     <label for="nuevo_cliente_apellido" class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Apellido</label>
-                                    <input type="text" id="nuevo_cliente_apellido" name="nuevo_cliente_apellido" value="{{ old('nuevo_cliente_apellido') }}" placeholder="Ej. Mendoza" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none">
+                                    <input type="text" id="nuevo_cliente_apellido" name="nuevo_cliente_apellido" value="{{ old('nuevo_cliente_apellido') }}" placeholder="Ej. Mendoza" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none">
                                 </div>
                                 <div>
                                     <label for="nuevo_cliente_telefono" class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Celular / WhatsApp *</label>
-                                    <input type="text" id="nuevo_cliente_telefono" name="nuevo_cliente_telefono" value="{{ old('nuevo_cliente_telefono') }}" placeholder="Ej. 71234567" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#00c1de] outline-none font-semibold">
+                                    <input type="text" id="nuevo_cliente_telefono" name="nuevo_cliente_telefono" value="{{ old('nuevo_cliente_telefono') }}" placeholder="Ej. 71234567" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none font-semibold">
                                     @error('nuevo_cliente_telefono') <span class="text-rose-600 text-[10px] mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                             </div>

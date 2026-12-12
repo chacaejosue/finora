@@ -220,7 +220,7 @@
                         <div class="relative h-16 w-52 flex items-end justify-center mb-1">
                             <button type="button" onclick="abrirModalFirmaBalance('contador')" class="group relative flex h-16 w-52 items-center justify-center rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-finora-blue focus:ring-offset-2 print:pointer-events-none" title="Clic para subir o cambiar la firma del asesor contable">
                                 <img id="balanceFirmaContador" src="{{ $empresaConfig['contador_firma_url'] }}" alt="Firma Asesor Contable. Clic para subir o cambiar" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs transition-transform group-hover:scale-105"/>
-                                <span class="absolute bottom-0 right-0 inline-flex items-center gap-1 rounded-full bg-finora-blue px-2 py-1 text-[10px] font-extrabold text-white shadow-md print:hidden">
+                                <span class="absolute bottom-0 right-0 inline-flex items-center gap-1 rounded-full bg-[#008da2] px-2 py-1 text-[10px] font-extrabold text-white shadow-md print:hidden">
                                     <span class="material-symbols-outlined text-sm">upload</span>
                                 </span>
                             </button>
@@ -249,7 +249,7 @@
                         <div class="relative h-16 w-52 flex items-end justify-center mb-1">
                             <button type="button" onclick="abrirModalFirmaBalance('propietario')" class="group relative flex h-16 w-52 items-center justify-center rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-finora-blue focus:ring-offset-2 print:pointer-events-none" title="Clic para subir o cambiar la firma del titular">
                                 <img id="balanceFirmaPropietario" src="{{ $empresaConfig['propietario_firma_url'] }}" alt="Firma Titular. Clic para subir o cambiar" class="h-16 w-auto object-contain select-none pointer-events-none drop-shadow-xs transition-transform group-hover:scale-105"/>
-                                <span class="absolute bottom-0 right-0 inline-flex items-center gap-1 rounded-full bg-finora-blue px-2 py-1 text-[10px] font-extrabold text-white shadow-md print:hidden">
+                                <span class="absolute bottom-0 right-0 inline-flex items-center gap-1 rounded-full bg-[#008da2] px-2 py-1 text-[10px] font-extrabold text-white shadow-md print:hidden">
                                     <span class="material-symbols-outlined text-sm">upload</span>
                                 </span>
                             </button>
@@ -277,7 +277,7 @@
         @else
             <!-- Estado Inicial Sin Apertura (Minimalista) -->
             <div class="bg-white rounded-3xl border border-slate-100 p-8 sm:p-10 text-center max-w-lg mx-auto shadow-soft space-y-5">
-                <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-[#00a3bd] flex items-center justify-center mx-auto">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-[#008da2] flex items-center justify-center mx-auto">
                     <span class="material-symbols-outlined text-2xl">flag</span>
                 </div>
                 <div>
@@ -336,7 +336,7 @@
                 <span class="material-symbols-outlined text-5xl text-finora-blue">cloud_upload</span>
                 <p class="mt-2 text-sm font-extrabold text-finora-navy">Arrastra tu firma aquí</p>
                 <p class="mt-1 text-xs text-slate-500">o selecciona una imagen desde tu dispositivo</p>
-                <button type="button" onclick="document.getElementById('modalFirmaBalanceInput').click()" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-finora-blue px-4 py-2.5 text-xs font-extrabold text-white hover:bg-blue-700">
+                <button type="button" onclick="document.getElementById('modalFirmaBalanceInput').click()" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#008da2] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#007c91]">
                     <span class="material-symbols-outlined text-base">folder_open</span> Seleccionar imagen
                 </button>
                 <input id="modalFirmaBalanceInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"/>
@@ -514,7 +514,7 @@
                     <button type="button" onclick="cerrarModalApertura()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
                         Cancelar
                     </button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 shadow-md transition-all cursor-pointer">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#008da2] text-white hover:bg-[#007c91] shadow-md transition-all cursor-pointer">
                         Guardar y Asentar Comprobante de Apertura
                     </button>
                 </div>

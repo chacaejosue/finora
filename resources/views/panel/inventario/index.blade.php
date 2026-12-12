@@ -65,22 +65,22 @@
                 <input type="text" id="search" name="search" value="{{ request('search') }}"
                        aria-label="Buscar por producto o código"
                        placeholder="Buscar por producto o código..."
-                       class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl pl-10 pr-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] focus:border-transparent outline-none transition-all">
+                       class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl pl-10 pr-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] focus:border-transparent outline-none transition-all">
             </div>
 
             <div class="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
                 <input type="text" id="ciclo" name="ciclo" value="{{ request('ciclo') }}"
                        aria-label="Ciclo"
                        placeholder="Ciclo (ej. 16)"
-                       class="w-full sm:w-28 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                       class="w-full sm:w-28 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
 
                 <input type="text" id="lote" name="lote" value="{{ request('lote') }}"
                        aria-label="Lote"
                        placeholder="Lote exacto"
-                       class="w-full sm:w-32 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                       class="w-full sm:w-32 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
 
                 <select id="vencimiento" name="vencimiento" aria-label="Vencimiento"
-                        class="col-span-2 sm:col-span-1 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        class="col-span-2 sm:col-span-1 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                     <option value="">Todos los vencimientos</option>
                     <option value="proximos" @selected(request('vencimiento') === 'proximos')>Próximos 90 días</option>
                     <option value="vencidos" @selected(request('vencimiento') === 'vencidos')>Vencidos</option>

@@ -79,12 +79,12 @@
                 <input type="text" id="search" name="search" value="{{ request('search') }}"
                        aria-label="Buscar por código o nombre"
                        placeholder="Buscar por código o nombre..."
-                       class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl pl-10 pr-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] focus:border-transparent outline-none transition-all">
+                       class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl pl-10 pr-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] focus:border-transparent outline-none transition-all">
             </div>
 
             <div class="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
                 <select id="categoria_id" name="categoria_id" aria-label="Categoría"
-                        class="bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        class="bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                     <option value="">Todas las categorías</option>
                     @foreach ($categorias as $cat)
                         <option value="{{ $cat->id }}" {{ request('categoria_id') == $cat->id ? 'selected' : '' }}>
@@ -94,10 +94,10 @@
                 </select>
 
                 <select id="publicado" name="publicado" aria-label="Catálogo Público"
-                        class="bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        class="bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                     <option value="">Todos los estados</option>
                     <option value="1" {{ request('publicado') === '1' ? 'selected' : '' }}>Visible en Web</option>
-                    <option value="0" {{ request('publicado') === '0' ? 'selected' : '' }}>Borradores</option>
+                    <option value="0" {{ request('publicado') === '0' ? 'selected' : '' }}>Ocultos en Web</option>
                 </select>
 
                 <div class="col-span-2 sm:col-span-1 flex items-center gap-2">
@@ -149,13 +149,13 @@
                                         <input type="hidden" name="campo" value="publicado">
                                         <button type="submit"
                                                 title="Cambiar visibilidad en tienda"
-                                                class="cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border shadow-2xs transition-colors {{ $prod->publicado ? 'bg-cyan-50/95 border-cyan-200 text-[#007c91] hover:bg-cyan-100' : 'bg-white/90 border-slate-200 text-slate-500 hover:bg-slate-100' }}">
-                                            {{ $prod->publicado ? 'Visible en Web' : 'Borrador' }}
+                                                class="cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border shadow-2xs transition-colors {{ $prod->publicado ? 'bg-cyan-50/95 border-cyan-200 text-[#008da2] hover:bg-cyan-100' : 'bg-white/90 border-slate-200 text-slate-500 hover:bg-slate-100' }}">
+                                            {{ $prod->publicado ? 'Visible en Web' : 'Oculto' }}
                                         </button>
                                     </form>
                                 @else
-                                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border shadow-2xs {{ $prod->publicado ? 'bg-cyan-50/95 border-cyan-200 text-[#007c91]' : 'bg-white/90 border-slate-200 text-slate-500' }}">
-                                        {{ $prod->publicado ? 'Visible en Web' : 'Borrador' }}
+                                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border shadow-2xs {{ $prod->publicado ? 'bg-cyan-50/95 border-cyan-200 text-[#008da2]' : 'bg-white/90 border-slate-200 text-slate-500' }}">
+                                        {{ $prod->publicado ? 'Visible en Web' : 'Oculto' }}
                                     </span>
                                 @endif
                             </div>
@@ -205,7 +205,7 @@
                                 @endif
 
                                 <a href="{{ route('panel.productos.edit', $prod) }}"
-                                   class="p-1.5 text-slate-400 hover:text-[#00a3bd] hover:bg-cyan-50 rounded-full transition-colors"
+                                   class="p-1.5 text-slate-400 hover:text-[#008da2] hover:bg-cyan-50 rounded-full transition-colors"
                                    title="Editar producto">
                                     <span class="material-symbols-outlined text-[18px]">edit</span>
                                 </a>
@@ -282,13 +282,13 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="campo" value="publicado">
-                                                <button type="submit" class="cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors {{ $prod->publicado ? 'bg-cyan-50 border-cyan-200 text-[#007c91] hover:bg-cyan-100' : 'bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200' }}">
-                                                    {{ $prod->publicado ? 'Visible en Web' : 'Borrador' }}
+                                                <button type="submit" class="cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors {{ $prod->publicado ? 'bg-cyan-50 border-cyan-200 text-[#008da2] hover:bg-cyan-100' : 'bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200' }}">
+                                                    {{ $prod->publicado ? 'Visible en Web' : 'Oculto' }}
                                                 </button>
                                             </form>
                                         @else
-                                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $prod->publicado ? 'bg-cyan-50 border-cyan-200 text-[#007c91]' : 'bg-slate-100 border-slate-200 text-slate-500' }}">
-                                                {{ $prod->publicado ? 'Visible en Web' : 'Borrador' }}
+                                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $prod->publicado ? 'bg-cyan-50 border-cyan-200 text-[#008da2]' : 'bg-slate-100 border-slate-200 text-slate-500' }}">
+                                                {{ $prod->publicado ? 'Visible en Web' : 'Oculto' }}
                                             </span>
                                         @endif
                                     </td>
@@ -310,7 +310,7 @@
                                     </td>
                                     <td class="py-3 px-4 text-right">
                                         <div class="inline-flex items-center gap-1">
-                                            <a href="{{ route('panel.productos.edit', $prod) }}" class="p-1.5 text-slate-400 hover:text-[#00a3bd] hover:bg-cyan-50 rounded-full transition-colors" title="Editar producto">
+                                            <a href="{{ route('panel.productos.edit', $prod) }}" class="p-1.5 text-slate-400 hover:text-[#008da2] hover:bg-cyan-50 rounded-full transition-colors" title="Editar producto">
                                                 <span class="material-symbols-outlined text-[18px]">edit</span>
                                             </a>
                                             @if(auth()->user()?->rol === 'CONSULTOR')
@@ -445,10 +445,10 @@
 
                     document.querySelectorAll(`.js-producto-toggle[data-producto-id="${productoId}"][data-campo="${campo}"] button`).forEach((b) => {
                         if (campo === 'publicado') {
-                            b.textContent = activo ? 'Visible en Web' : 'Borrador';
+                            b.textContent = activo ? 'Visible en Web' : 'Oculto';
                             b.className = 'cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border shadow-2xs transition-colors ' +
                                 (activo
-                                    ? 'bg-cyan-50/95 border-cyan-200 text-[#007c91] hover:bg-cyan-100'
+                                    ? 'bg-cyan-50/95 border-cyan-200 text-[#008da2] hover:bg-cyan-100'
                                     : 'bg-white/90 border-slate-200 text-slate-500 hover:bg-slate-100');
                         } else {
                             b.textContent = activo ? 'Activo' : 'Inactivo';

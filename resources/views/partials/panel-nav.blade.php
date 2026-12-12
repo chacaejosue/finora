@@ -94,7 +94,7 @@
                         @foreach($subpaginasActivas as $sub)
                             <a href="{{ route($sub['route']) }}"
                                class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold border border-cyan-200/70' : 'text-slate-700 hover:bg-slate-50' }}">
-                                <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
+                                <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
                                 <span class="truncate">{{ $sub['label'] }}</span>
                             </a>
                         @endforeach
@@ -129,7 +129,7 @@
                             @foreach($subpaginasCatalogo as $sub)
                                 <a href="{{ route($sub['route']) }}"
                                    class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                    <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
+                                    <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
                                     <span>{{ $sub['label'] }}</span>
                                 </a>
                             @endforeach
@@ -153,7 +153,7 @@
                                 @foreach($subpaginasClientes as $sub)
                                     <a href="{{ route($sub['route']) }}"
                                        class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                        <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
+                                        <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
                                         <span>{{ $sub['label'] }}</span>
                                     </a>
                                 @endforeach
@@ -175,7 +175,7 @@
                             @foreach($subpaginasVentas as $sub)
                                 <a href="{{ route($sub['route']) }}"
                                    class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                    <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
+                                    <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
                                     <span>{{ $sub['label'] }}</span>
                                 </a>
                             @endforeach
@@ -197,7 +197,7 @@
                                 @foreach($subpaginasContable as $sub)
                                     <a href="{{ route($sub['route']) }}"
                                        class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                        <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
+                                        <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
                                         <span>{{ $sub['label'] }}</span>
                                     </a>
                                 @endforeach
@@ -285,16 +285,16 @@
                         class="drawer-accordion-toggle w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-bold transition-colors cursor-pointer {{ $grupo['active'] ? 'bg-cyan-50/80 text-[#008da2]' : 'text-[#0e1b2e] hover:bg-slate-100/70' }}"
                         aria-expanded="{{ $grupo['active'] ? 'true' : 'false' }}">
                     <span class="inline-flex items-center gap-2.5 min-w-0">
-                        <span class="material-symbols-outlined text-[18px] text-[#00c1de] shrink-0">{{ $grupo['icon'] }}</span>
+                        <span class="material-symbols-outlined text-[18px] text-[#008da2] shrink-0">{{ $grupo['icon'] }}</span>
                         <span class="truncate">{{ $grupo['label'] }}</span>
                     </span>
-                    <span class="material-symbols-outlined text-[18px] text-slate-400 transition-transform duration-200 drawer-accordion-chevron {{ $grupo['active'] ? 'rotate-180 text-[#00c1de]' : '' }}">expand_more</span>
+                    <span class="material-symbols-outlined text-[18px] text-slate-400 transition-transform duration-200 drawer-accordion-chevron {{ $grupo['active'] ? 'rotate-180 text-[#008da2]' : '' }}">expand_more</span>
                 </button>
                 <div class="drawer-accordion-panel {{ $grupo['active'] ? '' : 'hidden' }} px-2 pb-2 pt-1 space-y-0.5 border-t border-slate-100/80">
                     @foreach($grupo['items'] as $sub)
                         <a href="{{ route($sub['route']) }}"
                            class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-600 hover:bg-white hover:text-[#0e1b2e]' }}">
-                            <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
+                            <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
                             <span class="truncate">{{ $sub['label'] }}</span>
                         </a>
                     @endforeach
@@ -304,9 +304,9 @@
     </nav>
 
     <div class="p-3.5 border-t border-slate-100 bg-[#f7fafd] space-y-2">
-        <a href="{{ route('landing') }}" target="_blank" class="w-full flex items-center justify-between px-4 py-2 rounded-full text-xs font-bold text-[#0e1b2e] hover:text-[#00c1de] bg-white border border-slate-200/80 shadow-2xs transition-all">
+        <a href="{{ route('landing') }}" target="_blank" class="w-full flex items-center justify-between px-4 py-2 rounded-full text-xs font-bold text-[#0e1b2e] hover:text-[#008da2] bg-white border border-slate-200/80 shadow-2xs transition-all">
             <span class="inline-flex items-center gap-2">
-                <span class="material-symbols-outlined text-base text-[#00c1de]">storefront</span>
+                <span class="material-symbols-outlined text-base text-[#008da2]">storefront</span>
                 <span>Ver Tienda Pública</span>
             </span>
             <span class="material-symbols-outlined text-xs">open_in_new</span>
@@ -383,13 +383,13 @@
                     if (otherGroup === group) return;
                     otherGroup.querySelector('.drawer-accordion-panel')?.classList.add('hidden');
                     otherGroup.querySelector('.drawer-accordion-toggle')?.setAttribute('aria-expanded', 'false');
-                    otherGroup.querySelector('.drawer-accordion-chevron')?.classList.remove('rotate-180', 'text-[#00c1de]');
+                    otherGroup.querySelector('.drawer-accordion-chevron')?.classList.remove('rotate-180', 'text-[#008da2]');
                 });
 
                 panel.classList.toggle('hidden', !willOpen);
                 accordionBtn.setAttribute('aria-expanded', String(willOpen));
                 chevron?.classList.toggle('rotate-180', willOpen);
-                chevron?.classList.toggle('text-[#00c1de]', willOpen);
+                chevron?.classList.toggle('text-[#008da2]', willOpen);
                 return;
             }
 

@@ -87,7 +87,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Tipo de Empresa</label>
-                        <select name="tipo_empresa" class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-semibold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                        <select name="tipo_empresa" class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-semibold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                             <option value="UNIPERSONAL" @selected($empresaConfig['tipo'] === 'UNIPERSONAL')>Unipersonal</option>
                             <option value="SRL" @selected($empresaConfig['tipo'] === 'SRL')>S.R.L.</option>
                             <option value="SA" @selected($empresaConfig['tipo'] === 'SA')>S.A.</option>
@@ -95,19 +95,19 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Razón Social</label>
-                        <input type="text" name="razon_social" value="{{ old('razon_social', $empresaConfig['razon_social']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
+                        <input type="text" name="razon_social" value="{{ old('razon_social', $empresaConfig['razon_social']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none"/>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#0e1b2e] mb-1">NIT</label>
-                        <input type="text" name="nit" value="{{ old('nit', $empresaConfig['nit']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-mono font-bold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
+                        <input type="text" name="nit" value="{{ old('nit', $empresaConfig['nit']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-mono font-bold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none"/>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Ciudad / País</label>
-                        <input type="text" name="ciudad" value="{{ old('ciudad', $empresaConfig['ciudad']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
+                        <input type="text" name="ciudad" value="{{ old('ciudad', $empresaConfig['ciudad']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none"/>
                     </div>
                     <div class="sm:col-span-2 lg:col-span-4">
                         <label class="block text-xs font-bold text-[#0e1b2e] mb-1">WhatsApp Comercial / Pedidos</label>
-                        <input type="text" name="whatsapp_telefono" value="{{ old('whatsapp_telefono', $empresaConfig['whatsapp_telefono']) }}" placeholder="+59170000000" class="w-full sm:max-w-xs rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-mono font-semibold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
+                        <input type="text" name="whatsapp_telefono" value="{{ old('whatsapp_telefono', $empresaConfig['whatsapp_telefono']) }}" placeholder="+59170000000" class="w-full sm:max-w-xs rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-mono font-semibold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none"/>
                         <p class="text-[11px] text-slate-400 mt-1">Se usa en los botones de WhatsApp del catálogo, carrito y portal del cliente (incluye código de país, ej. <span class="font-mono">+59170000000</span>).</p>
                     </div>
                 </div>
@@ -133,19 +133,19 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Nombre completo</label>
-                                <input type="text" name="{{ $p }}_nombre" value="{{ old($p.'_nombre', $bloque['nombre']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
+                                <input type="text" name="{{ $p }}_nombre" value="{{ old($p.'_nombre', $bloque['nombre']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none"/>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-[#0e1b2e] mb-1">Cargo / Matrícula</label>
-                                <input type="text" name="{{ $p }}_cargo" value="{{ old($p.'_cargo', $bloque['cargo']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none"/>
+                                <input type="text" name="{{ $p }}_cargo" value="{{ old($p.'_cargo', $bloque['cargo']) }}" required class="w-full rounded-xl bg-slate-50/80 border border-slate-200/80 px-3 py-2 text-xs font-medium text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none"/>
                             </div>
                         </div>
 
                         <div class="rounded-2xl border border-slate-200/80 p-3 checkerboard flex flex-col items-center justify-center min-h-28 gap-2">
-                            <button type="button" onclick="abrirModalFirma('{{ $p }}')" class="group relative flex min-h-16 w-full items-center justify-center rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#00c1de]" title="Clic para subir o cambiar la firma">
+                            <button type="button" onclick="abrirModalFirma('{{ $p }}')" class="group relative flex min-h-16 w-full items-center justify-center rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#008da2]" title="Clic para subir o cambiar la firma">
                                 <img id="preview_{{ $p }}" src="{{ $bloque['url'] }}" alt="Firma {{ $p }}" class="max-h-16 w-auto object-contain transition-transform group-hover:scale-105"/>
                             </button>
-                            <button type="button" onclick="abrirModalFirma('{{ $p }}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-slate-200 text-[11px] font-bold text-[#0e1b2e] hover:border-[#00c1de] hover:text-[#008da2] shadow-2xs transition-colors cursor-pointer">
+                            <button type="button" onclick="abrirModalFirma('{{ $p }}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-slate-200 text-[11px] font-bold text-[#0e1b2e] hover:border-[#008da2] hover:text-[#008da2] shadow-2xs transition-colors cursor-pointer">
                                 <span class="material-symbols-outlined text-sm">upload</span>
                                 <span>Cambiar firma</span>
                             </button>
@@ -157,7 +157,7 @@
                                 <span>Umbral fondo blanco</span>
                                 <span id="umbralVal_{{ $p }}" class="font-mono text-[#008da2]">205</span>
                             </div>
-                            <input id="umbral_{{ $p }}" type="range" min="120" max="250" value="205" oninput="reprocesarFirma('{{ $p }}')" class="w-full accent-[#00c1de] cursor-pointer"/>
+                            <input id="umbral_{{ $p }}" type="range" min="120" max="250" value="205" oninput="reprocesarFirma('{{ $p }}')" class="w-full accent-[#008da2] cursor-pointer"/>
                         </div>
                     </section>
                 @endforeach
@@ -185,26 +185,26 @@
             </div>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
-                    <span class="material-symbols-outlined text-3xl text-[#00a3bd]">draw</span>
+                    <span class="material-symbols-outlined text-3xl text-[#008da2]">draw</span>
                     <p class="mt-1.5 text-xs font-extrabold text-finora-navy">1. Firma</p>
                     <p class="mt-0.5 text-[11px] text-slate-600">Tinta oscura sobre hoja blanca.</p>
                 </div>
                 <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
-                    <span class="material-symbols-outlined text-3xl text-[#00a3bd]">photo_camera</span>
+                    <span class="material-symbols-outlined text-3xl text-[#008da2]">photo_camera</span>
                     <p class="mt-1.5 text-xs font-extrabold text-finora-navy">2. Fotografía</p>
                     <p class="mt-0.5 text-[11px] text-slate-600">Desde arriba y bien iluminada.</p>
                 </div>
                 <div class="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-3 text-center">
-                    <span class="material-symbols-outlined text-3xl text-[#00a3bd]">upload</span>
+                    <span class="material-symbols-outlined text-3xl text-[#008da2]">upload</span>
                     <p class="mt-1.5 text-xs font-extrabold text-finora-navy">3. Sube</p>
                     <p class="mt-0.5 text-[11px] text-slate-600">Selecciona o arrastra aquí.</p>
                 </div>
             </div>
             <div id="zonaArrastreFirma" class="mt-4 rounded-2xl border-2 border-dashed border-cyan-300 bg-cyan-50/40 p-5 text-center transition-colors hover:bg-cyan-50">
-                <span class="material-symbols-outlined text-4xl text-[#00a3bd]">cloud_upload</span>
+                <span class="material-symbols-outlined text-4xl text-[#008da2]">cloud_upload</span>
                 <p class="mt-2 text-sm font-extrabold text-finora-navy">Arrastra tu firma aquí</p>
                 <p class="mt-1 text-xs text-slate-500">o selecciona una imagen desde tu dispositivo</p>
-                <button type="button" onclick="document.getElementById('modalFirmaInput').click()" class="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#00c1de] to-[#00b0cc] px-5 py-2.5 text-xs font-extrabold text-finora-navy shadow-sm hover:shadow-md cursor-pointer">
+                <button type="button" onclick="document.getElementById('modalFirmaInput').click()" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white px-5 py-2.5 text-xs font-extrabold text-finora-navy shadow-sm hover:shadow-md cursor-pointer">
                     <span class="material-symbols-outlined text-base">folder_open</span> Seleccionar imagen
                 </button>
                 <input id="modalFirmaInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"/>

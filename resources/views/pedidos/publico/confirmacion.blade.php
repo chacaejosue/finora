@@ -57,7 +57,7 @@
                 @endforeach
                 <div class="mt-3 flex justify-between items-center border-t border-slate-200 pt-3 font-extrabold text-[#0e1b2e]">
                     <span>Total del pedido</span>
-                    <span class="text-base text-[#00c1de]">@money($pedido->total)</span>
+                    <span class="text-base text-[#008da2]">@money($pedido->total)</span>
                 </div>
             </div>
 
@@ -79,7 +79,7 @@
             @endif
 
             <div>
-                <a href="{{ route('categorias') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#00c1de] transition-colors">
+                <a href="{{ route('categorias') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#008da2] transition-colors">
                     <span>←</span>
                     <span>Volver al catálogo comercial</span>
                 </a>

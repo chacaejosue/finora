@@ -111,7 +111,7 @@
                         </div>
                         <div class="flex gap-2">
                             <input type="text" name="concepto" required placeholder="Concepto (ej. Pago de movilidad o reposición de sencillo)" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs"/>
-                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-finora-blue text-white hover:bg-blue-700 cursor-pointer">Registrar</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#008da2] text-white hover:bg-[#007c91] cursor-pointer">Registrar</button>
                         </div>
                     </form>
 

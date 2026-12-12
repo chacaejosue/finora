@@ -151,7 +151,7 @@
                                         <span class="material-symbols-outlined text-[18px]">edit</span>
                                     </a>
                                 @endif
-                                <a href="{{ route('panel.ventas.show', $vnt) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#00a3bd] hover:underline px-2">
+                                <a href="{{ route('panel.ventas.show', $vnt) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#008da2] hover:underline px-2">
                                     <span>Ver</span>
                                     <span>&rarr;</span>
                                 </a>

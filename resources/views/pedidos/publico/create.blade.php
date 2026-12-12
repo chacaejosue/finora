@@ -38,7 +38,7 @@
             </div>
             <div class="flex items-center gap-3 shrink-0">
                 <a href="{{ route('categorias') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-[#00c1de] hover:border-cyan-300 font-bold text-xs sm:text-sm transition-all shadow-xs group">
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-[#008da2] hover:border-cyan-300 font-bold text-xs sm:text-sm transition-all shadow-xs group">
                     <span class="group-hover:-translate-x-1 transition-transform">←</span>
                     <span>Seguir explorando catálogo</span>
                 </a>
@@ -63,7 +63,7 @@
                     <!-- Header de Artículos -->
                     <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-cyan-50 text-[#00c1de] flex items-center justify-center">
+                            <div class="w-8 h-8 rounded-xl bg-cyan-50 text-[#008da2] flex items-center justify-center">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                                 </svg>
@@ -85,7 +85,7 @@
 
                     <!-- Estado Vacío -->
                     <div id="cartEmpty" class="mt-4 rounded-3xl bg-slate-50/70 border border-dashed border-slate-200/80 p-8 sm:p-12 text-center text-slate-500">
-                        <div class="w-16 h-16 rounded-full bg-cyan-50 text-[#00c1de] flex items-center justify-center mx-auto mb-4 shadow-xs">
+                        <div class="w-16 h-16 rounded-full bg-cyan-50 text-[#008da2] flex items-center justify-center mx-auto mb-4 shadow-xs">
                             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                             </svg>
@@ -112,7 +112,7 @@
                 <!-- Panel de Tranquilidad y Garantías (Trust Badges con Iconos SVG) -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#00c1de] flex items-center justify-center shrink-0">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#008da2] flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                             </svg>
@@ -177,7 +177,7 @@
                                 <span class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Total Estimado</span>
                                 <span class="text-[10px] text-slate-400">Sin pagos por adelantado</span>
                             </div>
-                            <span id="orderTotal" class="text-2xl font-black text-[#00c1de]">Bs 0.00</span>
+                            <span id="orderTotal" class="text-2xl font-black text-[#008da2]">Bs 0.00</span>
                         </div>
                     </div>
 
@@ -195,7 +195,7 @@
                             </label>
                             <input id="inputNombre" name="nombre" autocomplete="name" maxlength="100" value="{{ old('nombre') }}" required
                                    placeholder="Ej. María Fernández"
-                                   class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none focus:bg-white focus:ring-2 focus:ring-[#00c1de] focus:border-transparent transition-all">
+                                   class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none focus:bg-white focus:ring-2 focus:ring-[#008da2] focus:border-transparent transition-all">
                         </div>
 
                         <!-- Campo WhatsApp -->
@@ -208,7 +208,7 @@
                             </label>
                             <input id="inputTelefono" type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="30" value="{{ old('telefono') }}" required
                                    placeholder="Ej. 70012345"
-                                   class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none focus:bg-white focus:ring-2 focus:ring-[#00c1de] focus:border-transparent transition-all">
+                                   class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none focus:bg-white focus:ring-2 focus:ring-[#008da2] focus:border-transparent transition-all">
                         </div>
 
                         <!-- Selector de Forma de Pago con Iconos SVG (SIN EMOJIS) -->
@@ -218,7 +218,7 @@
                             <div class="grid grid-cols-3 gap-2" id="pagoChips">
                                 <!-- Chip 1: Por WhatsApp -->
                                 <button type="button" data-pago="POR_CONFIRMAR"
-                                        class="pago-chip py-2.5 px-2 rounded-2xl text-[11px] font-bold border transition-all flex flex-col items-center justify-center gap-1 cursor-pointer bg-cyan-50 border-[#00c1de] text-[#008da2] shadow-xs">
+                                        class="pago-chip py-2.5 px-2 rounded-2xl text-[11px] font-bold border transition-all flex flex-col items-center justify-center gap-1 cursor-pointer bg-cyan-50 border-[#008da2] text-[#008da2] shadow-xs">
                                     <svg class="w-4 h-4 text-emerald-600 fill-current" viewBox="0 0 24 24">
                                         <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.995.545 1.761.791 2.796.791 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.778-5.768-5.778zm0-2c4.28 0 7.768 3.488 7.768 7.778 0 4.281-3.487 7.766-7.768 7.766-1.328 0-2.597-.336-3.716-.941l-4.315 1.131 1.152-4.212c-.7-1.189-1.089-2.56-1.089-3.744 0-4.29 3.488-7.778 7.768-7.778z"/>
                                     </svg>
@@ -248,8 +248,8 @@
                         <!-- Toggle desplegable para campos opcionales secundarios -->
                         <div class="pt-1">
                             <button type="button" id="toggleOpcionalesBtn"
-                                    class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[#00c1de] transition-colors cursor-pointer group">
-                                <span id="toggleIcon" class="w-4 h-4 rounded-full bg-slate-100 group-hover:bg-cyan-50 group-hover:text-[#00c1de] flex items-center justify-center text-xs font-bold leading-none transition-colors">+</span>
+                                    class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[#008da2] transition-colors cursor-pointer group">
+                                <span id="toggleIcon" class="w-4 h-4 rounded-full bg-slate-100 group-hover:bg-cyan-50 group-hover:text-[#008da2] flex items-center justify-center text-xs font-bold leading-none transition-colors">+</span>
                                 <span>Agregar dirección o nota especial (opcional)</span>
                             </button>
                             
@@ -258,7 +258,7 @@
                                     <span>Dirección o referencia de entrega</span>
                                     <input name="direccion" autocomplete="street-address" maxlength="255" value="{{ old('direccion') }}"
                                            placeholder="Ciudad, zona, calle o lugar de encuentro"
-                                           class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#00c1de]">
+                                           class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#008da2]">
                                 </label>
                                 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -266,13 +266,13 @@
                                         <span>Segundo apellido</span>
                                         <input name="apellido" autocomplete="family-name" maxlength="100" value="{{ old('apellido') }}"
                                                placeholder="Tu segundo apellido"
-                                               class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#00c1de]">
+                                               class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#008da2]">
                                     </label>
                                     <label class="block text-xs font-semibold text-slate-700">
                                         <span>Correo electrónico</span>
                                         <input type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email') }}"
                                                placeholder="tu@correo.com"
-                                               class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#00c1de]">
+                                               class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#008da2]">
                                     </label>
                                 </div>
                                 
@@ -280,7 +280,7 @@
                                     <span>Nota o indicación especial</span>
                                     <textarea name="observaciones" rows="2"
                                               placeholder="Indicaciones para tu consultora (ej. envolver para regalo o llamar antes de entregar)..."
-                                              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#00c1de]">{{ old('observaciones') }}</textarea>
+                                              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#008da2]">{{ old('observaciones') }}</textarea>
                                 </label>
                             </div>
                         </div>
@@ -382,8 +382,8 @@
                                      class="w-full h-full object-cover rounded-xl" draggable="false">
                             </div>
                             <div class="min-w-0 flex-1">
-                                <span class="text-[10px] font-bold text-[#00c1de] uppercase tracking-wider block truncate">${escapeHtml(product.marca_linea || product.categoria)}</span>
-                                <h3 class="text-xs sm:text-sm font-bold text-slate-800 line-clamp-1 group-hover:text-[#00c1de] transition-colors" title="${escapeHtml(product.nombre)}">${escapeHtml(product.nombre)}</h3>
+                                <span class="text-[10px] font-bold text-[#008da2] uppercase tracking-wider block truncate">${escapeHtml(product.marca_linea || product.categoria)}</span>
+                                <h3 class="text-xs sm:text-sm font-bold text-slate-800 line-clamp-1 group-hover:text-[#008da2] transition-colors" title="${escapeHtml(product.nombre)}">${escapeHtml(product.nombre)}</h3>
                                 <div class="flex items-center gap-2 mt-1">
                                     <span class="text-xs font-semibold text-slate-700">${formatMoney(product.precio)}</span>
                                     ${product.es_oferta && product.precio < product.precio_regular ? `<span class="text-[10px] text-slate-400 line-through">${formatMoney(product.precio_regular)}</span>` : ''}
@@ -474,7 +474,7 @@
                     pagoChips.forEach(c => {
                         const isSelected = c === chip;
                         c.classList.toggle('bg-cyan-50', isSelected);
-                        c.classList.toggle('border-[#00c1de]', isSelected);
+                        c.classList.toggle('border-[#008da2]', isSelected);
                         c.classList.toggle('text-[#008da2]', isSelected);
                         c.classList.toggle('font-bold', isSelected);
                         c.classList.toggle('shadow-xs', isSelected);
@@ -504,7 +504,7 @@
 
     <!-- Botón flotante para volver arriba -->
     <button id="backToTopCarrito"
-        class="fixed bottom-6 right-6 z-50 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#008da2] hover:text-white hover:border-[#00c1de] transition-all hover:scale-105 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none"
+        class="fixed bottom-6 right-6 z-50 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#008da2] hover:text-white hover:border-[#008da2] transition-all hover:scale-105 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none"
         aria-label="Volver arriba" title="Volver arriba"
         onclick="window.scrollTo({top:0,behavior:'smooth'})">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

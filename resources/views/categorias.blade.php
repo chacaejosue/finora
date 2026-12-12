@@ -117,7 +117,7 @@
                     <input id="catalogSearch" type="search" autocomplete="off"
                            value="{{ request('buscar') }}"
                            placeholder="Buscar producto, línea o código..."
-                           class="w-full pl-10 pr-9 py-2 text-xs sm:text-sm bg-white border border-slate-200/90 rounded-full focus:outline-none focus:ring-2 focus:ring-[#00c1de] focus:border-transparent text-slate-800 placeholder-slate-400 shadow-xs transition-all">
+                           class="w-full pl-10 pr-9 py-2 text-xs sm:text-sm bg-white border border-slate-200/90 rounded-full focus:outline-none focus:ring-2 focus:ring-[#008da2] focus:border-transparent text-slate-800 placeholder-slate-400 shadow-xs transition-all">
                     <button id="clearSearchBtn" type="button" onclick="window.finoraClearSearch?.()"
                             class="{{ request('buscar') ? '' : 'hidden' }} absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-rose-500 cursor-pointer"
                             title="Limpiar búsqueda">
@@ -268,10 +268,10 @@
 
                         <!-- Info del Producto -->
                         <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400 mb-1">
-                            <span class="text-[#00c1de] font-bold uppercase tracking-wider truncate max-w-[140px]">{{ $lineName }}</span>
+                            <span class="text-[#008da2] font-bold uppercase tracking-wider truncate max-w-[140px]">{{ $lineName }}</span>
                             <span>{{ $producto->codigo }}</span>
                         </div>
-                        <h2 class="font-bold text-slate-900 text-sm sm:text-base line-clamp-1 group-hover:text-[#00c1de] transition-colors" title="{{ $producto->nombre }}">
+                        <h2 class="font-bold text-slate-900 text-sm sm:text-base line-clamp-1 group-hover:text-[#008da2] transition-colors" title="{{ $producto->nombre }}">
                             {{ $producto->nombre }}
                         </h2>
 
@@ -322,7 +322,7 @@
                                     data-open-detail
                                     title="Ver detalle del producto"
                                     aria-label="Ver detalle de {{ $producto->nombre }}"
-                                    class="py-2.5 px-3 rounded-full bg-slate-100 hover:bg-cyan-50 border border-slate-200/80 hover:border-cyan-200 text-slate-700 hover:text-[#00a3bd] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0">
+                                    class="py-2.5 px-3 rounded-full bg-slate-100 hover:bg-cyan-50 border border-slate-200/80 hover:border-cyan-200 text-slate-700 hover:text-[#008da2] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -349,7 +349,7 @@
 
         <!-- Mensaje inteligente de estado cuando no hay resultados de búsqueda (Empty-State Recovery) -->
         <div id="emptyCatalog" class="rounded-3xl bg-white p-8 sm:p-12 text-center shadow-card border border-slate-100 mt-6" style="display: {{ count($productos) === 0 ? 'block' : 'none' }}" role="status">
-            <div class="w-16 h-16 rounded-full bg-cyan-50 text-[#00c1de] flex items-center justify-center mx-auto mb-4 shadow-xs">
+            <div class="w-16 h-16 rounded-full bg-cyan-50 text-[#008da2] flex items-center justify-center mx-auto mb-4 shadow-xs">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                 </svg>
@@ -365,11 +365,11 @@
 
             <!-- Sugerencia dinámica inteligente si el producto está en otra categoría -->
             <div id="emptyCategorySuggestion" class="hidden mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-cyan-50 border border-cyan-200/80 text-xs font-semibold text-cyan-900 mx-auto">
-                <svg class="w-4 h-4 text-[#00c1de] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-[#008da2] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Hay productos relacionados en:</span>
-                <button type="button" id="suggestedCategoryBtn" class="font-bold underline text-[#00c1de] hover:text-[#00a3bd] cursor-pointer">
+                <button type="button" id="suggestedCategoryBtn" class="font-bold underline text-[#008da2] hover:text-[#008da2] cursor-pointer">
                     Ver categoría sugerida →
                 </button>
             </div>
@@ -397,7 +397,7 @@
                     </a>
                     @foreach ($categorias as $cat)
                         <button type="button" data-switch-category="{{ \Illuminate\Support\Str::slug($cat->nombre) }}"
-                                class="quick-category-switch px-3 py-1.5 rounded-full bg-slate-50 hover:bg-cyan-50 hover:text-[#00c1de] border border-slate-200/80 text-slate-600 text-xs font-medium transition-colors cursor-pointer">
+                                class="quick-category-switch px-3 py-1.5 rounded-full bg-slate-50 hover:bg-cyan-50 hover:text-[#008da2] border border-slate-200/80 text-slate-600 text-xs font-medium transition-colors cursor-pointer">
                             {{ $cat->nombre }}
                         </button>
                     @endforeach
@@ -425,7 +425,7 @@
 
     <!-- Botón flotante para volver arriba -->
     <button id="backToTopCatalog"
-        class="fixed bottom-20 sm:bottom-6 right-6 z-50 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#008da2] hover:text-white hover:border-[#00c1de] transition-all hover:scale-105 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none"
+        class="fixed bottom-20 sm:bottom-6 right-6 z-50 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#008da2] hover:text-white hover:border-[#008da2] transition-all hover:scale-105 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none"
         aria-label="Volver arriba" title="Volver arriba"
         onclick="window.scrollTo({top:0,behavior:'smooth'})">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

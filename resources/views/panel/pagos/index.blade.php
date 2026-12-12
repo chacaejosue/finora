@@ -110,7 +110,7 @@
                         </div>
                         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="font-heading font-black text-base text-emerald-700">@money($p->monto)</span>
-                            <a href="{{ route('panel.ventas.show', $p->venta_id) }}" class="text-xs font-bold text-[#00a3bd] hover:underline">
+                            <a href="{{ route('panel.ventas.show', $p->venta_id) }}" class="text-xs font-bold text-[#008da2] hover:underline">
                                 Ver venta &rarr;
                             </a>
                         </div>

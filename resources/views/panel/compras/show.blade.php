@@ -85,7 +85,7 @@
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="estado" value="SOLICITADA">
-                            <button type="submit" class="px-4 py-2 bg-cyan-50 border border-cyan-200 hover:bg-cyan-100 text-[#007c91] text-xs font-bold rounded-full transition-colors cursor-pointer">
+                            <button type="submit" class="px-4 py-2 bg-cyan-50 border border-cyan-200 hover:bg-cyan-100 text-[#008da2] text-xs font-bold rounded-full transition-colors cursor-pointer">
                                 Marcar Solicitada
                             </button>
                         </form>
@@ -96,7 +96,7 @@
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="estado" value="EN_CAMINO">
-                            <button type="submit" class="px-4 py-2 bg-cyan-50 border border-cyan-200 hover:bg-cyan-100 text-[#007c91] text-xs font-bold rounded-full transition-colors cursor-pointer">
+                            <button type="submit" class="px-4 py-2 bg-cyan-50 border border-cyan-200 hover:bg-cyan-100 text-[#008da2] text-xs font-bold rounded-full transition-colors cursor-pointer">
                                 Marcar En Camino
                             </button>
                         </form>
