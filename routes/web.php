@@ -87,7 +87,7 @@ Route::middleware('auth')->prefix('panel')->group(function () {
         Route::get('/colaborador', [PanelController::class, 'operativo'])->name('colaborador');
 
         // Catálogo de Productos (Consulta, Creación y Edición para operativos; Desactivar/Toggle solo Consultor)
-        Route::resource('productos', ProductoController::class)->except(['destroy']);
+        Route::resource('productos', ProductoController::class)->except(['destroy', 'show']);
 
         // Clientes (Operativo)
         Route::patch('clientes/{cliente}/toggle', [ClienteController::class, 'toggleStatus'])->name('clientes.toggle');
@@ -153,7 +153,6 @@ Route::middleware(['auth', 'rol.consultor'])->prefix('contabilidad')->name('cont
     Route::post('/plan-cuentas/paquete', [ContabilidadController::class, 'aplicarPaqueteCuentas'])->name('plan-cuentas.paquete');
     Route::patch('/plan-cuentas/{cuenta}', [ContabilidadController::class, 'updateCuenta'])->name('plan-cuentas.update');
     Route::patch('/plan-cuentas/{cuenta}/toggle', [ContabilidadController::class, 'toggleCuenta'])->name('plan-cuentas.toggle');
-    Route::post('/mapeo-cuentas', [ContabilidadController::class, 'updateMapeoCuentas'])->name('mapeo-cuentas.update');
     Route::get('/configuracion-empresa', [ContabilidadController::class, 'configuracionEmpresa'])->name('configuracion-empresa');
     Route::post('/configuracion-empresa', [ContabilidadController::class, 'updateConfiguracionEmpresa'])->name('configuracion-empresa.update');
     Route::post('/configuracion-empresa/firma', [ContabilidadController::class, 'updateFirma'])->name('configuracion-empresa.firma');
