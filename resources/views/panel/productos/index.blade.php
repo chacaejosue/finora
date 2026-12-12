@@ -213,11 +213,12 @@
                                 @if(auth()->user()?->rol === 'CONSULTOR')
                                     <button type="button"
                                             onclick="abrirModalDesactivarProducto(this)"
-                                            data-action="{{ route('panel.productos.destroy', $prod) }}"
+                                            data-action="{{ route('panel.productos.toggle', $prod) }}"
+                                            data-activo="{{ $prod->activo ? '1' : '0' }}"
                                             data-nombre="{{ $prod->nombre }}"
                                             data-codigo="{{ $prod->codigo }}"
-                                            class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
-                                            title="Desactivar producto">
+                                            class="p-1.5 rounded-full transition-colors cursor-pointer {{ $prod->activo ? 'text-slate-400 hover:text-rose-600 hover:bg-rose-50' : 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50' }}"
+                                            title="{{ $prod->activo ? 'Desactivar producto' : 'Activar producto' }}">
                                         <span class="material-symbols-outlined text-[18px]">power_settings_new</span>
                                     </button>
                                 @endif
@@ -316,11 +317,12 @@
                                             @if(auth()->user()?->rol === 'CONSULTOR')
                                                 <button type="button"
                                                         onclick="abrirModalDesactivarProducto(this)"
-                                                        data-action="{{ route('panel.productos.destroy', $prod) }}"
+                                                        data-action="{{ route('panel.productos.toggle', $prod) }}"
+                                                        data-activo="{{ $prod->activo ? '1' : '0' }}"
                                                         data-nombre="{{ $prod->nombre }}"
                                                         data-codigo="{{ $prod->codigo }}"
-                                                        class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
-                                                        title="Desactivar producto">
+                                                        class="p-1.5 rounded-full transition-colors cursor-pointer {{ $prod->activo ? 'text-slate-400 hover:text-rose-600 hover:bg-rose-50' : 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50' }}"
+                                                        title="{{ $prod->activo ? 'Desactivar producto' : 'Activar producto' }}">
                                                     <span class="material-symbols-outlined text-[18px]">power_settings_new</span>
                                                 </button>
                                             @endif
@@ -344,7 +346,7 @@
     <div id="modalDesactivarProducto" data-finora-modal-portal class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="desactivarProdTitulo">
         <div class="modal-card bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5 transform scale-95 opacity-0 transition-all duration-200">
             <div class="flex items-start gap-3.5">
-                <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <div id="desactivarProdIconWrap" class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-[22px]">power_settings_new</span>
                 </div>
                 <div class="space-y-1 flex-1 min-w-0">
@@ -358,11 +360,12 @@
 
             <form id="formDesactivarProducto" method="POST" class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                 @csrf
-                @method('DELETE')
+                @method('PATCH')
+                <input type="hidden" name="campo" value="activo">
                 <button type="button" onclick="cerrarModalDesactivarProducto()" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
                     Cancelar
                 </button>
-                <button type="submit" class="px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-rose-600 hover:bg-rose-700">
+                <button id="desactivarProdSubmit" type="submit" class="px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-rose-600 hover:bg-rose-700">
                     Sí, desactivar
                 </button>
             </form>
@@ -374,17 +377,38 @@
             const modal = document.getElementById('modalDesactivarProducto');
             const card = modal?.querySelector('.modal-card');
             const form = document.getElementById('formDesactivarProducto');
+            const titulo = document.getElementById('desactivarProdTitulo');
             const msg = document.getElementById('desactivarProdMensaje');
+            const iconWrap = document.getElementById('desactivarProdIconWrap');
+            const submitBtn = document.getElementById('desactivarProdSubmit');
             if (!modal || !card || !form || !msg) return;
 
             if (modal.parentElement !== document.body) {
                 document.body.appendChild(modal);
             }
 
+            const estaActivo = btn.dataset.activo !== '0';
             const nombre = btn.dataset.nombre || 'este producto';
             const codigo = btn.dataset.codigo ? ` (${btn.dataset.codigo})` : '';
             form.action = btn.dataset.action;
-            msg.textContent = `Vas a desactivar "${nombre}"${codigo}. Dejará de mostrarse en el catálogo web y en nuevas ventas, pero se conservará su historial.`;
+
+            if (estaActivo) {
+                if (titulo) titulo.textContent = '¿Desactivar producto?';
+                msg.textContent = `Vas a desactivar "${nombre}"${codigo}. Dejará de mostrarse en el catálogo web y en nuevas ventas, pero se conservará su historial.`;
+                if (iconWrap) iconWrap.className = 'w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0';
+                if (submitBtn) {
+                    submitBtn.textContent = 'Sí, desactivar';
+                    submitBtn.className = 'px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-rose-600 hover:bg-rose-700';
+                }
+            } else {
+                if (titulo) titulo.textContent = '¿Activar producto?';
+                msg.textContent = `Vas a reactivar "${nombre}"${codigo}. Volverá a estar disponible en el sistema para ventas y compras.`;
+                if (iconWrap) iconWrap.className = 'w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0';
+                if (submitBtn) {
+                    submitBtn.textContent = 'Sí, activar';
+                    submitBtn.className = 'px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-emerald-600 hover:bg-emerald-700';
+                }
+            }
 
             modal.classList.remove('hidden');
             requestAnimationFrame(() => {
