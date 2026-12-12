@@ -398,6 +398,92 @@ window.finoraNavigateSpa = function(url) {
     }
 };
 
+// Barra de progreso global para navegación (compatible con prefetch SPA y móvil)
+const finoraNavProgress = (() => {
+    let el = null;
+    let trickleTimer = null;
+    let hideTimer = null;
+    let value = 0;
+    let activeLink = null;
+
+    function ensureEl() {
+        if (!el || !document.body.contains(el)) {
+            el = document.getElementById('finora-nav-progress');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'finora-nav-progress';
+                el.setAttribute('aria-hidden', 'true');
+                document.body.appendChild(el);
+            }
+        }
+        return el;
+    }
+
+    function clearTimers() {
+        if (trickleTimer) {
+            window.clearInterval(trickleTimer);
+            trickleTimer = null;
+        }
+        if (hideTimer) {
+            window.clearTimeout(hideTimer);
+            hideTimer = null;
+        }
+    }
+
+    function render(val) {
+        const bar = ensureEl();
+        value = Math.max(0, Math.min(1, val));
+        bar.style.transform = `scaleX(${value})`;
+    }
+
+    function clearActiveLink() {
+        if (activeLink) {
+            activeLink.classList.remove('finora-link-loading');
+            activeLink = null;
+        }
+    }
+
+    function start(link = null) {
+        clearTimers();
+        clearActiveLink();
+        if (link) {
+            activeLink = link;
+            activeLink.classList.add('finora-link-loading');
+        }
+
+        const bar = ensureEl();
+        bar.classList.add('is-active');
+        render(0.18);
+
+        trickleTimer = window.setInterval(() => {
+            if (value < 0.85) {
+                const step = value < 0.5 ? 0.1 : 0.04;
+                render(value + step);
+            }
+        }, 180);
+    }
+
+    function done() {
+        clearTimers();
+        clearActiveLink();
+        if (!el) return;
+        render(1);
+        hideTimer = window.setTimeout(() => {
+            if (!el) return;
+            el.classList.remove('is-active');
+            window.setTimeout(() => {
+                if (!el || el.classList.contains('is-active')) return;
+                el.style.transform = 'scaleX(0)';
+                value = 0;
+            }, 220);
+        }, 160);
+    }
+
+    window.addEventListener('pageshow', done);
+
+    return { start, done };
+})();
+
 function initUniversalSpaNavigation() {
     document.addEventListener('click', async (e) => {
         const link = e.target.closest('a[href]');
@@ -422,6 +508,7 @@ function initUniversalSpaNavigation() {
 
         // Rutas que requieren recarga completa (auth/login, logout, o cruce entre zonas de layout distintas)
         if (currentZone !== targetZone || currentZone === 'auth' || currentZone === 'client') {
+            finoraNavProgress.start(link);
             return;
         }
 
@@ -439,15 +526,23 @@ function initUniversalSpaNavigation() {
         }
 
         e.preventDefault();
-        await executeSpaNavigation(targetUrl, false);
+        finoraNavProgress.start(link);
+        try {
+            await executeSpaNavigation(targetUrl, false);
+        } finally {
+            finoraNavProgress.done();
+        }
     });
 
     window.addEventListener('popstate', async () => {
+        finoraNavProgress.start();
         try {
             const targetUrl = new URL(window.location.href);
             await executeSpaNavigation(targetUrl, true);
         } catch {
             window.location.reload();
+        } finally {
+            finoraNavProgress.done();
         }
     });
 }
@@ -654,6 +749,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             form.classList.add('finora-form-submitting');
             form.setAttribute('aria-busy', 'true');
+            finoraNavProgress.start();
 
             form.querySelectorAll('button[type="submit"]').forEach(button => {
                 button.disabled = true;
