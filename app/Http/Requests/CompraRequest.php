@@ -23,8 +23,7 @@ class CompraRequest extends FormRequest
             'detalles.*.nuevo_producto_nombre' => ['nullable', 'string', 'max:180'],
             'detalles.*.nuevo_producto_codigo' => ['nullable', 'string', 'max:80'],
             'detalles.*.cantidad' => ['required', 'integer', 'min:1'],
-            'detalles.*.costo_unitario' => ['required_without:detalles.*.costo_unitario_usd', 'nullable', 'numeric', 'min:0'],
-            'detalles.*.costo_unitario_usd' => ['nullable', 'numeric', 'min:0'],
+            'detalles.*.costo_unitario' => ['required', 'numeric', 'min:0'],
             'detalles.*.ciclo_natura' => ['nullable', 'string', 'max:30'],
         ];
     }
@@ -36,9 +35,8 @@ class CompraRequest extends FormRequest
             'detalles.required' => 'Debe agregar al menos un producto a la compra.',
             'detalles.min' => 'Debe agregar al menos un producto a la compra.',
             'detalles.*.cantidad.min' => 'La cantidad debe ser mayor que cero.',
-            'detalles.*.costo_unitario.min' => 'El costo unitario en bolivianos no puede ser negativo.',
-            'detalles.*.costo_unitario.required_without' => 'El costo unitario del producto es obligatorio.',
-            'detalles.*.costo_unitario_usd.min' => 'El precio no puede ser negativo.',
+            'detalles.*.costo_unitario.required' => 'El costo unitario del producto es obligatorio.',
+            'detalles.*.costo_unitario.min' => 'El costo unitario no puede ser negativo.',
         ];
     }
 }

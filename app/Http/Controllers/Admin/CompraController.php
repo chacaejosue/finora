@@ -67,9 +67,7 @@ class CompraController extends Controller
             foreach ($validated['detalles'] as $item) {
                 $productoId = $item['producto_id'] ?? null;
 
-                $costo = isset($item['costo_unitario']) && $item['costo_unitario'] !== null && $item['costo_unitario'] !== ''
-                    ? (float) $item['costo_unitario']
-                    : $this->convertirDolaresABolivianos($item['costo_unitario_usd'] ?? 0);
+                $costo = (float) $item['costo_unitario'];
 
                 if (! $productoId && ! empty($item['nuevo_producto_nombre'])) {
                     $categoriaId = Categoria::first()?->id ?? 1;
@@ -105,11 +103,6 @@ class CompraController extends Controller
 
         return redirect()->route('panel.compras.show', $compra)
             ->with('exito', 'Compra guardada en borrador correctamente.');
-    }
-
-    private function convertirDolaresABolivianos(float|string $precioEnDolares): float
-    {
-        return round((float) $precioEnDolares * (float) config('finora.usd_to_bob_rate', 12.00), 2);
     }
 
     public function show(Compra $compra)
