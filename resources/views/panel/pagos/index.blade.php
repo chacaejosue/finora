@@ -52,7 +52,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                 @include('partials.view-mode-toggle', ['storageKey' => 'finora-pagos-vista', 'gridId' => 'pagosGridView', 'listId' => 'pagosListView'])
-                <a href="{{ route('panel.pagos.create') }}" class="btn-bounce bg-[#00c1de] hover:bg-[#00a3bd] px-5 py-2.5 rounded-full text-white font-heading font-bold text-xs shadow-sm inline-flex items-center gap-1.5 transition-all">
+                <a href="{{ route('panel.pagos.create') }}" class="btn-bounce bg-[#008da2] hover:bg-[#007c91] px-5 py-2.5 rounded-full text-white font-heading font-bold text-xs shadow-sm inline-flex items-center gap-1.5 transition-all">
                     <span class="material-symbols-outlined text-sm">payments</span>
                     Registrar Pago
                 </a>

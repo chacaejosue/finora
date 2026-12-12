@@ -206,7 +206,7 @@
                                     </td>
                                     <td class="py-3 px-4 text-right font-bold text-finora-navy">@money($ped->total)</td>
                                     <td class="py-3 px-4 text-right">
-                                        <a href="{{ route('panel.pedidos.show', $ped) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-[#00c1de] hover:text-white rounded-xl transition-all shadow-xs" title="Ver y gestionar pedido">
+                                        <a href="{{ route('panel.pedidos.show', $ped) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-[#008da2] hover:text-white rounded-xl transition-all shadow-xs" title="Ver y gestionar pedido">
                                             <span class="material-symbols-outlined text-[16px]">visibility</span>
                                             <span>Ver pedido</span>
                                         </a>

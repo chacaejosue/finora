@@ -21,7 +21,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-[#f7fafd] text-slate-800 antialiased selection:bg-[#00c1de] selection:text-white">
+<body class="min-h-screen bg-[#f7fafd] text-slate-800 antialiased selection:bg-[#008da2] selection:text-white">
     <!-- Encabezado estilo luxury unificado -->
     @include('partials.header')
 
@@ -95,7 +95,7 @@
                             Aún no has añadido ningún producto. Revisa nuestras fragancias, hidratantes y ofertas de ciclo disponibles.
                         </p>
                         <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                            <a href="{{ route('categorias') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#00c1de] text-white text-xs font-bold shadow-md shadow-cyan-300/30 hover:bg-[#00a3bd] transition-all cursor-pointer">
+                            <a href="{{ route('categorias') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#008da2] text-white text-xs font-bold shadow-md shadow-cyan-300/30 hover:bg-[#007c91] transition-all cursor-pointer">
                                 <span>Explorar Catálogo</span>
                                 <span>→</span>
                             </a>
@@ -504,7 +504,7 @@
 
     <!-- Botón flotante para volver arriba -->
     <button id="backToTopCarrito"
-        class="fixed bottom-6 right-6 z-50 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#00c1de] hover:text-white hover:border-[#00c1de] transition-all hover:scale-105 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none"
+        class="fixed bottom-6 right-6 z-50 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#008da2] hover:text-white hover:border-[#00c1de] transition-all hover:scale-105 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none"
         aria-label="Volver arriba" title="Volver arriba"
         onclick="window.scrollTo({top:0,behavior:'smooth'})">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -59,7 +59,7 @@
                 </p>
             </div>
             <a href="{{ route('contabilidad.asientos.crear') }}"
-               class="btn-bounce inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-xs shadow-sm transition-all shrink-0 self-start sm:self-auto">
+               class="btn-bounce inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white font-bold text-xs shadow-sm transition-all shrink-0 self-start sm:self-auto">
                 <span class="material-symbols-outlined text-[18px]">add</span>
                 <span>Nuevo Asiento</span>
             </a>

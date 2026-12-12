@@ -505,7 +505,7 @@
                 <h3 class="text-xl font-bold text-[#0e1b2e] mb-2">Catálogo en Actualización de Ciclo</h3>
                 <p class="text-xs sm:text-sm text-slate-500 mb-6">Estamos preparando los nuevos productos y promociones del ciclo Natura actual. ¡Explora las categorías disponibles o contáctanos para ver la revista digital!</p>
                 <div class="flex flex-wrap items-center justify-center gap-3">
-                    <a href="{{ route('categorias') }}" class="px-5 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white text-xs font-bold transition-all shadow-md">
+                    <a href="{{ route('categorias') }}" class="px-5 py-2.5 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold transition-all shadow-md">
                         Ver Categorías Disponibles →
                     </a>
                 </div>
@@ -526,7 +526,7 @@
                     Pero no te preocupes: tenemos más de 100 productos y promociones disponibles en nuestro catálogo completo por categorías.
                 </p>
                 <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    <a href="{{ route('categorias') }}" class="px-5 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white text-xs font-bold shadow-md shadow-cyan-300/30 transition-all cursor-pointer">
+                    <a href="{{ route('categorias') }}" class="px-5 py-2.5 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold shadow-md shadow-cyan-300/30 transition-all cursor-pointer">
                         Explorar catálogo por categorías →
                     </a>
                     <a href="{{ route('ofertas') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all cursor-pointer">
@@ -794,7 +794,7 @@
     <!-- Botón flotante para ir arriba en landing -->
     <button id="backToTopLanding"
         type="button"
-        class="fixed bottom-20 sm:bottom-6 right-6 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#00c1de] hover:text-white hover:border-[#00c1de] transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none group"
+        class="fixed bottom-20 sm:bottom-6 right-6 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#008da2] hover:text-white hover:border-[#00c1de] transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none group"
         aria-label="Volver arriba"
         title="Volver arriba"
         onclick="window.scrollTo({top:0,behavior:'smooth'})">

@@ -48,7 +48,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-[#f7fafd] text-slate-800 antialiased selection:bg-[#00c1de] selection:text-white">
+<body class="min-h-screen bg-[#f7fafd] text-slate-800 antialiased selection:bg-[#008da2] selection:text-white">
     <!-- Encabezado principal del sitio estilo luxury -->
     @include('partials.header')
 
@@ -66,7 +66,7 @@
                 <div id="activeFilterBanner" class="{{ (!$categoriaSeleccionada && !$soloOfertas && empty($soloStock)) ? 'hidden' : '' }} mt-3">
                     @if ($categoriaSeleccionada)
                         <div class="inline-flex items-center gap-2 rounded-full bg-cyan-50 border border-cyan-200 px-3.5 py-1 text-xs font-bold text-cyan-800 shadow-2xs">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#00c1de] animate-pulse"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#008da2] animate-pulse"></span>
                             <span>Categoría seleccionada: {{ $categoriaSeleccionada->nombre }}</span>
                             <a href="{{ route('categorias') }}" class="ml-2 inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-800 hover:underline cursor-pointer" title="Ver todo el catálogo">
                                 <span>✕ Limpiar filtro</span>
@@ -310,7 +310,7 @@
                             <button type="button"
                                     data-add-product="{{ $producto->id }}"
                                     onclick="event.stopPropagation(); window.finoraAddProduct(this)"
-                                    class="flex-1 py-2.5 px-3 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-cyan-300/30 transition-transform active:scale-95 cursor-pointer">
+                                    class="flex-1 py-2.5 px-3 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-cyan-300/30 transition-transform active:scale-95 cursor-pointer">
                                 <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24">
                                     <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                                 </svg>
@@ -382,7 +382,7 @@
                 
                 <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
                     <button type="button" onclick="window.finoraResetCatalogFilter?.()"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00c1de] text-white text-xs font-bold shadow-md shadow-cyan-300/30 hover:bg-[#00a3bd] transition-all cursor-pointer">
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#008da2] text-white text-xs font-bold shadow-md shadow-cyan-300/30 hover:bg-[#007c91] transition-all cursor-pointer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                         </svg>
@@ -425,7 +425,7 @@
 
     <!-- Botón flotante para volver arriba -->
     <button id="backToTopCatalog"
-        class="fixed bottom-20 sm:bottom-6 right-6 z-50 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#00c1de] hover:text-white hover:border-[#00c1de] transition-all hover:scale-105 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none"
+        class="fixed bottom-20 sm:bottom-6 right-6 z-50 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-lg border border-slate-200/80 text-slate-700 hover:bg-[#008da2] hover:text-white hover:border-[#00c1de] transition-all hover:scale-105 active:scale-95 cursor-pointer opacity-0 translate-y-4 pointer-events-none"
         aria-label="Volver arriba" title="Volver arriba"
         onclick="window.scrollTo({top:0,behavior:'smooth'})">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
