@@ -139,7 +139,7 @@
                                    class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
                         </div>
                         <div>
-                            <label for="imagen_url" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">URL de imagen externa</label>
+                            <label for="imagen_url" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">URL de imagen externa <span class="font-normal text-slate-400">(opcional)</span></label>
                             <input type="url" id="imagen_url" name="imagen_url" value="{{ old('imagen_url') }}" placeholder="https://..."
                                    class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
                         </div>
@@ -153,7 +153,7 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="costo_inicial" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Costo unitario inicial (Bs)</label>
+                            <label for="costo_inicial" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Costo de compra por unidad (Bs) <span class="font-normal text-slate-400">(opcional)</span></label>
                             <input type="number" step="0.01" min="0" id="costo_inicial" name="costo_inicial" value="{{ old('costo_inicial', 0) }}" placeholder="0.00"
                                    class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
                         </div>
@@ -199,17 +199,10 @@
                         </div>
 
                         <div id="panel-oferta-campos" class="{{ old('en_oferta') ? '' : 'hidden' }} space-y-3 bg-amber-50/40 border border-amber-200/70 rounded-2xl p-4">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-                                <div>
-                                    <label for="precio_oferta" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Precio oferta (Bs) <span class="text-[10px] font-normal text-slate-500">(regular: <span id="ref-precio-regular">Bs 0.00</span>)</span></label>
-                                    <input type="number" step="0.01" min="0" id="precio_oferta" name="precio_oferta" value="{{ old('precio_oferta') }}" placeholder="0.00"
-                                           class="w-full bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-amber-700 focus:ring-2 focus:ring-amber-500 outline-none">
-                                </div>
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    @foreach ([10, 15, 20, 25, 30] as $pct)
-                                        <button type="button" class="btn-descuento px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white hover:bg-amber-500 hover:text-white text-[11px] font-bold text-amber-800 transition-colors cursor-pointer" data-descuento="{{ $pct }}">-{{ $pct }}%</button>
-                                    @endforeach
-                                </div>
+                            <div>
+                                <label for="precio_oferta" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Precio oferta (Bs) <span class="text-[10px] font-normal text-slate-500">(regular: <span id="ref-precio-regular">Bs 0.00</span>)</span></label>
+                                <input type="number" step="0.01" min="0" id="precio_oferta" name="precio_oferta" value="{{ old('precio_oferta') }}" placeholder="0.00"
+                                       class="w-full sm:max-w-xs bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-amber-700 focus:ring-2 focus:ring-amber-500 outline-none">
                             </div>
                             <div id="resumen-visual-oferta" class="hidden text-xs flex items-center justify-between pt-2 border-t border-amber-200/60">
                                 <span class="text-slate-500">Vista previa:</span>
@@ -331,7 +324,6 @@
             const previewTachado = document.getElementById('preview-precio-tachado');
             const previewOferta = document.getElementById('preview-precio-oferta');
             const previewBadge = document.getElementById('preview-badge-descuento');
-            const btnsDescuento = document.querySelectorAll('.btn-descuento');
 
             function actualizarOfertaLive() {
                 const precioRegular = parseFloat(inputPrecio?.value) || 0;
@@ -376,23 +368,6 @@
             });
 
             inputPrecioOferta?.addEventListener('input', actualizarOfertaLive);
-
-            btnsDescuento.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const pct = parseFloat(btn.getAttribute('data-descuento')) || 0;
-                    const precioRegular = parseFloat(inputPrecio?.value) || 0;
-                    if (precioRegular > 0) {
-                        const calculado = precioRegular * (1 - pct / 100);
-                        inputPrecioOferta.value = calculado.toFixed(2);
-                        if (!checkOferta.checked) {
-                            checkOferta.checked = true;
-                        }
-                        actualizarOfertaLive();
-                    } else {
-                        inputPrecio?.focus();
-                    }
-                });
-            });
 
             actualizarOfertaLive();
 
