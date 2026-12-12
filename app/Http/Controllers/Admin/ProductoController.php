@@ -55,9 +55,15 @@ class ProductoController extends Controller
             $query->where('activo', $request->boolean('activo'));
         }
 
-        // Filtro por estado publicado
+        // Filtro por visibilidad real en web (publicado=1 exige también activo=1)
         if ($request->filled('publicado')) {
-            $query->where('publicado', $request->boolean('publicado'));
+            if ($request->boolean('publicado')) {
+                $query->where('publicado', true)->where('activo', true);
+            } else {
+                $query->where(function ($q) {
+                    $q->where('publicado', false)->orWhere('activo', false);
+                });
+            }
         }
 
         $productos = $query->orderBy('created_at', 'desc')->paginate(8)->withQueryString();
