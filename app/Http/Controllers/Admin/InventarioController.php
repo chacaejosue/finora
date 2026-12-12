@@ -26,7 +26,7 @@ class InventarioController extends Controller
             ->where('activo', true);
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search = trim((string) $request->input('search'));
             $query->where(function ($q) use ($search) {
                 $q->where('nombre', 'like', "%{$search}%")
                     ->orWhere('codigo', 'like', "%{$search}%");
@@ -34,11 +34,11 @@ class InventarioController extends Controller
         }
 
         if ($request->filled('ciclo')) {
-            $query->whereHas('lotesInventario', fn ($q) => $q->where('ciclo_natura', $request->input('ciclo')));
+            $query->whereHas('lotesInventario', fn ($q) => $q->where('ciclo_natura', trim((string) $request->input('ciclo'))));
         }
 
         if ($request->filled('lote')) {
-            $query->whereHas('lotesInventario', fn ($q) => $q->where('codigo_lote', 'like', '%'.$request->input('lote').'%'));
+            $query->whereHas('lotesInventario', fn ($q) => $q->where('codigo_lote', trim((string) $request->input('lote'))));
         }
 
         if ($request->input('vencimiento') === 'vencidos') {

@@ -59,33 +59,45 @@
             </div>
         </div>
 
-        <form method="GET" action="{{ route('panel.inventario.index') }}" class="finora-filter-bar bg-white p-4 rounded-2xl border border-slate-200/80 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-            <div class="sm:col-span-2 lg:col-span-2">
-                <label for="search" class="block text-xs font-bold text-finora-navy mb-1">Buscar por producto o código</label>
-                <input type="text" id="search" name="search" value="{{ request('search') }}" placeholder="Ej. Ekos o NAT-001" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
+        <form method="GET" action="{{ route('panel.inventario.index') }}" class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-100 shadow-soft mb-6 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+            <div class="relative flex-1 min-w-0">
+                <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                <input type="text" id="search" name="search" value="{{ request('search') }}"
+                       aria-label="Buscar por producto o código"
+                       placeholder="Buscar por producto o código..."
+                       class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl pl-10 pr-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] focus:border-transparent outline-none transition-all">
             </div>
-            <div>
-                <label for="ciclo" class="block text-xs font-bold text-finora-navy mb-1">Ciclo</label>
-                <input type="text" id="ciclo" name="ciclo" value="{{ request('ciclo') }}" placeholder="Ej. 16" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-            </div>
-            <div>
-                <label for="lote" class="block text-xs font-bold text-finora-navy mb-1">Lote</label>
-                <input type="text" id="lote" name="lote" value="{{ request('lote') }}" placeholder="Código de lote" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-            </div>
-            <div>
-                <label for="vencimiento" class="block text-xs font-bold text-finora-navy mb-1">Vencimiento</label>
-                <select id="vencimiento" name="vencimiento" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                    <option value="">Todos</option>
+
+            <div class="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
+                <input type="text" id="ciclo" name="ciclo" value="{{ request('ciclo') }}"
+                       aria-label="Ciclo"
+                       placeholder="Ciclo (ej. 16)"
+                       class="w-full sm:w-28 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+
+                <input type="text" id="lote" name="lote" value="{{ request('lote') }}"
+                       aria-label="Lote"
+                       placeholder="Lote exacto"
+                       class="w-full sm:w-32 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+
+                <select id="vencimiento" name="vencimiento" aria-label="Vencimiento"
+                        class="col-span-2 sm:col-span-1 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                    <option value="">Todos los vencimientos</option>
                     <option value="proximos" @selected(request('vencimiento') === 'proximos')>Próximos 90 días</option>
                     <option value="vencidos" @selected(request('vencimiento') === 'vencidos')>Vencidos</option>
                     <option value="sin_fecha" @selected(request('vencimiento') === 'sin_fecha')>Sin fecha</option>
                 </select>
-            </div>
-            <div class="flex gap-2">
-                <button type="submit" class="w-full py-2 px-3 bg-finora-navy text-white text-xs font-semibold rounded-xl hover:bg-finora-dark transition-colors inline-flex items-center justify-center gap-1">
-                    <span class="material-symbols-outlined text-sm">search</span>
-                    Buscar
-                </button>
+
+                <div class="col-span-2 sm:col-span-1 flex items-center gap-2">
+                    <button type="submit" class="w-full sm:w-auto py-2 px-4 bg-[#0e1b2e] text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">tune</span>
+                        <span>Filtrar</span>
+                    </button>
+                    @if (request()->hasAny(['search', 'ciclo', 'lote', 'vencimiento']))
+                        <a href="{{ route('panel.inventario.index') }}" class="p-2 bg-slate-100 text-slate-500 rounded-xl hover:bg-slate-200 hover:text-[#0e1b2e] transition-colors inline-flex items-center justify-center shrink-0" title="Limpiar filtros">
+                            <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                        </a>
+                    @endif
+                </div>
             </div>
         </form>
 
