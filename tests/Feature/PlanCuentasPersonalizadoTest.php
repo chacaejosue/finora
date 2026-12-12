@@ -32,7 +32,7 @@ class PlanCuentasPersonalizadoTest extends TestCase
         ]);
     }
 
-    public function test_consultor_puede_crear_cuenta_personalizada_con_autonumeracion_y_reasignar_mapeo(): void
+    public function test_consultor_puede_crear_cuenta_personalizada_con_autonumeracion(): void
     {
         $padre = CuentaContable::where('codigo', '1.1.1.01')->firstOrFail();
 
@@ -52,28 +52,6 @@ class PlanCuentasPersonalizadoTest extends TestCase
         $nuevaCuenta = CuentaContable::where('codigo', '1.1.1.01.02')->firstOrFail();
         $this->assertEquals('Caja Sucursal Camiri', $nuevaCuenta->nombre);
         $this->assertTrue($nuevaCuenta->permite_movimiento);
-
-        $service = app(ContabilidadService::class);
-        $roles = $service->asegurarConfiguracionContable()->keyBy('clave');
-        $mapeos = $roles->mapWithKeys(fn ($r, $k) => [$k => $r->cuenta_contable_id])->toArray();
-        $mapeos['CAJA_MN'] = $nuevaCuenta->id;
-
-        $this->actingAs($this->consultor)
-            ->post(route('contabilidad.mapeo-cuentas.update'), ['mapeos' => $mapeos])
-            ->assertRedirect(route('contabilidad.plan-cuentas'));
-
-        $this->assertDatabaseHas('configuracion_contable', [
-            'clave' => 'CAJA_MN',
-            'cuenta_contable_id' => $nuevaCuenta->id,
-        ]);
-
-        $asiento = $service->generarAsientoDesdeModelo('COBRO_VENTA', 200.00, [
-            'metodo_pago' => 'EFECTIVO',
-            'usuario_id' => $this->consultor->id,
-        ]);
-
-        $this->assertNotNull($asiento);
-        $this->assertTrue($asiento->detalles->contains('cuenta_contable_id', $nuevaCuenta->id));
     }
 
     public function test_no_permite_desactivar_cuenta_con_saldo_vigente(): void

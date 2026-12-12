@@ -19,13 +19,5 @@ return [
     'empresa_propietario' => env('FINORA_EMPRESA_PROPIETARIO', 'Lic. María'),
     'empresa_cargo'       => env('FINORA_EMPRESA_CARGO', 'Propietaria / Titular'),
 
-    'currency_code' => 'BOB',
-    'currency_symbol' => 'Bs',
     'usd_to_bob_rate' => env('FINORA_USD_TO_BOB_RATE', 12.00),
-    'demo_consultor_email' => env('FINORA_DEMO_CONSULTOR_EMAIL', 'consultora.demo@finora.test'),
-    'demo_colaborador_email' => env('FINORA_DEMO_COLABORADOR_EMAIL', 'colaborador.demo@finora.test'),
-    'demo_cliente_email' => env('FINORA_DEMO_CLIENTE_EMAIL', 'ana.cliente@finora.test'),
-    'demo_consultor_password' => env('FINORA_DEMO_CONSULTOR_PASSWORD', 'FinoraDemo2026!'),
-    'demo_colaborador_password' => env('FINORA_DEMO_COLABORADOR_PASSWORD', 'FinoraDemo2026!'),
-    'demo_cliente_password' => env('FINORA_DEMO_CLIENTE_PASSWORD', 'FinoraDemo2026!'),
 ];

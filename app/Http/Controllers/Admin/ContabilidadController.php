@@ -1022,29 +1022,6 @@ class ContabilidadController extends Controller
     }
 
     /**
-     * Actualiza la asignación de cuentas para las plantillas automáticas del sistema.
-     */
-    public function updateMapeoCuentas(Request $request)
-    {
-        $validated = $request->validate([
-            'mapeos' => ['required', 'array'],
-            'mapeos.*' => ['required', 'exists:cuentas_contables,id'],
-        ]);
-
-        foreach ($validated['mapeos'] as $clave => $cuentaId) {
-            $cuenta = CuentaContable::find($cuentaId);
-            if (! $cuenta || ! $cuenta->permite_movimiento || ! $cuenta->activo) {
-                return back()->withErrors(['error' => "La cuenta seleccionada para {$clave} debe estar activa y ser imputable."]);
-            }
-
-            ConfiguracionContable::where('clave', $clave)->update(['cuenta_contable_id' => $cuenta->id]);
-        }
-
-        return redirect()->route('contabilidad.plan-cuentas')
-            ->with('exito', 'Plantillas de automatización actualizadas con las cuentas seleccionadas.');
-    }
-
-    /**
      * Vista de Configuración de Empresa y Firmas Oficiales.
      */
     public function configuracionEmpresa()
