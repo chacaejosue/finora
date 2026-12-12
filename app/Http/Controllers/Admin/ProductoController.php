@@ -109,7 +109,7 @@ class ProductoController extends Controller
             return back()
                 ->withInput()
                 ->withErrors([
-                    'costo_inicial' => 'Debes indicar el costo unitario inicial cuando registres existencias previas.',
+                    'costo_inicial' => 'Debes indicar el costo de compra por unidad cuando registres stock inicial.',
                 ]);
         }
 
