@@ -164,7 +164,7 @@
             </div>
 
             <div class="flex justify-end">
-                <button type="submit" class="btn-bounce inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold bg-[#00c1de] hover:bg-[#00a3bd] text-white shadow-sm transition-all cursor-pointer">
+                <button type="submit" class="btn-bounce inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold bg-[#008da2] hover:bg-[#007c91] text-white shadow-sm transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-[16px]">save</span>
                     <span>Guardar Configuración</span>
                 </button>

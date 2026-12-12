@@ -65,7 +65,7 @@
                 @include('partials.view-mode-toggle', ['storageKey' => 'finora-productos-vista', 'gridId' => 'productosGridView', 'listId' => 'productosListView'])
 
                 <a href="{{ route('panel.productos.create') }}"
-                   class="btn-bounce inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-xs shadow-sm transition-all">
+                   class="btn-bounce inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white font-bold text-xs shadow-sm transition-all">
                     <span class="material-symbols-outlined text-[18px]">add</span>
                     <span>Nuevo Producto</span>
                 </a>

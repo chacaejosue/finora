@@ -75,14 +75,14 @@
             <button id="openPanelDrawerBtn" type="button"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-cyan-50 text-[#0e1b2e] border border-slate-200/80 text-xs font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                     aria-label="Abrir menú de módulos" aria-expanded="false" aria-controls="panelDrawer">
-                <span class="material-symbols-outlined text-[18px] text-[#007c91]">menu</span>
+                <span class="material-symbols-outlined text-[18px] text-[#008da2]">menu</span>
                 <span>Módulos</span>
             </button>
 
             @if(count($subpaginasActivas) > 0)
                 <div class="relative min-w-0">
                     <button type="button" id="mobileSubnavToggle"
-                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-cyan-50 border border-cyan-300/80 text-[#007c91] text-xs font-bold max-w-[12.5rem] cursor-pointer whitespace-nowrap"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-cyan-50 border border-cyan-300/80 text-[#008da2] text-xs font-bold max-w-[12.5rem] cursor-pointer whitespace-nowrap"
                             aria-expanded="false">
                         <span class="truncate">{{ $subpaginaActual }}</span>
                         <span class="material-symbols-outlined text-[16px] shrink-0">expand_more</span>
@@ -93,8 +93,8 @@
                         </div>
                         @foreach($subpaginasActivas as $sub)
                             <a href="{{ route($sub['route']) }}"
-                               class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#007c91] font-bold border border-cyan-200/70' : 'text-slate-700 hover:bg-slate-50' }}">
-                                <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
+                               class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold border border-cyan-200/70' : 'text-slate-700 hover:bg-slate-50' }}">
+                                <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
                                 <span class="truncate">{{ $sub['label'] }}</span>
                             </a>
                         @endforeach
@@ -128,8 +128,8 @@
                         <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5">
                             @foreach($subpaginasCatalogo as $sub)
                                 <a href="{{ route($sub['route']) }}"
-                                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#007c91] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                    <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
+                                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
+                                    <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
                                     <span>{{ $sub['label'] }}</span>
                                 </a>
                             @endforeach
@@ -152,8 +152,8 @@
                             <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5">
                                 @foreach($subpaginasClientes as $sub)
                                     <a href="{{ route($sub['route']) }}"
-                                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#007c91] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                        <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
+                                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
+                                        <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
                                         <span>{{ $sub['label'] }}</span>
                                     </a>
                                 @endforeach
@@ -174,8 +174,8 @@
                         <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5">
                             @foreach($subpaginasVentas as $sub)
                                 <a href="{{ route($sub['route']) }}"
-                                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#007c91] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                    <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
+                                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
+                                    <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
                                     <span>{{ $sub['label'] }}</span>
                                 </a>
                             @endforeach
@@ -196,8 +196,8 @@
                             <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5 max-h-[70vh] overflow-y-auto">
                                 @foreach($subpaginasContable as $sub)
                                     <a href="{{ route($sub['route']) }}"
-                                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#007c91] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                        <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
+                                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
+                                        <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
                                         <span>{{ $sub['label'] }}</span>
                                     </a>
                                 @endforeach
@@ -282,7 +282,7 @@
         @foreach($gruposDrawer as $grupo)
             <div class="rounded-2xl border border-slate-100/90 overflow-hidden bg-slate-50/40" data-drawer-group="{{ $grupo['id'] }}">
                 <button type="button"
-                        class="drawer-accordion-toggle w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-bold transition-colors cursor-pointer {{ $grupo['active'] ? 'bg-cyan-50/80 text-[#0092aa]' : 'text-[#0e1b2e] hover:bg-slate-100/70' }}"
+                        class="drawer-accordion-toggle w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-bold transition-colors cursor-pointer {{ $grupo['active'] ? 'bg-cyan-50/80 text-[#008da2]' : 'text-[#0e1b2e] hover:bg-slate-100/70' }}"
                         aria-expanded="{{ $grupo['active'] ? 'true' : 'false' }}">
                     <span class="inline-flex items-center gap-2.5 min-w-0">
                         <span class="material-symbols-outlined text-[18px] text-[#00c1de] shrink-0">{{ $grupo['icon'] }}</span>
@@ -293,7 +293,7 @@
                 <div class="drawer-accordion-panel {{ $grupo['active'] ? '' : 'hidden' }} px-2 pb-2 pt-1 space-y-0.5 border-t border-slate-100/80">
                     @foreach($grupo['items'] as $sub)
                         <a href="{{ route($sub['route']) }}"
-                           class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#00a3bd] font-bold' : 'text-slate-600 hover:bg-white hover:text-[#0e1b2e]' }}">
+                           class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-600 hover:bg-white hover:text-[#0e1b2e]' }}">
                             <span class="material-symbols-outlined text-[16px] text-[#00c1de]">{{ $sub['icon'] }}</span>
                             <span class="truncate">{{ $sub['label'] }}</span>
                         </a>

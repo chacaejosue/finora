@@ -19,7 +19,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-[#00c1de] selection:text-white flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-[#008da2] selection:text-white flex flex-col min-h-screen">
 
     <!-- Barra de navegación superior minimalista (Estilo Landing) -->
     <header class="bg-white/85 backdrop-blur-md border-b border-slate-100 sticky top-0 z-30 transition-all">
@@ -57,7 +57,7 @@
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div class="space-y-3 max-w-2xl">
                     <span class="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-xs text-[#00a3bd] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-2xs border border-cyan-100">
-                        <span class="w-2 h-2 rounded-full bg-[#00c1de] animate-pulse"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#008da2] animate-pulse"></span>
                         {{ $usuario->rol === 'CONSULTOR' ? 'Panel del Consultor' : 'Panel Comercial' }}
                     </span>
 
@@ -77,7 +77,7 @@
                 <!-- Acciones Rápidas en Píldoras -->
                 <div class="flex flex-wrap items-center gap-3 shrink-0">
                     <a href="{{ route('panel.ventas.create') }}"
-                       class="btn-bounce inline-flex items-center gap-2 bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold px-6 py-3.5 rounded-full shadow-md hover:shadow-lg transition-all text-xs sm:text-sm">
+                       class="btn-bounce inline-flex items-center gap-2 bg-[#008da2] hover:bg-[#007c91] text-white font-bold px-6 py-3.5 rounded-full shadow-md hover:shadow-lg transition-all text-xs sm:text-sm">
                         <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
                         <span>Nueva Venta</span>
                     </a>
@@ -109,7 +109,7 @@
                     <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
                         <span class="text-[11px] font-bold text-[#00a3bd]">{{ $guiaInicial['completados'] }}/{{ $guiaInicial['total'] }}</span>
                         <div class="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                            <div class="h-full rounded-full bg-[#00c1de] transition-all duration-500" style="width: {{ $guiaInicial['porcentaje'] }}%"></div>
+                            <div class="h-full rounded-full bg-[#008da2] transition-all duration-500" style="width: {{ $guiaInicial['porcentaje'] }}%"></div>
                         </div>
                     </div>
                     <button type="button" onclick="window.localStorage.setItem('finora-ocultar-guia', '1'); document.getElementById('guiaPuestaEnMarcha')?.remove();" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition-colors cursor-pointer" title="Ocultar guía">
@@ -127,7 +127,7 @@
                 @foreach ($guiaInicial['pasos'] as $index => $paso)
                     <a href="{{ $paso['completado'] ? ($paso['url_revisar'] ?? $paso['url']) : $paso['url'] }}"
                        class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border text-xs transition-all {{ $paso['completado'] ? 'bg-emerald-50/50 border-emerald-200/70 text-emerald-800 hover:bg-emerald-50' : ($paso['actual'] ? 'bg-cyan-50/80 border-[#00c1de] text-[#0e1b2e] font-bold shadow-2xs' : 'bg-slate-50/70 border-slate-200/60 text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100/70') }}">
-                        <span class="w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0 {{ $paso['completado'] ? 'bg-emerald-500 text-white' : ($paso['actual'] ? 'bg-[#00c1de] text-white' : 'bg-slate-200 text-slate-600') }}">
+                        <span class="w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0 {{ $paso['completado'] ? 'bg-emerald-500 text-white' : ($paso['actual'] ? 'bg-[#008da2] text-white' : 'bg-slate-200 text-slate-600') }}">
                             @if ($paso['completado'])
                                 <span class="material-symbols-outlined text-[13px]">check</span>
                             @else
@@ -147,7 +147,7 @@
                         <span class="text-slate-400 mx-1">&mdash;</span>
                         <span>{{ $pasoActual['descripcion'] }}</span>
                     </p>
-                    <a href="{{ $pasoActual['url'] }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white text-xs font-bold shadow-xs transition-colors shrink-0">
+                    <a href="{{ $pasoActual['url'] }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold shadow-xs transition-colors shrink-0">
                         <span>{{ $pasoActual['cta'] }}</span>
                         <span>&rarr;</span>
                     </a>

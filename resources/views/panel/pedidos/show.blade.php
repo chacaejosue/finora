@@ -88,7 +88,7 @@
                 @endif
 
                 @if ($pedido->estado !== 'CANCELADO' && ! $pedido->venta)
-                    <a href="{{ route('panel.ventas.create', ['pedido_id' => $pedido->id]) }}" class="px-4 py-2 text-xs font-bold rounded-xl transition-all inline-flex items-center gap-1.5 shadow-xs {{ $pedido->estado === 'PENDIENTE' ? 'bg-white border border-slate-300 text-slate-700 hover:border-[#00c1de] hover:text-[#00a3bd]' : 'bg-[#00c1de] hover:bg-[#00a3bd] text-white' }}">
+                    <a href="{{ route('panel.ventas.create', ['pedido_id' => $pedido->id]) }}" class="px-4 py-2 text-xs font-bold rounded-xl transition-all inline-flex items-center gap-1.5 shadow-xs {{ $pedido->estado === 'PENDIENTE' ? 'bg-white border border-slate-300 text-slate-700 hover:border-[#00c1de] hover:text-[#00a3bd]' : 'bg-[#008da2] hover:bg-[#007c91] text-white' }}">
                         <span class="material-symbols-outlined text-[18px]">point_of_sale</span>
                         <span>Facturar / Generar Venta desde Pedido</span>
                     </a>
@@ -153,7 +153,7 @@
                         <span class="text-xs font-bold">1. Revisar y separar stock</span>
                     </div>
                     <div class="flex items-center gap-2.5 rounded-xl px-3 py-2 border {{ $paso2Listo ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800' : ($paso1Listo ? 'bg-cyan-50/80 border-[#00c1de] text-[#0e1b2e]' : 'bg-slate-50 border-slate-200 text-slate-400') }}">
-                        <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 {{ $paso2Listo ? 'bg-emerald-500 text-white' : ($paso1Listo ? 'bg-[#00c1de] text-white' : 'bg-slate-200 text-slate-500') }}">{{ $paso2Listo ? '✓' : '2' }}</span>
+                        <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 {{ $paso2Listo ? 'bg-emerald-500 text-white' : ($paso1Listo ? 'bg-[#008da2] text-white' : 'bg-slate-200 text-slate-500') }}">{{ $paso2Listo ? '✓' : '2' }}</span>
                         <span class="text-xs font-bold">2. Vender (Contado o Crédito)</span>
                     </div>
                     <div class="flex items-center gap-2.5 rounded-xl px-3 py-2 border {{ $paso3Listo ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800' : ($pedido->estado === 'LISTO_ENTREGA' ? 'bg-emerald-50/50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400') }}">

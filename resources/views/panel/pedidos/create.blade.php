@@ -53,7 +53,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="block text-xs font-bold text-[#0e1b2e]">Cliente *</label>
                         <div class="inline-flex rounded-full border border-slate-200 bg-white p-0.5 text-xs font-semibold">
-                            <button type="button" id="tab-cliente-existente" class="px-3 py-1 rounded-full bg-[#00c1de] text-white transition-all cursor-pointer">Cliente Registrado</button>
+                            <button type="button" id="tab-cliente-existente" class="px-3 py-1 rounded-full bg-[#008da2] text-white transition-all cursor-pointer">Cliente Registrado</button>
                             <button type="button" id="tab-cliente-nuevo" class="px-3 py-1 rounded-full text-slate-500 hover:text-[#0e1b2e] transition-all cursor-pointer">Cliente Nuevo</button>
                         </div>
                     </div>
@@ -124,7 +124,7 @@
 
                 <details class="pt-2 border-t border-slate-100" {{ old('observaciones') ? 'open' : '' }}>
                     <summary class="list-none cursor-pointer text-xs font-bold text-slate-500 hover:text-[#0e1b2e] inline-flex items-center gap-1.5 select-none">
-                        <span class="material-symbols-outlined text-[16px] text-[#00a3bd]">notes</span>
+                        <span class="material-symbols-outlined text-[16px] text-[#008da2]">notes</span>
                         <span>Agregar nota u observación</span>
                     </summary>
                     <div class="pt-3">
@@ -142,7 +142,7 @@
                     <a href="{{ route('panel.pedidos.index') }}" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100 transition-colors">
                         Cancelar
                     </a>
-                    <button type="submit" class="btn-bounce px-6 py-2 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-heading font-bold text-xs shadow-sm transition-all cursor-pointer">
+                    <button type="submit" class="btn-bounce px-6 py-2 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white font-heading font-bold text-xs shadow-sm transition-all cursor-pointer">
                         Guardar Pedido
                     </button>
                 </div>
@@ -170,7 +170,7 @@
             const nuevoClienteNombre = document.getElementById('nuevo_cliente_nombre');
 
             tabExistente.addEventListener('click', () => {
-                tabExistente.className = 'px-3 py-1 rounded-full bg-[#00c1de] text-white transition-all cursor-pointer';
+                tabExistente.className = 'px-3 py-1 rounded-full bg-[#008da2] text-white transition-all cursor-pointer';
                 tabNuevo.className = 'px-3 py-1 rounded-full text-slate-500 hover:text-[#0e1b2e] transition-all cursor-pointer';
                 secExistente.classList.remove('hidden');
                 secNuevo.classList.add('hidden');
@@ -180,7 +180,7 @@
             });
 
             tabNuevo.addEventListener('click', () => {
-                tabNuevo.className = 'px-3 py-1 rounded-full bg-[#00c1de] text-white transition-all cursor-pointer';
+                tabNuevo.className = 'px-3 py-1 rounded-full bg-[#008da2] text-white transition-all cursor-pointer';
                 tabExistente.className = 'px-3 py-1 rounded-full text-slate-500 hover:text-[#0e1b2e] transition-all cursor-pointer';
                 secNuevo.classList.remove('hidden');
                 secExistente.classList.add('hidden');

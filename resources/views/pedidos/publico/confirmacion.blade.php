@@ -24,7 +24,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-[#f7fafd] text-slate-800 antialiased selection:bg-[#00c1de] selection:text-white">
+<body class="min-h-screen bg-[#f7fafd] text-slate-800 antialiased selection:bg-[#008da2] selection:text-white">
     @include('partials.header')
 
     <main class="mx-auto flex max-w-2xl px-4 pb-20 pt-10 sm:pt-14 sm:px-6">

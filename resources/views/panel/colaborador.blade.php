@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-[#00c1de] selection:text-white flex flex-col min-h-screen">
+<body class="min-h-full font-sans bg-finora-surface text-finora-navy antialiased selection:bg-[#008da2] selection:text-white flex flex-col min-h-screen">
 
     <header class="bg-white/85 backdrop-blur-md border-b border-slate-100 sticky top-0 z-30 transition-all">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2">
@@ -38,7 +38,7 @@
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div class="space-y-3 max-w-2xl">
                     <span class="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-xs text-[#00a3bd] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-2xs border border-cyan-100">
-                        <span class="w-2 h-2 rounded-full bg-[#00c1de] animate-pulse"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#008da2] animate-pulse"></span>
                         Panel del Colaborador
                     </span>
                     <h1 class="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0e1b2e]">
@@ -51,7 +51,7 @@
 
                 <div class="flex flex-wrap items-center gap-3 shrink-0">
                     <a href="{{ route('panel.ventas.create') }}"
-                       class="btn-bounce inline-flex items-center gap-2 bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold px-6 py-3.5 rounded-full shadow-md hover:shadow-lg transition-all text-xs sm:text-sm">
+                       class="btn-bounce inline-flex items-center gap-2 bg-[#008da2] hover:bg-[#007c91] text-white font-bold px-6 py-3.5 rounded-full shadow-md hover:shadow-lg transition-all text-xs sm:text-sm">
                         <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
                         <span>Nueva Venta</span>
                     </a>
@@ -64,7 +64,7 @@
             <!-- 1. Catálogo e Inventario -->
             <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-soft card-hover-lift flex flex-col justify-between gap-5 group">
                 <div class="space-y-3">
-                    <div class="w-11 h-11 rounded-2xl bg-cyan-50 text-[#00c1de] flex items-center justify-center group-hover:bg-[#00c1de] group-hover:text-white transition-colors">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-50 text-[#00c1de] flex items-center justify-center group-hover:bg-[#008da2] group-hover:text-white transition-colors">
                         <span class="material-symbols-outlined text-2xl">inventory_2</span>
                     </div>
                     <h2 class="text-lg font-extrabold text-[#0e1b2e]">Catálogo e Inventario</h2>
@@ -72,7 +72,7 @@
                         Consulta y administra productos, existencias en almacén, movimientos y compras.
                     </p>
                     <div class="flex flex-wrap gap-1.5 pt-1">
-                        <a href="{{ route('panel.productos.index') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-50 text-[#00a3bd] hover:bg-[#00c1de] hover:text-white transition-colors">Productos</a>
+                        <a href="{{ route('panel.productos.index') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-50 text-[#00a3bd] hover:bg-[#008da2] hover:text-white transition-colors">Productos</a>
                         <a href="{{ route('panel.inventario.index') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-50 text-slate-600 hover:bg-cyan-50 hover:text-[#00a3bd] transition-colors">Inventario</a>
                         <a href="{{ route('panel.compras.index') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-50 text-slate-600 hover:bg-cyan-50 hover:text-[#00a3bd] transition-colors">Compras</a>
                     </div>
@@ -86,7 +86,7 @@
             <!-- 2. Cartera de Clientes -->
             <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-soft card-hover-lift flex flex-col justify-between gap-5 group">
                 <div class="space-y-3">
-                    <div class="w-11 h-11 rounded-2xl bg-cyan-50 text-[#00c1de] flex items-center justify-center group-hover:bg-[#00c1de] group-hover:text-white transition-colors">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-50 text-[#00c1de] flex items-center justify-center group-hover:bg-[#008da2] group-hover:text-white transition-colors">
                         <span class="material-symbols-outlined text-2xl">group</span>
                     </div>
                     <h2 class="text-lg font-extrabold text-[#0e1b2e]">Cartera de Clientes</h2>
@@ -94,7 +94,7 @@
                         Consulta datos de contacto, historial de pedidos y registra nuevos clientes.
                     </p>
                     <div class="flex flex-wrap gap-1.5 pt-1">
-                        <a href="{{ route('panel.clientes.index') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-50 text-[#00a3bd] hover:bg-[#00c1de] hover:text-white transition-colors">Directorio</a>
+                        <a href="{{ route('panel.clientes.index') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-50 text-[#00a3bd] hover:bg-[#008da2] hover:text-white transition-colors">Directorio</a>
                         <a href="{{ route('panel.clientes.create') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-50 text-slate-600 hover:bg-cyan-50 hover:text-[#00a3bd] transition-colors">+ Nuevo cliente</a>
                     </div>
                 </div>
@@ -107,7 +107,7 @@
             <!-- 3. Ventas y Pedidos -->
             <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-soft card-hover-lift flex flex-col justify-between gap-5 group">
                 <div class="space-y-3">
-                    <div class="w-11 h-11 rounded-2xl bg-cyan-50 text-[#00c1de] flex items-center justify-center group-hover:bg-[#00c1de] group-hover:text-white transition-colors">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-50 text-[#00c1de] flex items-center justify-center group-hover:bg-[#008da2] group-hover:text-white transition-colors">
                         <span class="material-symbols-outlined text-2xl">point_of_sale</span>
                     </div>
                     <h2 class="text-lg font-extrabold text-[#0e1b2e]">Ventas y Pedidos</h2>
@@ -115,7 +115,7 @@
                         Registra ventas al contado o a crédito, atiende reservas del catálogo y registra abonos.
                     </p>
                     <div class="flex flex-wrap gap-1.5 pt-1">
-                        <a href="{{ route('panel.ventas.index') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-50 text-[#00a3bd] hover:bg-[#00c1de] hover:text-white transition-colors">Ventas</a>
+                        <a href="{{ route('panel.ventas.index') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-50 text-[#00a3bd] hover:bg-[#008da2] hover:text-white transition-colors">Ventas</a>
                         <a href="{{ route('panel.pedidos.index') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-50 text-slate-600 hover:bg-cyan-50 hover:text-[#00a3bd] transition-colors">Pedidos</a>
                         <a href="{{ route('panel.pagos.index') }}" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-50 text-slate-600 hover:bg-cyan-50 hover:text-[#00a3bd] transition-colors">Pagos</a>
                     </div>

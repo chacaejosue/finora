@@ -133,7 +133,7 @@
                     </div>
                     <div class="flex items-center gap-4 text-[11px] font-bold">
                         <span class="inline-flex items-center gap-1.5 text-[#0e1b2e]">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#00c1de]"></span> Ventas
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#008da2]"></span> Ventas
                         </span>
                         <span class="inline-flex items-center gap-1.5 text-emerald-700">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Ganancia
@@ -231,7 +231,7 @@
                             <span class="font-extrabold text-[#008da2]">{{ $totalVentas > 0 ? $pctCobrado : 0 }}%</span>
                         </div>
                         <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-[#00c1de] rounded-full" style="width: {{ $totalVentas > 0 ? $pctCobrado : 0 }}%"></div>
+                            <div class="h-full bg-[#008da2] rounded-full" style="width: {{ $totalVentas > 0 ? $pctCobrado : 0 }}%"></div>
                         </div>
                     </div>
                     <div>
@@ -240,7 +240,7 @@
                             <span class="font-extrabold text-[#0e1b2e]">{{ $pctContado }}% / {{ $pctCredito }}%</span>
                         </div>
                         <div class="h-2 rounded-full bg-slate-100 overflow-hidden flex">
-                            <div class="h-full bg-[#00c1de]" style="width: {{ $ventasContado + $ventasCredito > 0 ? $pctContado : 0 }}%"></div>
+                            <div class="h-full bg-[#008da2]" style="width: {{ $ventasContado + $ventasCredito > 0 ? $pctContado : 0 }}%"></div>
                             <div class="h-full bg-violet-500" style="width: {{ $ventasContado + $ventasCredito > 0 ? $pctCredito : 0 }}%"></div>
                         </div>
                     </div>

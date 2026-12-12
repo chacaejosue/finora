@@ -1162,6 +1162,7 @@ html.dark #panelDrawer .bg-\[\#0e1b2e\] {
     color: #ffffff !important;
 }
 
+html.dark #panelNavbarContainer .bg-\[\#00c1de\],
 html.dark #panelNavbarContainer .bg-\[\#008da2\] {
     background-color: #0891b2 !important;
     color: #ffffff !important;

@@ -150,7 +150,7 @@
             <!-- 3. Observaciones (colapsable) -->
             <details class="pt-3 border-t border-slate-100">
                 <summary class="list-none cursor-pointer text-xs font-bold text-slate-500 hover:text-[#0e1b2e] inline-flex items-center gap-1.5 select-none">
-                    <span class="material-symbols-outlined text-[16px] text-[#00a3bd]">notes</span>
+                    <span class="material-symbols-outlined text-[16px] text-[#008da2]">notes</span>
                     <span>Agregar nota u observación</span>
                 </summary>
                 <div class="pt-3">
@@ -175,7 +175,7 @@
                     <a href="{{ route('panel.compras.index') }}" class="px-4 py-2.5 rounded-full text-xs font-semibold text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100 transition-colors">
                         Cancelar
                     </a>
-                    <button type="submit" class="btn-bounce px-6 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-heading font-bold text-xs shadow-sm transition-all cursor-pointer">
+                    <button type="submit" class="btn-bounce px-6 py-2.5 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white font-heading font-bold text-xs shadow-sm transition-all cursor-pointer">
                         Guardar Compra
                     </button>
                 </div>

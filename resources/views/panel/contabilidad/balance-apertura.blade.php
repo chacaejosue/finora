@@ -56,7 +56,7 @@
         @include('panel.contabilidad.header-nav', [
             'titulo' => 'Balance de Apertura',
             'subtitulo' => 'Estado patrimonial inicial bajo Norma Contable N.° 1.',
-            'accionBoton' => '<button type="button" onclick="abrirModalApertura()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#00c1de] hover:bg-[#00a3bd] text-white shadow-sm transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">edit_note</span><span>' . ($asientoApertura ? 'Modificar Apertura' : 'Registrar Balance de Apertura') . '</span></button><button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir</button>'
+            'accionBoton' => '<button type="button" onclick="abrirModalApertura()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#008da2] hover:bg-[#007c91] text-white shadow-sm transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">edit_note</span><span>' . ($asientoApertura ? 'Modificar Apertura' : 'Registrar Balance de Apertura') . '</span></button><button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"><span class="material-symbols-outlined text-sm">print</span>Imprimir</button>'
         ])
 
         @if($asientoApertura)
@@ -301,7 +301,7 @@
                 </div>
 
                 <div>
-                    <button type="button" onclick="abrirModalApertura()" class="btn-bounce inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold bg-[#00c1de] hover:bg-[#00a3bd] text-white shadow-sm transition-all cursor-pointer">
+                    <button type="button" onclick="abrirModalApertura()" class="btn-bounce inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold bg-[#008da2] hover:bg-[#007c91] text-white shadow-sm transition-all cursor-pointer">
                         <span class="material-symbols-outlined text-sm">edit_note</span>
                         <span>Registrar Balance de Apertura</span>
                     </button>

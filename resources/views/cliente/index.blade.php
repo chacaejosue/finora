@@ -14,7 +14,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#f7fafd] text-slate-800 antialiased selection:bg-[#00c1de] selection:text-white flex flex-col">
+<body class="min-h-screen bg-[#f7fafd] text-slate-800 antialiased selection:bg-[#008da2] selection:text-white flex flex-col">
 
     @php
         $cliNombre = $usuario->persona?->nombre ?? 'Cliente';
@@ -81,7 +81,7 @@
                 </p>
             </div>
             <a href="{{ route('categorias') }}"
-               class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-bold text-xs shadow-sm transition-all self-start sm:self-auto">
+               class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white font-bold text-xs shadow-sm transition-all self-start sm:self-auto">
                 <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
                 <span>Hacer un pedido</span>
             </a>
@@ -172,7 +172,7 @@
                     <div class="rounded-2xl bg-slate-50/80 border border-dashed border-slate-200 p-8 text-center">
                         <p class="text-sm font-semibold text-slate-700">Aún no tienes pedidos registrados</p>
                         <p class="text-xs text-slate-500 mt-1 mb-4">Explora el catálogo y realiza tu primer pedido.</p>
-                        <a href="{{ route('categorias') }}" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white text-xs font-bold transition-colors">
+                        <a href="{{ route('categorias') }}" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold transition-colors">
                             Ir al catálogo
                         </a>
                     </div>
@@ -233,11 +233,11 @@
                                     <!-- Barra visual de progreso del pedido -->
                                     <div class="grid grid-cols-3 gap-1.5 text-[10px] font-semibold">
                                         <div class="space-y-1">
-                                            <div class="h-1.5 rounded-full {{ $pasoPedido >= 1 ? 'bg-[#00c1de]' : 'bg-slate-200' }}"></div>
+                                            <div class="h-1.5 rounded-full {{ $pasoPedido >= 1 ? 'bg-[#008da2]' : 'bg-slate-200' }}"></div>
                                             <span class="{{ $pasoPedido >= 1 ? 'text-[#0e1b2e]' : 'text-slate-400' }}">Recibido</span>
                                         </div>
                                         <div class="space-y-1">
-                                            <div class="h-1.5 rounded-full {{ $pasoPedido >= 2 ? 'bg-[#00c1de]' : 'bg-slate-200' }}"></div>
+                                            <div class="h-1.5 rounded-full {{ $pasoPedido >= 2 ? 'bg-[#008da2]' : 'bg-slate-200' }}"></div>
                                             <span class="{{ $pasoPedido >= 2 ? 'text-[#007c91] font-bold' : 'text-slate-400' }}">Listo</span>
                                         </div>
                                         <div class="space-y-1">
@@ -274,7 +274,7 @@
                                     @if ($repeatItems->isNotEmpty())
                                         <button type="button"
                                                 onclick='window.finoraRepeatOrder(@json($repeatItems))'
-                                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-50 hover:bg-[#00c1de] text-[#008da2] hover:text-white border border-cyan-200/80 text-xs font-bold transition-colors cursor-pointer">
+                                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-50 hover:bg-[#008da2] text-[#008da2] hover:text-white border border-cyan-200/80 text-xs font-bold transition-colors cursor-pointer">
                                             <span>Volver a pedir</span>
                                         </button>
                                     @endif
@@ -334,7 +334,7 @@
                                             <span class="font-bold text-[#008da2]">{{ $pctCuotas }}%</span>
                                         </div>
                                         <div class="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
-                                            <div class="h-full rounded-full {{ $saldo <= 0 ? 'bg-emerald-500' : 'bg-[#00c1de]' }}" style="width: {{ $pctCuotas }}%"></div>
+                                            <div class="h-full rounded-full {{ $saldo <= 0 ? 'bg-emerald-500' : 'bg-[#008da2]' }}" style="width: {{ $pctCuotas }}%"></div>
                                         </div>
 
                                         @if ($proximaCuota)
@@ -463,7 +463,7 @@
                                         data-add-product="{{ $prod->id }}"
                                         onclick="event.stopPropagation(); window.finoraAddProduct(this)"
                                         aria-label="Agregar {{ $prod->nombre }} al carrito"
-                                        class="w-9 h-9 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white flex items-center justify-center shadow-md shadow-cyan-300/30 transition-transform active:scale-95 cursor-pointer shrink-0">
+                                        class="w-9 h-9 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white flex items-center justify-center shadow-md shadow-cyan-300/30 transition-transform active:scale-95 cursor-pointer shrink-0">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                                     </svg>

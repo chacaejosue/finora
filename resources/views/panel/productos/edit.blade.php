@@ -111,7 +111,7 @@
                     <div>
                         <label for="precio_venta_actual" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Precio de venta (Bs) *</label>
                         <input type="number" step="0.01" min="0" id="precio_venta_actual" name="precio_venta_actual" value="{{ old('precio_venta_actual', $producto->precio_venta_actual) }}" required placeholder="0.00"
-                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
                     </div>
 
                     <div>
@@ -131,7 +131,7 @@
             <details class="group pt-4 border-t border-slate-100" {{ $abrirOpcionales ? 'open' : '' }}>
                 <summary class="list-none flex items-center justify-between cursor-pointer select-none text-xs font-bold text-slate-500 hover:text-[#0e1b2e] transition-colors">
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[16px] text-[#00a3bd]">tune</span>
+                        <span class="material-symbols-outlined text-[16px] text-[#008da2]">tune</span>
                         <span>Opciones adicionales (descripción, costo, oferta, URL)</span>
                     </span>
                     <span class="material-symbols-outlined text-[18px] transition-transform group-open:rotate-180">expand_more</span>
@@ -161,8 +161,8 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                         <div>
                             <label for="costo_promedio" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Costo de compra promedio (Bs) <span class="font-normal text-slate-400">(opcional)</span></label>
-                            <input type="number" step="0.01" min="0" id="costo_promedio" name="costo_promedio" value="{{ old('costo_promedio', $producto->costo_promedio) }}" placeholder="0.00"
-                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
+                            <input type="number" step="0.01" min="0" id="costo_promedio" name="costo_promedio" value="{{ old('costo_promedio', (float) $producto->costo_promedio > 0 ? $producto->costo_promedio : '') }}" placeholder="0.00"
+                                   class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#00c1de] outline-none">
                         </div>
                         <div id="badge-ganancia-live" class="text-[11px] font-bold text-emerald-700 pb-2">
                             <span id="texto-ganancia-live">Precio de venta: Bs {{ number_format((float) $producto->precio_venta_actual, 2) }}</span>
@@ -189,7 +189,7 @@
                             <div>
                                 <label for="precio_oferta" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Precio oferta (Bs) <span class="text-[10px] font-normal text-slate-500">(regular: <span id="ref-precio-regular">Bs {{ number_format((float) $producto->precio_venta_actual, 2) }}</span>)</span></label>
                                 <input type="number" step="0.01" min="0" id="precio_oferta" name="precio_oferta" value="{{ old('precio_oferta', $producto->precio_oferta) }}" placeholder="0.00"
-                                       class="w-full sm:max-w-xs bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-amber-700 focus:ring-2 focus:ring-amber-500 outline-none">
+                                       class="w-full sm:max-w-xs bg-white border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-amber-700 focus:ring-2 focus:ring-amber-500 outline-none">
                             </div>
                             <div id="resumen-visual-oferta" class="hidden text-xs flex items-center justify-between pt-2 border-t border-amber-200/60">
                                 <span class="text-slate-500">Vista previa:</span>
@@ -211,7 +211,7 @@
                         <label for="publicado" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
                             <span class="relative inline-flex items-center shrink-0">
                                 <input type="checkbox" id="publicado" name="publicado" value="1" {{ old('publicado', $producto->publicado) ? 'checked' : '' }} class="peer sr-only">
-                                <span class="w-9 h-5 rounded-full bg-slate-200 peer-checked:bg-[#00c1de] transition-colors duration-200"></span>
+                                <span class="w-9 h-5 rounded-full bg-slate-200 peer-checked:bg-[#008da2] transition-colors duration-200"></span>
                                 <span class="absolute left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200 peer-checked:translate-x-4"></span>
                             </span>
                             <span class="text-xs font-semibold text-[#0e1b2e]">Visible en web</span>
@@ -235,7 +235,7 @@
                     <a href="{{ route('panel.productos.index') }}" class="px-4 py-2.5 rounded-full text-xs font-semibold text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100 transition-colors">
                         Cancelar
                     </a>
-                    <button type="submit" class="btn-bounce px-6 py-2.5 rounded-full bg-[#00c1de] hover:bg-[#00a3bd] text-white font-heading font-bold text-xs shadow-sm transition-all cursor-pointer">
+                    <button type="submit" class="btn-bounce px-6 py-2.5 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white font-heading font-bold text-xs shadow-sm transition-all cursor-pointer">
                         Actualizar Producto
                     </button>
                 </div>
