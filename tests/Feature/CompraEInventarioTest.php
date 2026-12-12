@@ -53,7 +53,7 @@ class CompraEInventarioTest extends TestCase
                 [
                     'producto_id' => $this->producto->id,
                     'cantidad' => 10,
-                    'costo_unitario_usd' => 25.00,
+                    'costo_unitario' => 300.00,
                 ],
             ],
         ]);

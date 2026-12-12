@@ -331,7 +331,7 @@
                             </button>
 
                             <!-- Botón WhatsApp Consulta Rápida -->
-                            <a href="{{ config('services.whatsapp.phone') ? 'https://wa.me/' . preg_replace('/\D+/', '', config('services.whatsapp.phone')) . '?text=' . urlencode('¡Hola! Deseo consultar por el producto: ' . $producto->nombre . ' (' . $producto->codigo . ')') : '#' }}"
+                            <a href="{{ \App\Models\ConfiguracionEmpresa::telefonoWhatsApp() ? 'https://wa.me/' . preg_replace('/\D+/', '', \App\Models\ConfiguracionEmpresa::telefonoWhatsApp()) . '?text=' . urlencode('¡Hola! Deseo consultar por el producto: ' . $producto->nombre . ' (' . $producto->codigo . ')') : '#' }}"
                                target="_blank" rel="noopener noreferrer"
                                onclick="event.stopPropagation()"
                                title="Consultar por WhatsApp"
@@ -407,7 +407,7 @@
             <!-- Canal directo WhatsApp por si buscan algo de la revista física -->
             <div class="mt-6 pt-4 text-xs text-slate-500 max-w-md mx-auto">
                 <p>¿Buscas un producto específico de la revista física de Natura?</p>
-                <a href="{{ config('services.whatsapp.phone') ? 'https://wa.me/' . preg_replace('/\D+/', '', config('services.whatsapp.phone')) . '?text=' . urlencode('¡Hola! Estoy buscando un producto específico de Natura que no encontré en la web.') : '#' }}"
+                <a href="{{ \App\Models\ConfiguracionEmpresa::telefonoWhatsApp() ? 'https://wa.me/' . preg_replace('/\D+/', '', \App\Models\ConfiguracionEmpresa::telefonoWhatsApp()) . '?text=' . urlencode('¡Hola! Estoy buscando un producto específico de Natura que no encontré en la web.') : '#' }}"
                    target="_blank" rel="noopener noreferrer"
                    class="mt-2 inline-flex items-center gap-1.5 font-bold text-emerald-600 hover:text-emerald-700 underline">
                     <span>Pregúntale directamente a tu consultora por WhatsApp</span>

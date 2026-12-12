@@ -571,7 +571,7 @@
                     <!-- Direct WhatsApp Action CTA -->
                     @php
                         $waPromoText = '¡Hola! Me gustaría recibir la revista digital del ciclo actual y las novedades de Natura.';
-                        $waContactUrl = 'https://wa.me/' . preg_replace('/\D+/', '', config('services.whatsapp.phone')) . '?text=' . urlencode($waPromoText);
+                        $waContactUrl = 'https://wa.me/' . preg_replace('/\D+/', '', \App\Models\ConfiguracionEmpresa::telefonoWhatsApp()) . '?text=' . urlencode($waPromoText);
                     @endphp
                     <div class="flex flex-col items-stretch sm:items-center lg:items-center gap-2 w-full sm:w-auto shrink-0">
                         <a href="{{ $waContactUrl }}"
@@ -641,7 +641,7 @@
 
     <!-- Botones flotantes (Preservados y ocultos) -->
     <div id="floating-buttons" class="hidden" aria-hidden="true">
-        <a id="btn-whatsapp" href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.whatsapp.phone')) }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a id="btn-whatsapp" href="https://wa.me/{{ preg_replace('/\D+/', '', \App\Models\ConfiguracionEmpresa::telefonoWhatsApp()) }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         <button id="btn-scroll-top" type="button" onclick="window.scrollTo({top:0, behavior:'smooth'})">Top</button>
     </div>
 

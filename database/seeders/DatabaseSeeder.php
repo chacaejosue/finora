@@ -10,12 +10,13 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seeder principal del proyecto: carga datos de exposición y el plan contable.
+     * Seeder principal del proyecto: carga únicamente el plan de cuentas base.
+     * El primer consultor se crea por consola con: php artisan finora:crear-consultor
      */
     public function run(): void
     {
         $this->call([
-            SuperExposicionSeeder::class,
+            ContabilidadBoliviaSeeder::class,
         ]);
     }
 }

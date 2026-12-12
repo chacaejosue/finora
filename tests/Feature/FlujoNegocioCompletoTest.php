@@ -88,7 +88,7 @@ class FlujoNegocioCompletoTest extends TestCase
                 [
                     'producto_id' => $this->producto->id,
                     'cantidad' => 10,
-                    'costo_unitario_usd' => 70.00,
+                    'costo_unitario' => 840.00,
                 ],
             ],
         ]);

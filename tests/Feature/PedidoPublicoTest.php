@@ -41,7 +41,17 @@ class PedidoPublicoTest extends TestCase
             'activo' => true,
         ]);
 
-        config(['services.whatsapp.phone' => '59170000000']);
+        \App\Models\ConfiguracionEmpresa::create([
+            'tipo_empresa' => 'UNIPERSONAL',
+            'razon_social' => 'Finora Comercial',
+            'nit' => '1234567890',
+            'ciudad' => 'Camiri - Bolivia',
+            'whatsapp_telefono' => '59170000000',
+            'propietario_nombre' => 'Lic. María',
+            'propietario_cargo' => 'Propietaria',
+            'contador_nombre' => 'Lic. Carlos',
+            'contador_cargo' => 'Contador',
+        ]);
 
         $response = $this->post(route('carrito.pedido'), [
             'nombre' => 'Cliente Web',

@@ -44,6 +44,7 @@ class ConfiguracionEmpresaFirmaTest extends TestCase
                 'razon_social' => 'Comercial Finora S.R.L.',
                 'nit' => '4589123015',
                 'ciudad' => 'Santa Cruz - Bolivia',
+                'whatsapp_telefono' => '+59172181102',
                 'propietario_nombre' => 'Lic. Elena Rojas',
                 'propietario_cargo' => 'Gerente General',
                 'contador_nombre' => 'Lic. Marco Pérez',
@@ -57,6 +58,8 @@ class ConfiguracionEmpresaFirmaTest extends TestCase
         $this->assertEquals('SRL', $activa['tipo']);
         $this->assertEquals('Capital Social', $activa['nombre_cuenta_capital']);
         $this->assertEquals('Comercial Finora S.R.L.', $activa['razon_social']);
+        $this->assertEquals('+59172181102', $activa['whatsapp_telefono']);
+        $this->assertEquals('+59172181102', ConfiguracionEmpresa::telefonoWhatsApp());
         $this->assertTrue($activa['propietario_firma_personalizada']);
         $this->assertTrue($activa['contador_firma_personalizada']);
 
