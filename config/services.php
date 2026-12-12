@@ -35,8 +35,4 @@ return [
         ],
     ],
 
-    'whatsapp' => [
-        'phone' => env('WHATSAPP_BUSINESS_PHONE'),
-    ],
-
 ];
