@@ -356,11 +356,21 @@
             </div>
             
             <h2 class="text-xl sm:text-2xl font-bold text-[#0e1b2e]">
-                No encontramos coincidencias exactas
+                @if ($soloOfertas)
+                    No hay ofertas activas en este momento
+                @elseif ($categoriaSeleccionada)
+                    Aún no hay productos en esta categoría
+                @else
+                    No encontramos coincidencias exactas
+                @endif
             </h2>
             
             <p id="emptyCatalogMessage" class="text-slate-600 text-xs sm:text-sm mt-2 max-w-lg mx-auto leading-relaxed">
-                No te preocupes, tenemos productos similares y alternativas en nuestras distintas categorías del catálogo.
+                @if ($soloOfertas)
+                    Por ahora no tenemos productos en promoción, pero puedes explorar el resto del catálogo.
+                @else
+                    No te preocupes, puedes navegar por las diferentes categorías disponibles del catálogo.
+                @endif
             </p>
 
             <!-- Botones de acción rápida: Ver todas las categorías y explorar colecciones -->
@@ -370,25 +380,30 @@
                 </span>
                 
                 <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
-                    <button type="button" onclick="window.finoraResetCatalogFilter?.()"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#008da2] text-white text-xs font-bold shadow-md shadow-cyan-300/30 hover:bg-[#007c91] transition-all cursor-pointer">
+                    <a href="{{ route('categorias') }}"
+                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#008da2] text-white text-xs font-bold shadow-md shadow-cyan-300/30 hover:bg-[#007c91] transition-all cursor-pointer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                         </svg>
                         <span>Ver todo el catálogo</span>
-                    </button>
-                    <a href="{{ route('ofertas') }}"
-                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all cursor-pointer">
-                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                            <path d="M12.75 3.03a.75.75 0 00-.918-.588c-.99.23-1.954.675-2.82 1.32C6.708 5.485 5.25 8.196 5.25 11.25c0 1.94.636 3.733 1.714 5.178-.057-.34-.089-.69-.089-1.049a6.002 6.002 0 013.125-5.26 7.478 7.478 0 00-.73 2.651c.365-.77 1.01-1.38 1.81-1.722a4.5 4.5 0 011.66-.318c.245 0 .487.02.723.058a5.252 5.252 0 001.277-2.735c.18-.737.228-1.503.14-2.26a.75.75 0 00-.53-.615zm-.965 9.07c-.456.326-.827.76-1.077 1.26a3.75 3.75 0 00-.308 1.48c0 1.616.98 2.99 2.378 3.518a.75.75 0 00.978-.92c-.225-.632-.236-1.312-.03-1.95.207-.638.625-1.173 1.182-1.516a.75.75 0 00-.14-1.365 3.75 3.75 0 00-2.983.493z"/>
-                        </svg>
-                        <span>Ver ofertas de ciclo</span>
                     </a>
+                    @if (! $soloOfertas)
+                        <a href="{{ route('ofertas') }}"
+                           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all cursor-pointer">
+                            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                                <path d="M12.75 3.03a.75.75 0 00-.918-.588c-.99.23-1.954.675-2.82 1.32C6.708 5.485 5.25 8.196 5.25 11.25c0 1.94.636 3.733 1.714 5.178-.057-.34-.089-.69-.089-1.049a6.002 6.002 0 013.125-5.26 7.478 7.478 0 00-.73 2.651c.365-.77 1.01-1.38 1.81-1.722a4.5 4.5 0 011.66-.318c.245 0 .487.02.723.058a5.252 5.252 0 001.277-2.735c.18-.737.228-1.503.14-2.26a.75.75 0 00-.53-.615zm-.965 9.07c-.456.326-.827.76-1.077 1.26a3.75 3.75 0 00-.308 1.48c0 1.616.98 2.99 2.378 3.518a.75.75 0 00.978-.92c-.225-.632-.236-1.312-.03-1.95.207-.638.625-1.173 1.182-1.516a.75.75 0 00-.14-1.365 3.75 3.75 0 00-2.983.493z"/>
+                            </svg>
+                            <span>Ver ofertas de ciclo</span>
+                        </a>
+                    @endif
                     @foreach ($categorias as $cat)
-                        <button type="button" data-switch-category="{{ \Illuminate\Support\Str::slug($cat->nombre) }}"
-                                class="quick-category-switch px-3 py-1.5 rounded-full bg-slate-50 hover:bg-cyan-50 hover:text-[#008da2] border border-slate-200/80 text-slate-600 text-xs font-medium transition-colors cursor-pointer">
-                            {{ $cat->nombre }}
-                        </button>
+                        @php $altSlug = \Illuminate\Support\Str::slug($cat->nombre); @endphp
+                        @if ($altSlug !== ($categoriaSeleccionada ? \Illuminate\Support\Str::slug($categoriaSeleccionada->nombre) : null))
+                            <a href="{{ route('categorias', ['categoria' => $altSlug]) }}"
+                               class="px-3 py-1.5 rounded-full bg-slate-50 hover:bg-cyan-50 hover:text-[#008da2] border border-slate-200/80 text-slate-600 text-xs font-medium transition-colors cursor-pointer">
+                                {{ $cat->nombre }}
+                            </a>
+                        @endif
                     @endforeach
                 </div>
             </div>
