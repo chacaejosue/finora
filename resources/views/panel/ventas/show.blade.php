@@ -302,11 +302,6 @@
                 $esVistaPreviaCuotas = $venta->cuotas->isEmpty();
                 $frecuenciaCodigo = $venta->frecuencia_cuotas ?: 'MENSUAL';
                 $frecuenciaLabel = \App\Support\EstadoLabel::format($frecuenciaCodigo);
-                $diasIntervaloPrev = match ($frecuenciaCodigo) {
-                    'SEMANAL' => 7,
-                    'QUINCENAL' => 15,
-                    default => 30,
-                };
                 $cuotasPreview = collect();
                 if ($esVistaPreviaCuotas) {
                     $numCuotasPrev = max(1, (int) ($venta->numero_cuotas ?: 1));
@@ -318,9 +313,14 @@
                             ? round($montoTotalPrev - $acumPrev, 2)
                             : $montoBasePrev;
                         $acumPrev += $montoPrev;
+                        $fechaPrev = match ($frecuenciaCodigo) {
+                            'SEMANAL' => now()->addDays(7 * $n),
+                            'QUINCENAL' => now()->addDays(15 * $n),
+                            default => now()->addMonthsNoOverflow($n),
+                        };
                         $cuotasPreview->push([
                             'numero' => $n,
-                            'fecha_vencimiento' => now()->addDays($diasIntervaloPrev * $n),
+                            'fecha_vencimiento' => $fechaPrev,
                             'monto' => $montoPrev,
                         ]);
                     }

@@ -158,7 +158,7 @@
                             <select id="frecuencia_cuotas" name="frecuencia_cuotas" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
                                 <option value="SEMANAL" {{ old('frecuencia_cuotas', 'MENSUAL') === 'SEMANAL' ? 'selected' : '' }}>Semanal (7 días)</option>
                                 <option value="QUINCENAL" {{ old('frecuencia_cuotas', 'MENSUAL') === 'QUINCENAL' ? 'selected' : '' }}>Quincenal (15 días)</option>
-                                <option value="MENSUAL" {{ old('frecuencia_cuotas', 'MENSUAL') === 'MENSUAL' ? 'selected' : '' }}>Mensual (30 días)</option>
+                                <option value="MENSUAL" {{ old('frecuencia_cuotas', 'MENSUAL') === 'MENSUAL' ? 'selected' : '' }}>Mensual (mismo día)</option>
                             </select>
                             @error('frecuencia_cuotas') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                         </div>
