@@ -148,6 +148,39 @@ class PedidoController extends Controller
             ->with('exito', $resultado['mensaje']);
     }
 
+    public function ajustarAReservado(Pedido $pedido)
+    {
+        if ($pedido->estado !== 'PENDIENTE_ABASTECIMIENTO') {
+            return redirect()->back()->withErrors(['error' => 'Solo se puede ajustar un pedido pendiente de abastecimiento.']);
+        }
+
+        $pedido->load('detalles');
+        $totalReservado = (int) $pedido->detalles->sum('cantidad_reservada');
+
+        if ($totalReservado <= 0) {
+            return redirect()->back()->withErrors(['error' => 'No hay unidades reservadas para ajustar este pedido.']);
+        }
+
+        DB::transaction(function () use ($pedido) {
+            foreach ($pedido->detalles as $det) {
+                $reservado = (int) $det->cantidad_reservada;
+                if ($reservado > 0) {
+                    $det->update([
+                        'cantidad' => $reservado,
+                        'estado' => 'RESERVADO',
+                    ]);
+                } else {
+                    $det->delete();
+                }
+            }
+
+            $pedido->update(['estado' => 'LISTO_ENTREGA']);
+        });
+
+        return redirect()->route('panel.pedidos.show', $pedido)
+            ->with('exito', 'Pedido ajustado al stock reservado. Ya puedes generar la venta.');
+    }
+
     public function cambiarEstado(Request $request, Pedido $pedido)
     {
         $nuevoEstado = $request->input('estado');

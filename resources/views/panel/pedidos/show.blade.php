@@ -86,6 +86,7 @@
                         </button>
                     </form>
                 @elseif ($pedido->estado === 'PENDIENTE_ABASTECIMIENTO')
+                    @php $totalReservadoPedido = (int) $pedido->detalles->sum('cantidad_reservada'); @endphp
                     <form action="{{ route('panel.pedidos.reservar', $pedido) }}" method="POST">
                         @csrf
                         <button type="submit" class="px-4 py-2 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs cursor-pointer">
@@ -93,6 +94,16 @@
                             <span>Reintentar reserva de stock</span>
                         </button>
                     </form>
+                    @if ($totalReservadoPedido > 0)
+                        <form action="{{ route('panel.pedidos.ajustarReservado', $pedido) }}" method="POST"
+                              onsubmit="return confirm('¿Ajustar el pedido #{{ $pedido->id }} a solo las {{ $totalReservadoPedido }} unidades reservadas? Se quitarán los productos sin stock reservado.')">
+                            @csrf
+                            <button type="submit" class="px-3.5 py-2 bg-white hover:bg-finora-royal-light text-finora-royal-dark border border-finora-royal-border text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs cursor-pointer">
+                                <span class="material-symbols-outlined text-[18px]">tune</span>
+                                <span>Ajustar a reservado ({{ $totalReservadoPedido }})</span>
+                            </button>
+                        </form>
+                    @endif
                 @elseif (in_array($pedido->estado, ['RESERVADO', 'LISTO_ENTREGA']) && ! $pedido->venta)
                     <a href="{{ route('panel.ventas.create', ['pedido_id' => $pedido->id]) }}" class="px-4 py-2 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs">
                         <span class="material-symbols-outlined text-[18px]">point_of_sale</span>
