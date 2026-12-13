@@ -43,6 +43,11 @@ class EstadoLabel
         'SEMANAL' => 'Semanal',
         'QUINCENAL' => 'Quincenal',
         'MENSUAL' => 'Mensual',
+        'PAGO_PROVEEDOR' => 'Pago a proveedor',
+        'COMPRA' => 'Compra',
+        'VENTA' => 'Venta',
+        'PAGO' => 'Pago de cliente',
+        'MANUAL' => 'Manual',
     ];
 
     /**

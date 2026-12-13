@@ -150,7 +150,7 @@
         </div>
 
         {{-- Tarjeta del comprobante --}}
-        <article id="comprobanteCard" class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl">
+        <article id="comprobanteCard" class="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl print:animate-none">
             <div class="receipt-stripe h-2 w-full"></div>
 
             <div class="p-6 sm:p-8 space-y-6">

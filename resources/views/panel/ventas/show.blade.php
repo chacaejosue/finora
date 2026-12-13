@@ -202,7 +202,7 @@
         </div>
 
         @if ($venta->estado === 'CONFIRMADA' && $venta->pedido && ! in_array($venta->pedido->estado, ['COMPLETADO', 'CANCELADO']))
-            <div class="rounded-2xl border border-finora-royal-border bg-finora-royal-light/70 p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="animate-fade-in-down rounded-2xl border border-finora-royal-border bg-finora-royal-light/70 p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 rounded-xl bg-finora-royal text-white flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[18px]">local_shipping</span>
