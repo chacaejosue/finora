@@ -50,7 +50,7 @@
                 @csrf
 
                 <div>
-                    <label for="venta_id" class="block text-xs font-bold text-[#0e1b2e] mb-1">Venta a pagar *</label>
+                    <label for="venta_id" class="block text-xs font-bold text-[#0e1b2e] mb-1">Venta a pagar <span class="text-rose-500">*</span></label>
                     <select id="venta_id" name="venta_id" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         <option value="">Seleccionar venta pendiente...</option>
                         @foreach ($ventasConSaldo as $v)
@@ -64,12 +64,12 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="monto" class="block text-xs font-bold text-[#0e1b2e] mb-1">Monto (Bs) *</label>
+                        <label for="monto" class="block text-xs font-bold text-[#0e1b2e] mb-1">Monto (Bs) <span class="text-rose-500">*</span></label>
                         <input type="number" step="0.01" min="0.01" id="monto" name="monto" value="{{ old('monto', $ventaSeleccionada?->saldo_pendiente) }}" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         @error('monto') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="metodo" class="block text-xs font-bold text-[#0e1b2e] mb-1">Método de pago *</label>
+                        <label for="metodo" class="block text-xs font-bold text-[#0e1b2e] mb-1">Método de pago <span class="text-rose-500">*</span></label>
                         <select id="metodo" name="metodo" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                             <option value="EFECTIVO" {{ old('metodo') === 'EFECTIVO' ? 'selected' : '' }}>Efectivo</option>
                             <option value="TRANSFERENCIA" {{ old('metodo') === 'TRANSFERENCIA' ? 'selected' : '' }}>Transferencia bancaria</option>

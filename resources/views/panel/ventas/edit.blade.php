@@ -72,7 +72,7 @@
                 @endif
 
                 <div class="space-y-3">
-                    <label class="block text-xs font-bold text-finora-navy">Cliente *</label>
+                    <label class="block text-xs font-bold text-finora-navy">Cliente <span class="text-rose-500">*</span></label>
                     <div id="contenedor-cliente-existente">
                         <select id="cliente_id" name="cliente_id" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
                             <option value="">-- Seleccionar Cliente --</option>
@@ -95,7 +95,7 @@
                 <!-- Modalidad de Pago -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="forma_pago" class="block text-xs font-bold text-finora-navy mb-1">Forma de Pago *</label>
+                        <label for="forma_pago" class="block text-xs font-bold text-finora-navy mb-1">Forma de Pago <span class="text-rose-500">*</span></label>
                         <select id="forma_pago" name="forma_pago" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
                             <option value="CONTADO" {{ old('forma_pago', $venta->forma_pago) === 'CONTADO' ? 'selected' : '' }}>Al Contado (Pago Inmediato)</option>
                             <option value="CREDITO" {{ old('forma_pago', $venta->forma_pago) === 'CREDITO' ? 'selected' : '' }}>Al Crédito (En Cuotas)</option>
@@ -103,7 +103,7 @@
                     </div>
 
                     <div id="metodo-pago-container" class="{{ old('forma_pago', $venta->forma_pago) === 'CREDITO' ? 'hidden' : '' }}">
-                        <label for="metodo_pago" class="block text-xs font-bold text-finora-navy mb-1">Método de Cobro Inmediato *</label>
+                        <label for="metodo_pago" class="block text-xs font-bold text-finora-navy mb-1">Método de Cobro Inmediato <span class="text-rose-500">*</span></label>
                         <select id="metodo_pago" name="metodo_pago" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
                             <option value="EFECTIVO" {{ old('metodo_pago', $venta->metodo_pago ?? 'EFECTIVO') === 'EFECTIVO' ? 'selected' : '' }}>Efectivo (Caja)</option>
                             <option value="TRANSFERENCIA" {{ old('metodo_pago', $venta->metodo_pago) === 'TRANSFERENCIA' ? 'selected' : '' }}>Transferencia Bancaria</option>

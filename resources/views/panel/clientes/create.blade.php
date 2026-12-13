@@ -49,7 +49,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label for="nombre" class="block text-xs font-bold text-[#0e1b2e] mb-1">Nombre *</label>
+                        <label for="nombre" class="block text-xs font-bold text-[#0e1b2e] mb-1">Nombre <span class="text-rose-500">*</span></label>
                         <input type="text" id="nombre" name="nombre" value="{{ old('nombre') }}" required placeholder="Ej. Ana María"
                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         @error('nombre') <span class="text-rose-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror

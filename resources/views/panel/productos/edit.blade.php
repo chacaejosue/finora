@@ -74,12 +74,12 @@
             <div class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label for="codigo" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Código *</label>
+                        <label for="codigo" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Código <span class="text-rose-500">*</span></label>
                         <input type="text" id="codigo" name="codigo" value="{{ old('codigo', $producto->codigo) }}" required
                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] focus:border-transparent outline-none">
                     </div>
                     <div class="sm:col-span-2">
-                        <label for="nombre" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Nombre del producto *</label>
+                        <label for="nombre" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Nombre del producto <span class="text-rose-500">*</span></label>
                         <input type="text" id="nombre" name="nombre" value="{{ old('nombre', $producto->nombre) }}" required
                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] focus:border-transparent outline-none">
                     </div>
@@ -87,7 +87,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="categoria_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Categoría *</label>
+                        <label for="categoria_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Categoría <span class="text-rose-500">*</span></label>
                         <select id="categoria_id" name="categoria_id" required
                                 class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                             @foreach ($categorias as $cat)
@@ -97,7 +97,7 @@
                     </div>
 
                     <div>
-                        <label for="proveedor_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Proveedor *</label>
+                        <label for="proveedor_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Proveedor <span class="text-rose-500">*</span></label>
                         <select id="proveedor_id" name="proveedor_id" required
                                 class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                             @foreach ($proveedores as $prov)
@@ -109,7 +109,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                     <div>
-                        <label for="precio_venta_actual" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Precio de venta (Bs) *</label>
+                        <label for="precio_venta_actual" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Precio de venta (Bs) <span class="text-rose-500">*</span></label>
                         <input type="number" step="0.01" min="0" id="precio_venta_actual" name="precio_venta_actual" value="{{ old('precio_venta_actual', $producto->precio_venta_actual) }}" required placeholder="0.00"
                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                     </div>

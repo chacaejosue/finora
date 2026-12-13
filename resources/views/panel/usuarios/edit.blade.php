@@ -51,7 +51,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="nombre" class="block text-xs font-bold text-finora-navy mb-1">Nombre *</label>
+                        <label for="nombre" class="block text-xs font-bold text-finora-navy mb-1">Nombre <span class="text-rose-500">*</span></label>
                         <input type="text" id="nombre" name="nombre" value="{{ old('nombre', $usuario->persona->nombre) }}" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
                         @error('nombre') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                     </div>
@@ -64,7 +64,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="email" class="block text-xs font-bold text-finora-navy mb-1">Correo Electrónico (Login) *</label>
+                        <label for="email" class="block text-xs font-bold text-finora-navy mb-1">Correo Electrónico (Login) <span class="text-rose-500">*</span></label>
                         <input type="email" id="email" name="email" value="{{ old('email', $usuario->persona->email) }}" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
                         @error('email') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                     </div>
@@ -77,7 +77,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label for="rol" class="block text-xs font-bold text-finora-navy mb-1">Rol de Usuario *</label>
+                        <label for="rol" class="block text-xs font-bold text-finora-navy mb-1">Rol de Usuario <span class="text-rose-500">*</span></label>
                         <select id="rol" name="rol" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
                             <option value="CONSULTOR" {{ old('rol', $usuario->rol) === 'CONSULTOR' ? 'selected' : '' }}>CONSULTOR</option>
                             <option value="COLABORADOR" {{ old('rol', $usuario->rol) === 'COLABORADOR' ? 'selected' : '' }}>COLABORADOR</option>

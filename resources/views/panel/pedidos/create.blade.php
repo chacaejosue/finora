@@ -51,7 +51,7 @@
                 <!-- Selección de cliente o nuevo cliente -->
                 <div class="bg-slate-50/80 p-4 rounded-2xl border border-slate-200/70 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label class="block text-xs font-bold text-[#0e1b2e]">Cliente *</label>
+                        <label class="block text-xs font-bold text-[#0e1b2e]">Cliente <span class="text-rose-500">*</span></label>
                         <div class="inline-flex rounded-full border border-slate-200 bg-white p-0.5 text-xs font-semibold">
                             <button type="button" id="tab-cliente-existente" class="px-3 py-1 rounded-full bg-[#008da2] text-white transition-all cursor-pointer">Cliente Registrado</button>
                             <button type="button" id="tab-cliente-nuevo" class="px-3 py-1 rounded-full text-slate-500 hover:text-[#0e1b2e] transition-all cursor-pointer">Cliente Nuevo</button>
@@ -60,7 +60,7 @@
 
                     <!-- Opción A: Cliente existente -->
                     <div id="seccion-cliente-existente">
-                        <label for="cliente_id" class="block text-[11px] font-bold text-finora-subtle mb-1">Seleccionar de la lista de clientes *</label>
+                        <label for="cliente_id" class="block text-[11px] font-bold text-finora-subtle mb-1">Seleccionar de la lista de clientes <span class="text-rose-500">*</span></label>
                         <select id="cliente_id" name="cliente_id" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
                             <option value="">-- Seleccionar Cliente --</option>
                             @foreach ($clientes as $cli)
@@ -74,7 +74,7 @@
                     <div id="seccion-cliente-nuevo" class="hidden space-y-3 pt-2 border-t border-slate-200">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                                <label for="nuevo_cliente_nombre" class="block text-[11px] font-bold text-finora-subtle mb-1">Nombre *</label>
+                                <label for="nuevo_cliente_nombre" class="block text-[11px] font-bold text-finora-subtle mb-1">Nombre <span class="text-rose-500">*</span></label>
                                 <input type="text" id="nuevo_cliente_nombre" name="nuevo_cliente_nombre" value="{{ old('nuevo_cliente_nombre') }}" placeholder="Ej. Ana" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-finora-navy focus:ring-2 focus:ring-finora-blue outline-none">
                                 @error('nuevo_cliente_nombre') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                             </div>
@@ -102,7 +102,7 @@
                     <div id="items-container" class="space-y-3">
                         <div class="item-row grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/70">
                             <div class="sm:col-span-6">
-                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto <span class="text-rose-500">*</span></label>
                                 <select name="detalles[0][producto_id]" required class="product-select w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                                     <option value="">Seleccionar producto...</option>
                                     @foreach ($productos as $prod)
@@ -111,11 +111,11 @@
                                 </select>
                             </div>
                             <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad *</label>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad <span class="text-rose-500">*</span></label>
                                 <input type="number" min="1" name="detalles[0][cantidad]" value="1" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                             </div>
                             <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Precio (Bs) *</label>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Precio (Bs) <span class="text-rose-500">*</span></label>
                                 <input type="number" step="0.01" min="0" name="detalles[0][precio_acordado]" value="0.00" required class="precio-input w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#0e1b2e] outline-none">
                             </div>
                         </div>
