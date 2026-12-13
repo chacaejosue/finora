@@ -143,6 +143,12 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+                {{-- Botón Ver Comprobante (PNG / Imprimir / PDF / WhatsApp) --}}
+                <a href="{{ route('panel.ventas.comprobante', $venta) }}" class="px-3.5 py-2 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-sm" title="Ver, guardar como imagen, imprimir o compartir la Nota de Venta">
+                    <span class="material-symbols-outlined text-sm">receipt_long</span>
+                    <span>Comprobante</span>
+                </a>
+
                 {{-- Botón Enviar Recibo WhatsApp --}}
                 <a href="{{ $urlWaRecibo }}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-sm" title="Enviar comprobante detallado al cliente por WhatsApp">
                     <span class="material-symbols-outlined text-sm">chat</span>
@@ -395,7 +401,7 @@
                         </span>
                     </div>
                     <div class="flex justify-between items-center pt-2 border-t border-slate-200/80">
-                        <span class="font-bold text-slate-700">Total a Facturar:</span>
+                        <span class="font-bold text-slate-700">Total de la Venta:</span>
                         <span class="font-heading font-black text-emerald-600 text-sm">Bs {{ number_format($venta->total, 2) }}</span>
                     </div>
                 </div>

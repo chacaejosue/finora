@@ -61,7 +61,7 @@
                         $badgeStyle = match($pedido->estado) {
                             'COMPLETADO' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
                             'LISTO_ENTREGA' => 'bg-cyan-50 border-cyan-200 text-cyan-800',
-                            'RESERVADO' => 'bg-blue-50 border-blue-200 text-blue-800',
+                            'RESERVADO' => 'bg-finora-royal-light border-finora-royal-border text-finora-royal-dark',
                             'PENDIENTE_ABASTECIMIENTO' => 'bg-amber-50 border-amber-200 text-amber-800',
                             'CANCELADO' => 'bg-red-50 border-red-200 text-red-700',
                             default => 'bg-slate-100 border-slate-200 text-slate-600',
@@ -80,17 +80,23 @@
                 @if ($pedido->estado === 'PENDIENTE')
                     <form action="{{ route('panel.pedidos.reservar', $pedido) }}" method="POST">
                         @csrf
-                        <button type="submit" class="px-3.5 py-2 bg-blue-600 hover:bg-[#007c91] text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs">
+                        <button type="submit" class="px-4 py-2 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs cursor-pointer">
                             <span class="material-symbols-outlined text-[18px]">inventory_2</span>
                             <span>Verificar y reservar stock</span>
                         </button>
                     </form>
-                @endif
-
-                @if ($pedido->estado !== 'CANCELADO' && ! $pedido->venta)
-                    <a href="{{ route('panel.ventas.create', ['pedido_id' => $pedido->id]) }}" class="px-4 py-2 text-xs font-bold rounded-xl transition-all inline-flex items-center gap-1.5 shadow-xs {{ $pedido->estado === 'PENDIENTE' ? 'bg-white border border-slate-300 text-slate-700 hover:border-[#008da2] hover:text-[#008da2]' : 'bg-[#008da2] hover:bg-[#007c91] text-white' }}">
+                @elseif ($pedido->estado === 'PENDIENTE_ABASTECIMIENTO')
+                    <form action="{{ route('panel.pedidos.reservar', $pedido) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="px-4 py-2 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">refresh</span>
+                            <span>Reintentar reserva de stock</span>
+                        </button>
+                    </form>
+                @elseif ($pedido->estado === 'RESERVADO' && ! $pedido->venta)
+                    <a href="{{ route('panel.ventas.create', ['pedido_id' => $pedido->id]) }}" class="px-4 py-2 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs">
                         <span class="material-symbols-outlined text-[18px]">point_of_sale</span>
-                        <span>Facturar / Generar Venta desde Pedido</span>
+                        <span>Generar Venta</span>
                     </a>
                 @endif
 
@@ -101,7 +107,7 @@
                         @method('PATCH')
                         <input type="hidden" name="estado" value="CANCELADO">
                         <button type="submit"
-                                class="px-3.5 py-2 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-bold rounded-xl transition-all inline-flex items-center gap-1.5">
+                                class="px-3.5 py-2 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-bold rounded-xl transition-all inline-flex items-center gap-1.5 cursor-pointer">
                             <span class="material-symbols-outlined text-[18px]">cancel</span>
                             <span>Cancelar pedido</span>
                         </button>
@@ -117,16 +123,16 @@
                 @endif
 
                 @if ($pedido->estado === 'LISTO_ENTREGA')
-                    <form action="{{ route('panel.pedidos.entregar', $pedido) }}" method="POST" class="flex max-w-full flex-wrap items-end gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-2.5 dark:border-emerald-800 dark:bg-emerald-950/50">
+                    <form action="{{ route('panel.pedidos.entregar', $pedido) }}" method="POST" class="flex max-w-full flex-wrap items-end gap-2.5 rounded-xl border border-finora-royal-border bg-finora-royal-light/70 p-2.5 dark:border-slate-700 dark:bg-slate-800/70">
                         @csrf
                         @method('PATCH')
-                        <label class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Recibido por
-                            <input type="text" name="recibido_por" required value="{{ $pedido->cliente->persona->nombre }} {{ $pedido->cliente->persona->apellido }}" placeholder="Nombre de quien recibe" class="mt-1 w-44 rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-finora-blue dark:border-emerald-700 dark:bg-slate-900 dark:text-white">
+                        <label class="text-xs font-bold text-finora-royal-deep dark:text-slate-200">Recibido por
+                            <input type="text" name="recibido_por" required value="{{ $pedido->cliente->persona->nombre }} {{ $pedido->cliente->persona->apellido }}" placeholder="Nombre de quien recibe" class="mt-1 w-44 rounded-xl border border-finora-royal-border bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-finora-royal dark:border-slate-600 dark:bg-slate-900 dark:text-white">
                         </label>
-                        <label class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Observación <span class="font-normal text-emerald-700 dark:text-emerald-300">(opcional)</span>
-                            <input type="text" name="observaciones_entrega" placeholder="Nota de entrega" class="mt-1 w-44 rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-finora-blue dark:border-emerald-700 dark:bg-slate-900 dark:text-white">
+                        <label class="text-xs font-bold text-finora-royal-deep dark:text-slate-200">Observación <span class="font-normal opacity-80">(opcional)</span>
+                            <input type="text" name="observaciones_entrega" placeholder="Nota de entrega" class="mt-1 w-44 rounded-xl border border-finora-royal-border bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-finora-royal dark:border-slate-600 dark:bg-slate-900 dark:text-white">
                         </label>
-                        <button type="submit" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl inline-flex items-center gap-1 shadow-xs cursor-pointer">
+                        <button type="submit" class="px-3.5 py-1.5 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl inline-flex items-center gap-1 shadow-xs cursor-pointer">
                             <span class="material-symbols-outlined text-[16px]">check_circle</span>
                             <span>Registrar entrega</span>
                         </button>
@@ -146,20 +152,61 @@
                     $paso1Listo = in_array($pedido->estado, ['RESERVADO', 'LISTO_ENTREGA', 'COMPLETADO']) || (bool) $pedido->venta;
                     $paso2Listo = (bool) $pedido->venta && $pedido->venta->estado === 'CONFIRMADA';
                     $paso3Listo = $pedido->estado === 'COMPLETADO';
+                    $faltaStock = $pedido->estado === 'PENDIENTE_ABASTECIMIENTO';
+
+                    $pasos = [
+                        [
+                            'num' => 1,
+                            'titulo' => 'Revisar y reservar stock',
+                            'listo' => $paso1Listo,
+                            'actual' => ! $paso1Listo,
+                            'alerta' => $faltaStock ? 'Falta stock' : null,
+                        ],
+                        [
+                            'num' => 2,
+                            'titulo' => 'Generar venta',
+                            'listo' => $paso2Listo,
+                            'actual' => $paso1Listo && ! $paso2Listo,
+                            'alerta' => null,
+                        ],
+                        [
+                            'num' => 3,
+                            'titulo' => 'Entregar al cliente',
+                            'listo' => $paso3Listo,
+                            'actual' => $paso1Listo && $paso2Listo && ! $paso3Listo,
+                            'alerta' => null,
+                        ],
+                    ];
                 @endphp
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pb-3 border-b border-slate-100">
-                    <div class="flex items-center gap-2.5 rounded-xl px-3 py-2 border {{ $paso1Listo ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800' : 'bg-blue-50/70 border-blue-200 text-blue-900' }}">
-                        <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 {{ $paso1Listo ? 'bg-emerald-500 text-white' : 'bg-blue-600 text-white' }}">{{ $paso1Listo ? '✓' : '1' }}</span>
-                        <span class="text-xs font-bold">1. Revisar y separar stock</span>
-                    </div>
-                    <div class="flex items-center gap-2.5 rounded-xl px-3 py-2 border {{ $paso2Listo ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800' : ($paso1Listo ? 'bg-cyan-50/80 border-[#008da2] text-[#0e1b2e]' : 'bg-slate-50 border-slate-200 text-slate-400') }}">
-                        <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 {{ $paso2Listo ? 'bg-emerald-500 text-white' : ($paso1Listo ? 'bg-[#008da2] text-white' : 'bg-slate-200 text-slate-500') }}">{{ $paso2Listo ? '✓' : '2' }}</span>
-                        <span class="text-xs font-bold">2. Vender (Contado o Crédito)</span>
-                    </div>
-                    <div class="flex items-center gap-2.5 rounded-xl px-3 py-2 border {{ $paso3Listo ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800' : ($pedido->estado === 'LISTO_ENTREGA' ? 'bg-emerald-50/50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400') }}">
-                        <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 {{ $paso3Listo ? 'bg-emerald-500 text-white' : ($pedido->estado === 'LISTO_ENTREGA' ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500') }}">{{ $paso3Listo ? '✓' : '3' }}</span>
-                        <span class="text-xs font-bold">3. Entregar al cliente</span>
-                    </div>
+                    @foreach ($pasos as $paso)
+                        @php
+                            if ($paso['listo']) {
+                                $boxCls = 'bg-emerald-50/80 border border-emerald-200 text-emerald-800';
+                                $numCls = 'bg-emerald-500 text-white';
+                            } elseif ($paso['alerta']) {
+                                $boxCls = 'bg-amber-50 border-2 border-amber-400 text-amber-900';
+                                $numCls = 'bg-amber-500 text-white';
+                            } elseif ($paso['actual']) {
+                                $boxCls = 'bg-finora-royal-light border-2 border-finora-royal text-finora-royal-deep';
+                                $numCls = 'bg-finora-royal text-white';
+                            } else {
+                                $boxCls = 'bg-slate-50 border border-slate-200 text-slate-400';
+                                $numCls = 'bg-slate-200 text-slate-500';
+                            }
+                        @endphp
+                        <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 {{ $boxCls }}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 {{ $numCls }}">{{ $paso['listo'] ? '✓' : $paso['num'] }}</span>
+                                <span class="text-xs font-bold truncate">{{ $paso['num'] }}. {{ $paso['titulo'] }}</span>
+                            </div>
+                            @if ($paso['alerta'])
+                                <span class="shrink-0 whitespace-nowrap rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-900">{{ $paso['alerta'] }}</span>
+                            @elseif ($paso['actual'])
+                                <span class="shrink-0 whitespace-nowrap rounded-full bg-finora-royal px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">Ahora</span>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
             @endif
 

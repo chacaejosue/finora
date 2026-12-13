@@ -117,6 +117,14 @@ class VentaController extends Controller
         return view('panel.ventas.show', compact('venta'));
     }
 
+    public function comprobante(Venta $venta)
+    {
+        $venta->load(['cliente', 'registradoPor', 'detalles.producto', 'pagos', 'cuotas', 'pedido']);
+        $empresa = \App\Models\ConfiguracionEmpresa::obtenerActiva();
+
+        return view('panel.ventas.comprobante', compact('venta', 'empresa'));
+    }
+
     public function edit(Venta $venta)
     {
         if ($venta->estado !== 'BORRADOR') {

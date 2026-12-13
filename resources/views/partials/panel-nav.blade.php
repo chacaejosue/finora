@@ -1,5 +1,15 @@
 @php
     $esConsultor = auth()->check() && auth()->user()->rol === 'CONSULTOR';
+    $pedidosPendientesNav = auth()->check()
+        ? \App\Models\Pedido::whereIn('estado', [
+            'PENDIENTE',
+            'RESERVADO',
+            'PENDIENTE_ABASTECIMIENTO',
+            'LISTO_ENTREGA',
+        ])->count()
+        : 0;
+    $pedidosBadgeTexto = $pedidosPendientesNav > 99 ? '99+' : (string) $pedidosPendientesNav;
+    $pedidosBadgeClase = $pedidosPendientesNav > 0 ? '' : 'hidden';
     $rutaInicioPanel = $esConsultor ? route('panel.index') : route('panel.colaborador');
     $esInicioPanel = request()->routeIs('panel', 'panel.index', 'panel.colaborador');
     $esModVentas = request()->routeIs('panel.ventas*', 'panel.pedidos*', 'panel.pagos*', 'panel.caja*');
@@ -77,6 +87,9 @@
                     aria-label="Abrir menú de módulos" aria-expanded="false" aria-controls="panelDrawer">
                 <span class="material-symbols-outlined text-[18px] text-[#008da2]">menu</span>
                 <span>Módulos</span>
+                <span data-pedidos-pendientes-badge
+                      class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none"
+                      title="Pedidos pendientes de atención">{{ $pedidosBadgeTexto }}</span>
             </button>
 
             @if(count($subpaginasActivas) > 0)
@@ -93,9 +106,15 @@
                         </div>
                         @foreach($subpaginasActivas as $sub)
                             <a href="{{ route($sub['route']) }}"
-                               class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold border border-cyan-200/70' : 'text-slate-700 hover:bg-slate-50' }}">
-                                <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
-                                <span class="truncate">{{ $sub['label'] }}</span>
+                               class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold border border-cyan-200/70' : 'text-slate-700 hover:bg-slate-50' }}">
+                                <span class="inline-flex items-center gap-2.5 min-w-0">
+                                    <span class="material-symbols-outlined text-[16px] text-[#008da2] shrink-0">{{ $sub['icon'] }}</span>
+                                    <span class="truncate">{{ $sub['label'] }}</span>
+                                </span>
+                                @if($sub['route'] === 'panel.pedidos.index')
+                                    <span data-pedidos-pendientes-badge
+                                          class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                                @endif
                             </a>
                         @endforeach
                     </div>
@@ -168,15 +187,24 @@
                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esModVentas ? 'bg-[#008da2] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-cyan-50/70' }}">
                         <span class="material-symbols-outlined text-[16px]">point_of_sale</span>
                         <span>Ventas</span>
+                        <span data-pedidos-pendientes-badge
+                              class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full {{ $esModVentas ? 'bg-white text-rose-600' : 'bg-rose-500 text-white' }} text-[10px] font-extrabold leading-none"
+                              title="Pedidos pendientes de atención">{{ $pedidosBadgeTexto }}</span>
                         <span class="material-symbols-outlined text-[15px] opacity-80 transition-transform group-hover:rotate-180">expand_more</span>
                     </a>
                     <div class="opacity-0 translate-y-1.5 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 ease-out absolute left-0 top-full pt-1.5 w-52 z-40">
                         <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5">
                             @foreach($subpaginasVentas as $sub)
                                 <a href="{{ route($sub['route']) }}"
-                                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                    <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
-                                    <span>{{ $sub['label'] }}</span>
+                                   class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
+                                    <span class="inline-flex items-center gap-2.5">
+                                        <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
+                                        <span>{{ $sub['label'] }}</span>
+                                    </span>
+                                    @if($sub['route'] === 'panel.pedidos.index')
+                                        <span data-pedidos-pendientes-badge
+                                              class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                                    @endif
                                 </a>
                             @endforeach
                         </div>
@@ -287,15 +315,25 @@
                     <span class="inline-flex items-center gap-2.5 min-w-0">
                         <span class="material-symbols-outlined text-[18px] text-[#008da2] shrink-0">{{ $grupo['icon'] }}</span>
                         <span class="truncate">{{ $grupo['label'] }}</span>
+                        @if($grupo['id'] === 'ventas')
+                            <span data-pedidos-pendientes-badge
+                                  class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                        @endif
                     </span>
                     <span class="material-symbols-outlined text-[18px] text-slate-400 transition-transform duration-200 drawer-accordion-chevron {{ $grupo['active'] ? 'rotate-180 text-[#008da2]' : '' }}">expand_more</span>
                 </button>
                 <div class="drawer-accordion-panel {{ $grupo['active'] ? '' : 'hidden' }} px-2 pb-2 pt-1 space-y-0.5 border-t border-slate-100/80">
                     @foreach($grupo['items'] as $sub)
                         <a href="{{ route($sub['route']) }}"
-                           class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-600 hover:bg-white hover:text-[#0e1b2e]' }}">
-                            <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
-                            <span class="truncate">{{ $sub['label'] }}</span>
+                           class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-600 hover:bg-white hover:text-[#0e1b2e]' }}">
+                            <span class="inline-flex items-center gap-2.5 min-w-0">
+                                <span class="material-symbols-outlined text-[16px] text-[#008da2] shrink-0">{{ $sub['icon'] }}</span>
+                                <span class="truncate">{{ $sub['label'] }}</span>
+                            </span>
+                            @if($sub['route'] === 'panel.pedidos.index')
+                                <span data-pedidos-pendientes-badge
+                                      class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                            @endif
                         </a>
                     @endforeach
                 </div>

@@ -42,7 +42,7 @@
                     Pedido #{{ $pedido->id }}
                 </h1>
                 <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-500 max-w-md mx-auto">
-                    Hemos recibido tu solicitud. Tu consultora verificará las existencias y coordinará contigo la entrega y modalidad de pago por WhatsApp.
+                    Tu consultora verificará stock y coordinará entrega y pago por WhatsApp.
                 </p>
             </div>
 
@@ -51,13 +51,13 @@
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Detalle de productos</h3>
                 @foreach ($pedido->detalles as $detalle)
                     <div class="flex justify-between items-center gap-3 border-b border-slate-200/60 py-2.5 text-xs sm:text-sm last:border-0">
-                        <span class="font-medium text-slate-700">{{ $detalle->cantidad }} × {{ $detalle->producto->nombre }}</span>
-                        <span class="font-bold text-[#0e1b2e]">@money($detalle->subtotal)</span>
+                        <span class="min-w-0 font-medium text-slate-700">{{ $detalle->cantidad }} × {{ $detalle->producto->nombre }}</span>
+                        <span class="shrink-0 whitespace-nowrap font-bold text-[#0e1b2e]">@money($detalle->subtotal)</span>
                     </div>
                 @endforeach
-                <div class="mt-3 flex justify-between items-center border-t border-slate-200 pt-3 font-extrabold text-[#0e1b2e]">
+                <div class="mt-3 flex justify-between items-center gap-3 border-t border-slate-200 pt-3 font-extrabold text-[#0e1b2e]">
                     <span>Total del pedido</span>
-                    <span class="text-base text-[#008da2]">@money($pedido->total)</span>
+                    <span class="shrink-0 whitespace-nowrap text-base text-[#008da2]">@money($pedido->total)</span>
                 </div>
             </div>
 
