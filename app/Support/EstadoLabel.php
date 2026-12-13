@@ -36,6 +36,10 @@ class EstadoLabel
         'EGRESO' => 'Egreso',
         'CONTADO' => 'Contado',
         'CREDITO' => 'Crédito',
+        'POR_CONFIRMAR' => 'Por confirmar',
+        'QR' => 'QR',
+        'EFECTIVO' => 'Efectivo',
+        'TRANSFERENCIA' => 'Transferencia',
     ];
 
     /**
