@@ -56,7 +56,7 @@ class PedidoPublicoController extends Controller
                 'estado' => 'PENDIENTE',
                 'observaciones' => trim(sprintf(
                     'Solicitud desde catálogo web. Preferencia de pago: %s.%s',
-                    $validated['preferencia_pago'],
+                    \App\Support\EstadoLabel::format($validated['preferencia_pago']),
                     filled($validated['observaciones'] ?? null) ? ' '.$validated['observaciones'] : '',
                 )),
             ]);
@@ -101,9 +101,19 @@ class PedidoPublicoController extends Controller
                 ->first();
         }
 
-        if (! $cliente && filled($validated['telefono'] ?? null)) {
+        $telefonoRaw = trim((string) ($validated['telefono'] ?? ''));
+        $telefonoNormalizado = $this->normalizarTelefono($telefonoRaw);
+
+        if (! $cliente && $telefonoNormalizado !== null) {
             $cliente = Usuario::clientes()
-                ->where('telefono', $validated['telefono'])
+                ->where(function ($query) use ($telefonoNormalizado, $telefonoRaw): void {
+                    $query->where('telefono', $telefonoNormalizado);
+                    if ($telefonoRaw !== '' && $telefonoRaw !== $telefonoNormalizado) {
+                        $query->orWhere('telefono', $telefonoRaw);
+                    }
+                    $query->orWhereRaw("REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(telefono, ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') = ?", [$telefonoNormalizado])
+                        ->orWhereRaw("REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(telefono, ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') = ?", ['591'.$telefonoNormalizado]);
+                })
                 ->first();
         }
 
@@ -117,7 +127,7 @@ class PedidoPublicoController extends Controller
             $cliente = Usuario::create([
                 'nombre' => mb_strtoupper(trim($validated['nombre']), 'UTF-8'),
                 'apellido' => filled($validated['apellido'] ?? null) ? mb_strtoupper(trim($validated['apellido']), 'UTF-8') : null,
-                'telefono' => $validated['telefono'],
+                'telefono' => $telefonoNormalizado ?? ($telefonoRaw !== '' ? $telefonoRaw : null),
                 'email' => $email,
                 'direccion' => $validated['direccion'] ?? null,
                 'rol' => 'CLIENTE',
@@ -132,13 +142,31 @@ class PedidoPublicoController extends Controller
             }
 
             $cliente->update(array_filter([
-                'telefono' => $validated['telefono'],
+                'telefono' => $telefonoNormalizado ?? ($telefonoRaw !== '' ? $telefonoRaw : null),
                 'email' => $email,
                 'direccion' => $validated['direccion'] ?? null,
             ], static fn ($value): bool => filled($value)));
         }
 
         return $cliente;
+    }
+
+    private function normalizarTelefono(?string $telefono): ?string
+    {
+        if (! filled($telefono)) {
+            return null;
+        }
+
+        $digitos = preg_replace('/\D+/', '', (string) $telefono);
+        if ($digitos === '') {
+            return null;
+        }
+
+        if (strlen($digitos) === 11 && str_starts_with($digitos, '591')) {
+            $digitos = substr($digitos, 3);
+        }
+
+        return $digitos;
     }
 
     private function crearEnlaceWhatsApp(Pedido $pedido, string $preferenciaPago): ?string
@@ -161,7 +189,7 @@ class PedidoPublicoController extends Controller
             $pedido->id,
             $detalle,
             number_format($pedido->total, 2, ',', '.'),
-            $preferenciaPago,
+            \App\Support\EstadoLabel::format($preferenciaPago),
         );
 
         return 'https://wa.me/'.preg_replace('/\D+/', '', $telefono).'?text='.urlencode($mensaje);
