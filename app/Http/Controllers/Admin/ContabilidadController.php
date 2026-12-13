@@ -1175,7 +1175,13 @@ class ContabilidadController extends Controller
             ->orderBy('mes')
             ->get();
 
-        return view('panel.contabilidad.periodos', compact('anio', 'periodos'));
+        $primeraFecha = Asiento::min('fecha')
+            ?? \App\Models\Usuario::min('created_at')
+            ?? now()->toDateString();
+        $inicioSistema = Carbon::parse($primeraFecha)->startOfMonth();
+        $mesActual = now()->startOfMonth();
+
+        return view('panel.contabilidad.periodos', compact('anio', 'periodos', 'inicioSistema', 'mesActual'));
     }
 
     /**

@@ -40,7 +40,7 @@
         <form method="GET" action="{{ route('contabilidad.periodos') }}" class="flex items-center gap-2">
             <label class="text-xs font-bold text-slate-600">Gestión:</label>
             <input type="number" name="anio" value="{{ $anio }}" min="2020" max="2100" class="w-28 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono font-bold"/>
-            <button type="submit" class="px-4 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-finora-cyan to-[#00b0cc] text-finora-navy shadow-xs hover:shadow-sm cursor-pointer">Cambiar Año</button>
+            <button type="submit" class="px-4 py-1.5 rounded-full text-xs font-bold bg-[#008da2] hover:bg-[#007c91] text-white shadow-xs transition-colors cursor-pointer">Cambiar Año</button>
         </form>
 
         @php
@@ -49,26 +49,44 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             @foreach($periodos as $p)
-                <div class="bg-white rounded-2xl border {{ $p->estado === 'CERRADO' ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200' }} p-4 flex flex-col justify-between gap-3 shadow-xs">
+                @php
+                    $fechaPeriodo = \Carbon\Carbon::create($p->anio, $p->mes, 1)->startOfMonth();
+                    $esPrevio = $fechaPeriodo->lt($inicioSistema) && $p->estado !== 'CERRADO';
+                    $esFuturo = $fechaPeriodo->gt($mesActual) && $p->estado !== 'CERRADO';
+                    $deshabilitado = $esPrevio || $esFuturo;
+                @endphp
+                <div class="bg-white rounded-2xl border {{ $p->estado === 'CERRADO' ? 'border-rose-200 bg-rose-50/20' : ($deshabilitado ? 'border-slate-100 bg-slate-50/60 opacity-75' : 'border-slate-200') }} p-4 flex flex-col justify-between gap-3 shadow-xs">
                     <div class="flex items-center justify-between">
                         <div>
                             <div class="text-xs font-extrabold text-finora-navy">{{ $meses[$p->mes] ?? $p->mes }} {{ $p->anio }}</div>
                             <div class="text-[10px] text-slate-400">Período {{ sprintf('%02d/%d', $p->mes, $p->anio) }}</div>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $p->estado === 'CERRADO' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700' }}">
-                            {{ \App\Support\EstadoLabel::format($p->estado) }}
-                        </span>
+                        @if($esPrevio)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Sin uso</span>
+                        @elseif($esFuturo)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-50 text-[#008da2]">Próximo</span>
+                        @else
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $p->estado === 'CERRADO' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700' }}">
+                                {{ \App\Support\EstadoLabel::format($p->estado) }}
+                            </span>
+                        @endif
                     </div>
                     @if($p->estado === 'CERRADO' && $p->fecha_cierre)
                         <div class="text-[10px] text-slate-500">Cerrado el {{ $p->fecha_cierre->format('d/m/Y H:i') }}</div>
                     @endif
-                    <form action="{{ route('contabilidad.periodos.toggle', $p) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit" class="w-full py-1.5 rounded-xl text-xs font-bold {{ $p->estado === 'ABIERTO' ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }} transition-colors cursor-pointer">
-                            {{ $p->estado === 'ABIERTO' ? 'Cerrar Mes' : 'Reabrir Mes' }}
-                        </button>
-                    </form>
+                    @if($deshabilitado)
+                        <div class="w-full py-1.5 rounded-xl text-[11px] font-semibold text-center bg-slate-100 text-slate-400">
+                            {{ $esPrevio ? 'Anterior al inicio' : 'Mes aún no iniciado' }}
+                        </div>
+                    @else
+                        <form action="{{ route('contabilidad.periodos.toggle', $p) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="w-full py-1.5 rounded-xl text-xs font-bold {{ $p->estado === 'ABIERTO' ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }} transition-colors cursor-pointer">
+                                {{ $p->estado === 'ABIERTO' ? 'Cerrar Mes' : 'Reabrir Mes' }}
+                            </button>
+                        </form>
+                    @endif
                 </div>
             @endforeach
         </div>
