@@ -110,6 +110,7 @@ Route::middleware('auth')->prefix('panel')->group(function () {
         Route::resource('pedidos', PedidoController::class)->except(['destroy', 'edit', 'update']);
 
         // Ventas (Registro, Edición de Borrador y Confirmación)
+        Route::get('ventas/{venta}/comprobante', [VentaController::class, 'comprobante'])->name('ventas.comprobante');
         Route::patch('ventas/{venta}/confirmar', [VentaController::class, 'confirmar'])->name('ventas.confirmar');
         Route::resource('ventas', VentaController::class);
 
