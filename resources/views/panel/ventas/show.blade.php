@@ -119,7 +119,7 @@
                     <h1 class="font-heading text-2xl font-extrabold text-finora-navy">
                         Venta #{{ $venta->id }}
                     </h1>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-purple-50 border-purple-200 text-purple-800 dark:bg-purple-950/70 dark:border-purple-700 dark:text-purple-200">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-finora-royal-light border-finora-royal-border text-finora-royal-dark dark:bg-slate-800 dark:border-slate-600 dark:text-sky-300">
                         {{ $venta->forma_pago }}
                     </span>
                     @php
@@ -138,235 +138,258 @@
                     @if ($venta->cliente->telefono)
                         &bull; Tel: <span class="font-mono text-slate-600">{{ $venta->cliente->telefono }}</span>
                     @endif
-                    &bull; Registrada el {{ $venta->fecha ? $venta->fecha->format('d/m/Y H:i') : '-' }}
+                    &bull; {{ $venta->fecha ? $venta->fecha->format('d/m/Y H:i') : '-' }}
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-                {{-- Botón Ver Comprobante (PNG / Imprimir / PDF / WhatsApp) --}}
-                <a href="{{ route('panel.ventas.comprobante', $venta) }}" class="px-3.5 py-2 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-sm" title="Ver, guardar como imagen, imprimir o compartir la Nota de Venta">
-                    <span class="material-symbols-outlined text-sm">receipt_long</span>
-                    <span>Comprobante</span>
-                </a>
-
-                {{-- Botón Enviar Recibo WhatsApp --}}
-                <a href="{{ $urlWaRecibo }}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-sm" title="Enviar comprobante detallado al cliente por WhatsApp">
-                    <span class="material-symbols-outlined text-sm">chat</span>
-                    <span>Recibo WhatsApp</span>
-                </a>
-
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                 @if ($venta->estado === 'BORRADOR')
-                    <a href="{{ route('panel.ventas.edit', $venta) }}" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5" title="Editar datos o productos de este borrador">
-                        <span class="material-symbols-outlined text-sm">edit</span>
-                        <span>Editar Borrador</span>
+                    <a href="{{ route('panel.ventas.comprobante', $venta) }}"
+                       class="h-9 w-9 shrink-0 rounded-xl bg-slate-100 hover:bg-finora-royal-light text-slate-600 hover:text-finora-royal transition-colors inline-flex items-center justify-center"
+                       title="Ver comprobante (PNG / Imprimir / PDF)" aria-label="Ver comprobante">
+                        <span class="material-symbols-outlined text-[18px]">receipt_long</span>
                     </a>
 
-                    <button type="button" id="btnOpenConfirmModal" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1 shadow-sm cursor-pointer">
-                        <span class="material-symbols-outlined text-sm">check_circle</span>
-                        <span>Confirmar Venta y Descontar Inventario</span>
+                    <a href="{{ $urlWaRecibo }}" target="_blank" rel="noopener noreferrer"
+                       class="h-9 w-9 shrink-0 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-colors inline-flex items-center justify-center"
+                       title="Enviar recibo por WhatsApp" aria-label="Enviar recibo por WhatsApp">
+                        <span class="material-symbols-outlined text-[18px]">chat</span>
+                    </a>
+
+                    <a href="{{ route('panel.ventas.edit', $venta) }}"
+                       class="h-9 w-9 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors inline-flex items-center justify-center"
+                       title="Editar borrador" aria-label="Editar borrador">
+                        <span class="material-symbols-outlined text-[18px]">edit</span>
+                    </a>
+
+                    <button type="button" id="btnOpenDeleteModal"
+                            class="h-9 w-9 shrink-0 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 transition-colors inline-flex items-center justify-center cursor-pointer"
+                            title="Eliminar borrador" aria-label="Eliminar borrador">
+                        <span class="material-symbols-outlined text-[18px]">delete</span>
                     </button>
 
-                    <button type="button" id="btnOpenDeleteModal" class="px-3 py-2 bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-700 text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1 cursor-pointer" title="Descartar y eliminar este borrador">
-                        <span class="material-symbols-outlined text-sm">delete</span>
-                    </button>
-                @endif
+                    <span class="hidden sm:inline-block h-5 w-px bg-slate-200 mx-0.5"></span>
 
-                @if ($venta->estado === 'CONFIRMADA' && auth()->user()?->rol === 'CONSULTOR')
-                    <button type="button" id="btnOpenAnularModal" class="px-3.5 py-2 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-700 text-xs font-bold rounded-xl transition-colors cursor-pointer">
-                        Anular Venta
+                    <button type="button" id="btnOpenConfirmModal"
+                            class="h-9 px-4 shrink-0 whitespace-nowrap bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                            title="Confirmar venta y descontar inventario">
+                        <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                        <span>Confirmar venta</span>
                     </button>
+                @else
+                    <a href="{{ route('panel.ventas.comprobante', $venta) }}"
+                       class="h-9 px-4 shrink-0 whitespace-nowrap bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs"
+                       title="Ver, guardar como imagen, imprimir o compartir la Nota de Venta">
+                        <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+                        <span>Comprobante</span>
+                    </a>
+
+                    <a href="{{ $urlWaRecibo }}" target="_blank" rel="noopener noreferrer"
+                       class="h-9 w-9 shrink-0 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-colors inline-flex items-center justify-center"
+                       title="Enviar recibo por WhatsApp" aria-label="Enviar recibo por WhatsApp">
+                        <span class="material-symbols-outlined text-[18px]">chat</span>
+                    </a>
+
+                    @if ($venta->estado === 'CONFIRMADA' && auth()->user()?->rol === 'CONSULTOR')
+                        <button type="button" id="btnOpenAnularModal"
+                                class="h-9 w-9 shrink-0 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 transition-colors inline-flex items-center justify-center cursor-pointer"
+                                title="Anular venta" aria-label="Anular venta">
+                            <span class="material-symbols-outlined text-[18px]">block</span>
+                        </button>
+                    @endif
                 @endif
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="md:col-span-2 space-y-6">
-                {{-- Detalle de Productos --}}
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            {{-- Detalle de Productos --}}
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+                <div class="space-y-4">
                     <h3 class="font-heading font-bold text-sm text-finora-navy">Detalle de Productos</h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs divide-y divide-slate-100">
+                    <div class="overflow-x-auto -mx-2 px-2">
+                        <table class="w-full min-w-[460px] text-left text-xs divide-y divide-slate-100">
                             <thead class="bg-[#F8FAFC] text-finora-subtle font-bold uppercase">
                                 <tr>
                                     <th class="py-2.5 px-3">Código</th>
                                     <th class="py-2.5 px-3">Producto</th>
-                                    <th class="py-2.5 px-3 text-center">Cantidad</th>
-                                    <th class="py-2.5 px-3 text-right">Precio Unit.</th>
-                                    <th class="py-2.5 px-3 text-right">Subtotal</th>
+                                    <th class="py-2.5 px-3 text-center whitespace-nowrap">Cant.</th>
+                                    <th class="py-2.5 px-3 text-right whitespace-nowrap">P. Unit.</th>
+                                    <th class="py-2.5 px-3 text-right whitespace-nowrap">Subtotal</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
                                 @foreach ($venta->detalles as $det)
                                     <tr>
-                                        <td class="py-2.5 px-3 font-mono text-slate-600 font-bold">{{ $det->producto->codigo }}</td>
+                                        <td class="py-2.5 px-3 font-mono text-slate-500 font-semibold whitespace-nowrap">{{ $det->producto->codigo }}</td>
                                         <td class="py-2.5 px-3 font-bold text-finora-navy">{{ $det->producto->nombre }}</td>
-                                        <td class="py-2.5 px-3 text-center font-bold">{{ $det->cantidad }}</td>
-                                        <td class="py-2.5 px-3 text-right text-slate-600">@money($det->precio_unitario)</td>
-                                        <td class="py-2.5 px-3 text-right font-bold text-finora-navy">@money($det->subtotal)</td>
+                                        <td class="py-2.5 px-3 text-center font-bold whitespace-nowrap">{{ $det->cantidad }}</td>
+                                        <td class="py-2.5 px-3 text-right text-slate-600 whitespace-nowrap">@money($det->precio_unitario)</td>
+                                        <td class="py-2.5 px-3 text-right font-bold text-finora-navy whitespace-nowrap">@money($det->subtotal)</td>
                                     </tr>
                                 @endforeach
                             </tbody>
-                            <tfoot class="border-t border-slate-200 font-bold text-xs text-finora-navy">
-                                <tr>
-                                    <td colspan="4" class="py-2 px-3 text-right text-finora-subtle">Subtotal General:</td>
-                                    <td class="py-2 px-3 text-right">@money($venta->subtotal)</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="4" class="py-2 px-3 text-right text-finora-subtle">Descuento:</td>
-                                    <td class="py-2 px-3 text-right text-red-600">-@money($venta->descuento)</td>
-                                </tr>
-                                <tr class="text-sm font-extrabold border-t border-slate-200">
-                                    <td colspan="4" class="py-3 px-3 text-right">Total Venta:</td>
-                                    <td class="py-3 px-3 text-right text-finora-blue">@money($venta->total)</td>
-                                </tr>
-                            </tfoot>
                         </table>
                     </div>
                 </div>
 
-                {{-- Plan de Cuotas y Cobranzas (Solo si es a crédito) --}}
-                @if ($venta->forma_pago === 'CREDITO')
-                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-6 shadow-sm space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="font-heading font-bold text-sm text-finora-navy">Plan de Cuotas y Cobranzas</h3>
-                                <p class="text-xs text-finora-subtle mt-0.5">Control de vencimientos y recordatorios rápidos de cobranza.</p>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                                {{ $venta->cuotas->count() }} Cuotas pactadas
-                            </span>
+                <div class="border-t border-slate-100 pt-3 space-y-1.5 text-xs">
+                    @if ((float) $venta->descuento > 0)
+                        <div class="flex items-center justify-between gap-3 text-finora-subtle">
+                            <span>Subtotal general</span>
+                            <span class="font-semibold whitespace-nowrap">@money($venta->subtotal)</span>
                         </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs divide-y divide-slate-100">
-                                <thead class="bg-[#F8FAFC] text-finora-subtle font-bold uppercase">
-                                    <tr>
-                                        <th class="py-2.5 px-3">Cuota</th>
-                                        <th class="py-2.5 px-3">Vencimiento</th>
-                                        <th class="py-2.5 px-3 text-right">Monto</th>
-                                        <th class="py-2.5 px-3 text-right">Pagado</th>
-                                        <th class="py-2.5 px-3 text-right">Saldo</th>
-                                        <th class="py-2.5 px-3 text-center">Estado</th>
-                                        <th class="py-2.5 px-3 text-right">Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    @forelse ($venta->cuotas as $cuota)
-                                        @php
-                                            $isVencida = $cuota->estado !== 'PAGADA' && $cuota->fecha_vencimiento && $cuota->fecha_vencimiento->isPast();
-                                            $cuotaBadge = match(true) {
-                                                $cuota->estado === 'PAGADA' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
-                                                $isVencida => 'bg-red-50 border-red-200 text-red-700',
-                                                $cuota->estado === 'PARCIAL' => 'bg-blue-50 border-blue-200 text-blue-700',
-                                                default => 'bg-amber-50 border-amber-200 text-amber-800',
-                                            };
-                                            $cuotaLabel = \App\Support\EstadoLabel::format($cuota->estado === 'PAGADA' ? 'PAGADA' : ($isVencida ? 'VENCIDA' : $cuota->estado));
-
-                                            // Mensaje de recordatorio WhatsApp
-                                            $msgRecordatorio = "*RECORDATORIO DE PAGO*\n"
-                                                . "Hola *{$venta->cliente->nombre}*, te escribo para recordarte sobre tu cuota pendiente:\n\n"
-                                                . "📌 *Venta #{$venta->id} - Cuota #{$cuota->numero}*\n"
-                                                . "💰 *Monto pendiente:* Bs " . number_format($cuota->saldo_pendiente, 2) . "\n"
-                                                . "🗓️ *Vencimiento:* " . ($cuota->fecha_vencimiento ? $cuota->fecha_vencimiento->format('d/m/Y') : 'Inmediato') . "\n\n"
-                                                . "📲 Puedes pagar fácilmente mediante *QR Simple* al instante.\n"
-                                                . "¡Agradezco mucho tu puntualidad! ✨";
-                                            $urlWaCuota = $clienteTel
-                                                ? "https://wa.me/{$clienteTel}?text=" . rawurlencode($msgRecordatorio)
-                                                : "https://wa.me/?text=" . rawurlencode($msgRecordatorio);
-                                        @endphp
-                                        <tr class="{{ $isVencida ? 'bg-red-50/30' : '' }}">
-                                            <td class="py-3 px-3 font-bold text-finora-navy">#{{ $cuota->numero }}</td>
-                                            <td class="py-3 px-3 text-slate-600">
-                                                {{ $cuota->fecha_vencimiento ? $cuota->fecha_vencimiento->format('d/m/Y') : '-' }}
-                                            </td>
-                                            <td class="py-3 px-3 text-right font-medium text-slate-600">@money($cuota->monto)</td>
-                                            <td class="py-3 px-3 text-right font-medium text-emerald-700">@money($cuota->monto_pagado)</td>
-                                            <td class="py-3 px-3 text-right font-bold {{ $cuota->saldo_pendiente > 0 ? 'text-red-600' : 'text-slate-400' }}">
-                                                @money($cuota->saldo_pendiente)
-                                            </td>
-                                            <td class="py-3 px-3 text-center">
-                                                <span class="px-2 py-0.5 rounded text-[10px] font-bold border {{ $cuotaBadge }}">
-                                                    {{ $cuotaLabel }}
-                                                </span>
-                                            </td>
-                                            <td class="py-3 px-3 text-right">
-                                                <div class="flex items-center justify-end gap-1.5">
-                                                    @if ($cuota->saldo_pendiente > 0)
-                                                        {{-- Botón Recordatorio WhatsApp --}}
-                                                        <a href="{{ $urlWaCuota }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white rounded-lg text-[11px] font-bold transition-colors" title="Recordatorio WhatsApp">
-                                                            <span class="material-symbols-outlined text-[15px]">chat</span>
-                                                            <span>Recordar</span>
-                                                        </a>
-                                                    @else
-                                                        <span class="text-emerald-600 font-bold text-[11px] inline-flex items-center gap-0.5">
-                                                            <span class="material-symbols-outlined text-sm">check</span> Al día
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="7" class="py-4 text-center text-finora-subtle">No se han registrado cuotas para esta venta.</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                @endif
-            </div>
-
-            <div class="space-y-6">
-                {{-- Resumen de Pagos --}}
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
-                    <h3 class="font-heading font-bold text-sm text-finora-navy border-b border-slate-100 pb-2">Resumen de Pagos</h3>
-                    <div class="flex justify-between text-xs">
-                        <span class="text-finora-subtle">Total Venta:</span>
-                        <span class="font-bold text-finora-navy">@money($venta->total)</span>
-                    </div>
-                    <div class="flex justify-between text-xs">
-                        <span class="text-finora-subtle">Monto Pagado:</span>
-                        <span class="font-bold text-emerald-700">@money($venta->total_pagado)</span>
-                    </div>
-                    <div class="flex justify-between text-sm border-t border-slate-100 pt-2">
-                        <span class="font-bold text-finora-navy">Saldo Pendiente:</span>
-                        <span class="font-extrabold text-red-600">@money($venta->saldo_pendiente)</span>
-                    </div>
-
-                    @if ($venta->estado === 'CONFIRMADA' && $venta->saldo_pendiente > 0)
-                        <div class="pt-2">
-                            <a href="{{ route('panel.pagos.create', ['venta_id' => $venta->id]) }}" class="w-full py-2.5 bg-finora-navy text-white text-xs font-bold rounded-xl hover:bg-finora-dark transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm">
-                                <span class="material-symbols-outlined text-sm">payments</span>
-                                Registrar Cobro / Pago
-                            </a>
+                        <div class="flex items-center justify-between gap-3 text-red-600">
+                            <span>Descuento</span>
+                            <span class="font-semibold whitespace-nowrap">-@money($venta->descuento)</span>
                         </div>
                     @endif
+                    <div class="flex items-center justify-between gap-3 pt-1">
+                        <span class="text-sm font-extrabold text-finora-navy">Total Venta</span>
+                        <span class="text-base font-black text-finora-royal-deep whitespace-nowrap">@money($venta->total)</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Resumen de Pagos --}}
+            <div class="lg:col-span-1 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+                <div class="space-y-3">
+                    <h3 class="font-heading font-bold text-sm text-finora-navy border-b border-slate-100 pb-2.5">Resumen de Pagos</h3>
+                    <div class="flex items-center justify-between gap-3 text-xs">
+                        <span class="text-finora-subtle">Total Venta</span>
+                        <span class="font-bold text-finora-navy whitespace-nowrap">@money($venta->total)</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 text-xs">
+                        <span class="text-finora-subtle">Monto Pagado</span>
+                        <span class="font-bold text-emerald-700 whitespace-nowrap">@money($venta->total_pagado)</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 text-sm border-t border-slate-100 pt-3">
+                        <span class="font-bold text-finora-navy">Saldo Pendiente</span>
+                        <span class="font-extrabold whitespace-nowrap {{ (float) $venta->saldo_pendiente > 0 ? 'text-red-600' : 'text-emerald-700' }}">@money($venta->saldo_pendiente)</span>
+                    </div>
                 </div>
 
-                {{-- Historial de Pagos --}}
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-3">
-                    <h3 class="font-heading font-bold text-sm text-finora-navy border-b border-slate-100 pb-2">Historial de Pagos</h3>
-                    @forelse ($venta->pagos as $p)
-                        <div class="text-xs p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex justify-between items-center">
-                            <div>
-                                <span class="font-bold text-finora-navy block">@money($p->monto)</span>
-                                <span class="text-[10px] text-finora-subtle">
+                @if ($venta->estado === 'CONFIRMADA' && $venta->saldo_pendiente > 0)
+                    <a href="{{ route('panel.pagos.create', ['venta_id' => $venta->id]) }}" class="w-full py-2.5 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center justify-center gap-1.5 shadow-xs">
+                        <span class="material-symbols-outlined text-[16px]">payments</span>
+                        <span>Registrar Cobro / Pago</span>
+                    </a>
+                @endif
+            </div>
+        </div>
+
+        {{-- Plan de Cuotas y Cobranzas (Solo si es a crédito, ancho completo) --}}
+        @if ($venta->forma_pago === 'CREDITO')
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-heading font-bold text-sm text-finora-navy">Plan de Cuotas y Cobranzas</h3>
+                        <p class="text-xs text-finora-subtle mt-0.5">Control de vencimientos y recordatorios rápidos de cobranza.</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                        {{ $venta->cuotas->count() }} Cuotas pactadas
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto -mx-2 px-2">
+                    <table class="w-full min-w-[600px] text-left text-xs divide-y divide-slate-100">
+                        <thead class="bg-[#F8FAFC] text-finora-subtle font-bold uppercase">
+                            <tr>
+                                <th class="py-2.5 px-3">Cuota</th>
+                                <th class="py-2.5 px-3 whitespace-nowrap">Vencimiento</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">Monto</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">Pagado</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">Saldo</th>
+                                <th class="py-2.5 px-3 text-center whitespace-nowrap">Estado</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse ($venta->cuotas as $cuota)
+                                @php
+                                    $isVencida = $cuota->estado !== 'PAGADA' && $cuota->fecha_vencimiento && $cuota->fecha_vencimiento->isPast();
+                                    $cuotaBadge = match(true) {
+                                        $cuota->estado === 'PAGADA' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                                        $isVencida => 'bg-red-50 border-red-200 text-red-700',
+                                        $cuota->estado === 'PARCIAL' => 'bg-finora-royal-light border-finora-royal-border text-finora-royal-dark',
+                                        default => 'bg-amber-50 border-amber-200 text-amber-800',
+                                    };
+                                    $cuotaLabel = \App\Support\EstadoLabel::format($cuota->estado === 'PAGADA' ? 'PAGADA' : ($isVencida ? 'VENCIDA' : $cuota->estado));
+
+                                    $msgRecordatorio = "*RECORDATORIO DE PAGO*\n"
+                                        . "Hola *{$venta->cliente->nombre}*, te escribo para recordarte sobre tu cuota pendiente:\n\n"
+                                        . "📌 *Venta #{$venta->id} - Cuota #{$cuota->numero}*\n"
+                                        . "💰 *Monto pendiente:* " . \App\Support\FormateadorMoneda::format($cuota->saldo_pendiente) . "\n"
+                                        . "🗓️ *Vencimiento:* " . ($cuota->fecha_vencimiento ? $cuota->fecha_vencimiento->format('d/m/Y') : 'Inmediato') . "\n\n"
+                                        . "📲 Puedes pagar fácilmente mediante *QR Simple* al instante.\n"
+                                        . "¡Agradezco mucho tu puntualidad! ✨";
+                                    $urlWaCuota = $clienteTel
+                                        ? "https://wa.me/{$clienteTel}?text=" . rawurlencode($msgRecordatorio)
+                                        : "https://wa.me/?text=" . rawurlencode($msgRecordatorio);
+                                @endphp
+                                <tr class="{{ $isVencida ? 'bg-red-50/30' : '' }}">
+                                    <td class="py-3 px-3 font-bold text-finora-navy whitespace-nowrap">#{{ $cuota->numero }}</td>
+                                    <td class="py-3 px-3 text-slate-600 whitespace-nowrap">
+                                        {{ $cuota->fecha_vencimiento ? $cuota->fecha_vencimiento->format('d/m/Y') : '-' }}
+                                    </td>
+                                    <td class="py-3 px-3 text-right font-medium text-slate-600 whitespace-nowrap">@money($cuota->monto)</td>
+                                    <td class="py-3 px-3 text-right font-medium text-emerald-700 whitespace-nowrap">@money($cuota->monto_pagado)</td>
+                                    <td class="py-3 px-3 text-right font-bold whitespace-nowrap {{ $cuota->saldo_pendiente > 0 ? 'text-red-600' : 'text-slate-400' }}">
+                                        @money($cuota->saldo_pendiente)
+                                    </td>
+                                    <td class="py-3 px-3 text-center whitespace-nowrap">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold border {{ $cuotaBadge }}">
+                                            {{ $cuotaLabel }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-3 text-right whitespace-nowrap">
+                                        @if ($cuota->saldo_pendiente > 0)
+                                            <a href="{{ $urlWaCuota }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white rounded-lg text-[11px] font-bold transition-colors" title="Recordatorio WhatsApp">
+                                                <span class="material-symbols-outlined text-[15px]">chat</span>
+                                                <span>Recordar</span>
+                                            </a>
+                                        @else
+                                            <span class="text-emerald-600 font-bold text-[11px] inline-flex items-center gap-0.5">
+                                                <span class="material-symbols-outlined text-sm">check</span> Al día
+                                            </span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="py-4 text-center text-finora-subtle">No se han registrado cuotas para esta venta.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
+
+        {{-- Historial de Pagos (abajo, ancho completo) --}}
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+            <h3 class="font-heading font-bold text-sm text-finora-navy border-b border-slate-100 pb-2.5">Historial de Pagos</h3>
+            @if ($venta->pagos->isEmpty())
+                <p class="text-xs text-finora-subtle py-3 text-center">No hay pagos registrados para esta venta.</p>
+            @else
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    @foreach ($venta->pagos as $p)
+                        <div class="text-xs p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between items-start gap-3">
+                            <div class="min-w-0">
+                                <span class="font-bold text-finora-navy block whitespace-nowrap">@money($p->monto)</span>
+                                <span class="text-[11px] text-finora-subtle block mt-0.5">
                                     {{ $p->metodo }} &bull; {{ $p->fecha ? $p->fecha->format('d/m/Y H:i') : '' }}
-                                    @if ($p->observacion)
-                                        <br/><span class="text-slate-500 italic">{{ $p->observacion }}</span>
-                                    @endif
                                 </span>
+                                @if ($p->observacion)
+                                    <span class="text-[11px] text-slate-500 italic block mt-0.5 truncate" title="{{ $p->observacion }}">{{ $p->observacion }}</span>
+                                @endif
                             </div>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $p->estado === 'REGISTRADO' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700' }}">
+                            <span class="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-bold {{ $p->estado === 'REGISTRADO' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200' }}">
                                 {{ \App\Support\EstadoLabel::format($p->estado) }}
                             </span>
                         </div>
-                    @empty
-                        <p class="text-xs text-finora-subtle py-2 text-center">No hay pagos registrados para esta venta.</p>
-                    @endforelse
+                    @endforeach
                 </div>
-            </div>
+            @endif
         </div>
 
     @if ($venta->estado === 'BORRADOR')
