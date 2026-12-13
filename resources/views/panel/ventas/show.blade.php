@@ -298,19 +298,85 @@
 
         {{-- Plan de Cuotas y Cobranzas (Solo si es a crédito, ancho completo) --}}
         @if ($venta->forma_pago === 'CREDITO')
+            @php
+                $esVistaPreviaCuotas = $venta->cuotas->isEmpty();
+                $frecuenciaCodigo = $venta->frecuencia_cuotas ?: 'MENSUAL';
+                $frecuenciaLabel = \App\Support\EstadoLabel::format($frecuenciaCodigo);
+                $diasIntervaloPrev = match ($frecuenciaCodigo) {
+                    'SEMANAL' => 7,
+                    'QUINCENAL' => 15,
+                    default => 30,
+                };
+                $cuotasPreview = collect();
+                if ($esVistaPreviaCuotas) {
+                    $numCuotasPrev = max(1, (int) ($venta->numero_cuotas ?: 1));
+                    $montoTotalPrev = (float) $venta->total;
+                    $montoBasePrev = round($montoTotalPrev / $numCuotasPrev, 2);
+                    $acumPrev = 0;
+                    for ($n = 1; $n <= $numCuotasPrev; $n++) {
+                        $montoPrev = $n === $numCuotasPrev
+                            ? round($montoTotalPrev - $acumPrev, 2)
+                            : $montoBasePrev;
+                        $acumPrev += $montoPrev;
+                        $cuotasPreview->push([
+                            'numero' => $n,
+                            'fecha_vencimiento' => now()->addDays($diasIntervaloPrev * $n),
+                            'monto' => $montoPrev,
+                        ]);
+                    }
+                }
+            @endphp
             <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h3 class="font-heading font-bold text-sm text-finora-navy">Plan de Cuotas y Cobranzas</h3>
-                        <p class="text-xs text-finora-subtle mt-0.5">Control de vencimientos y recordatorios rápidos de cobranza.</p>
+                        <p class="text-xs text-finora-subtle mt-0.5">
+                            @if ($esVistaPreviaCuotas)
+                                Fechas y montos estimados ({{ $frecuenciaLabel }}). Se guardarán al confirmar la venta.
+                            @else
+                                Control de vencimientos y recordatorios rápidos de cobranza.
+                            @endif
+                        </p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
-                        {{ $venta->cuotas->count() }} Cuotas pactadas
-                    </span>
+                    @if ($esVistaPreviaCuotas)
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-finora-royal-light text-finora-royal-dark border border-finora-royal-border whitespace-nowrap">
+                            Vista previa &middot; {{ $cuotasPreview->count() }} {{ $cuotasPreview->count() === 1 ? 'cuota' : 'cuotas' }} ({{ $frecuenciaLabel }})
+                        </span>
+                    @else
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                            {{ $venta->cuotas->count() }} {{ $venta->cuotas->count() === 1 ? 'cuota pactada' : 'cuotas pactadas' }} ({{ $frecuenciaLabel }})
+                        </span>
+                    @endif
                 </div>
 
-                <div class="overflow-x-auto -mx-2 px-2">
-                    <table class="w-full min-w-[600px] text-left text-xs divide-y divide-slate-100">
+                @if ($esVistaPreviaCuotas)
+                    <div class="overflow-x-auto -mx-2 px-2">
+                        <table class="w-full min-w-[420px] text-left text-xs divide-y divide-slate-100">
+                            <thead class="bg-[#F8FAFC] text-finora-subtle font-bold uppercase">
+                                <tr>
+                                    <th class="py-2.5 px-3">Cuota</th>
+                                    <th class="py-2.5 px-3 whitespace-nowrap">Vencimiento estimado</th>
+                                    <th class="py-2.5 px-3 text-right whitespace-nowrap">Monto estimado</th>
+                                    <th class="py-2.5 px-3 text-center whitespace-nowrap">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach ($cuotasPreview as $cp)
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-bold text-finora-navy whitespace-nowrap">#{{ $cp['numero'] }}</td>
+                                        <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">{{ $cp['fecha_vencimiento']->format('d/m/Y') }}</td>
+                                        <td class="py-2.5 px-3 text-right font-bold text-finora-navy whitespace-nowrap">@money($cp['monto'])</td>
+                                        <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-50 border-slate-200 text-slate-500">Por confirmar</span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <div class="overflow-x-auto -mx-2 px-2">
+                        <table class="w-full min-w-[600px] text-left text-xs divide-y divide-slate-100">
                         <thead class="bg-[#F8FAFC] text-finora-subtle font-bold uppercase">
                             <tr>
                                 <th class="py-2.5 px-3">Cuota</th>
@@ -381,6 +447,7 @@
                         </tbody>
                     </table>
                 </div>
+                @endif
             </div>
         @endif
 
