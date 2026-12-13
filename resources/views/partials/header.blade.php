@@ -377,13 +377,21 @@
                 }
             }
 
+            function scrollToSection(targetEl) {
+                const headerEl = document.getElementById('mainHeader');
+                const offset = (headerEl ? headerEl.offsetHeight : 76) + 12;
+                const top = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - offset);
+                window.scrollTo({ top, behavior: 'smooth' });
+            }
+
             // Navegación suave garantizada para anclas internas (#ofertas, #contacto, #inicio, etc.)
             document.querySelectorAll('[data-nav-target], a[href^="#"]').forEach(link => {
                 link.addEventListener('click', (e) => {
                     const target = link.getAttribute('data-nav-target');
                     const href = link.getAttribute('href');
+                    const wasDrawerOpen = Boolean(mobileMenuDrawer && mobileMenuDrawer.classList.contains('is-open'));
 
-                    if (mobileMenuDrawer && mobileMenuDrawer.classList.contains('is-open')) {
+                    if (wasDrawerOpen) {
                         setMobileMenuState(false);
                     }
 
@@ -395,7 +403,11 @@
                         if (targetEl) {
                             e.preventDefault();
                             setActiveNav(hashTarget);
-                            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            if (wasDrawerOpen) {
+                                setTimeout(() => scrollToSection(targetEl), 80);
+                            } else {
+                                scrollToSection(targetEl);
+                            }
                             if (window.history && window.history.pushState) {
                                 window.history.pushState(null, '', '#' + hashTarget);
                             }
@@ -418,7 +430,7 @@
                         setActiveNav(hashId);
                         requestAnimationFrame(() => {
                             setTimeout(() => {
-                                targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                scrollToSection(targetEl);
                             }, 120);
                         });
                     }
