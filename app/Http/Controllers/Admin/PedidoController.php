@@ -16,7 +16,7 @@ class PedidoController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Pedido::with(['cliente', 'registradoPor', 'detalles.producto']);
+        $query = Pedido::with(['cliente', 'registradoPor', 'detalles.producto', 'venta']);
 
         if ($request->filled('estado')) {
             $query->where('estado', $request->input('estado'));
