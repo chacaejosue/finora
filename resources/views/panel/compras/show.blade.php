@@ -51,83 +51,148 @@
             </div>
         @endif
 
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-                <div class="flex items-center gap-3">
-                    <h1 class="font-heading text-2xl font-extrabold text-finora-navy">
-                        Orden de Compra #{{ $compra->id }}
-                    </h1>
-                    @php
-                        $badgeStyle = match($compra->estado) {
-                            'RECIBIDA' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
-                            'EN_CAMINO' => 'bg-cyan-50 border-cyan-200 text-cyan-800',
-                            'SOLICITADA' => 'bg-blue-50 border-blue-200 text-blue-800',
-                            'CANCELADA' => 'bg-red-50 border-red-200 text-red-700',
-                            default => 'bg-slate-100 border-slate-200 text-slate-600',
-                        };
-                    @endphp
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $badgeStyle }}">
-                        {{ \App\Support\EstadoLabel::format($compra->estado) }}
-                    </span>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $compra->forma_pago === 'CREDITO' ? 'bg-purple-50 border-purple-200 text-purple-800' : 'bg-blue-50 border-blue-200 text-blue-800' }}">
-                        {{ $compra->forma_pago === 'CREDITO' ? 'Crédito Proveedor' : 'Al Contado (' . ($compra->metodo_pago ?: 'Efectivo') . ')' }}
-                    </span>
-                    @if ($compra->estaPendientePago())
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-amber-50 border-amber-200 text-amber-800">
-                            Pendiente de pago{{ $compra->fecha_vencimiento_pago ? ' · vence ' . $compra->fecha_vencimiento_pago->format('d/m/Y') : '' }}
-                        </span>
-                    @elseif ($compra->forma_pago === 'CREDITO' && $compra->pagada_en)
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800">
-                            Pagada el {{ $compra->pagada_en->format('d/m/Y') }}{{ $compra->metodo_pago_cancelacion ? ' (' . $compra->metodo_pago_cancelacion . ')' : '' }}
-                        </span>
-                    @endif
-                </div>
-                <p class="text-xs text-finora-subtle mt-1">
-                    Proveedor: <strong class="text-finora-navy">{{ $compra->proveedor->nombre }}</strong> &bull; Solicitada el {{ $compra->fecha_solicitud ? $compra->fecha_solicitud->format('d/m/Y H:i') : '-' }}
-                </p>
-            </div>
+        @php
+            $esCredito = $compra->forma_pago === 'CREDITO';
+            $pasosCompra = [
+                ['key' => 'BORRADOR', 'label' => 'Borrador', 'icon' => 'edit_note'],
+                ['key' => 'SOLICITADA', 'label' => 'Pedido hecho', 'icon' => 'shopping_bag'],
+                ['key' => 'EN_CAMINO', 'label' => 'En camino', 'icon' => 'local_shipping'],
+                ['key' => 'RECIBIDA', 'label' => 'Recibida', 'icon' => 'inventory_2'],
+            ];
+            if ($esCredito) {
+                $pasosCompra[] = ['key' => 'PAGADA', 'label' => 'Pagada', 'icon' => 'paid'];
+            }
+            $indiceActual = match($compra->estado) {
+                'BORRADOR' => 0,
+                'SOLICITADA' => 1,
+                'EN_CAMINO' => 2,
+                'RECIBIDA' => $esCredito && $compra->pagada_en ? 4 : 3,
+                default => -1,
+            };
+        @endphp
 
-            @if ($compra->estado !== 'RECIBIDA' && $compra->estado !== 'CANCELADA')
-                <div class="flex flex-wrap items-center gap-2">
-                    @if ($compra->estado === 'BORRADOR')
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="font-heading text-2xl font-extrabold text-finora-navy">
+                            Orden de Compra #{{ $compra->id }}
+                        </h1>
+                        @php
+                            $badgeStyle = match($compra->estado) {
+                                'RECIBIDA' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                                'EN_CAMINO' => 'bg-cyan-50 border-cyan-200 text-cyan-800',
+                                'SOLICITADA' => 'bg-blue-50 border-blue-200 text-blue-800',
+                                'CANCELADA' => 'bg-red-50 border-red-200 text-red-700',
+                                default => 'bg-slate-100 border-slate-200 text-slate-600',
+                            };
+                        @endphp
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $badgeStyle }}">
+                            {{ \App\Support\EstadoLabel::format($compra->estado) }}
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $esCredito ? 'bg-purple-50 border-purple-200 text-purple-800' : 'bg-blue-50 border-blue-200 text-blue-800' }}">
+                            {{ $esCredito ? 'Crédito Proveedor (21 días)' : 'Al Contado (' . ($compra->metodo_pago ?: 'Efectivo') . ')' }}
+                        </span>
+                        @if ($compra->estaPendientePago())
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-amber-50 border-amber-200 text-amber-800">
+                                Pendiente de pago{{ $compra->fecha_vencimiento_pago ? ' · vence ' . $compra->fecha_vencimiento_pago->format('d/m/Y') : '' }}
+                            </span>
+                        @elseif ($esCredito && $compra->pagada_en)
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800">
+                                Pagada el {{ $compra->pagada_en->format('d/m/Y') }}{{ $compra->metodo_pago_cancelacion ? ' (' . $compra->metodo_pago_cancelacion . ')' : '' }}
+                            </span>
+                        @endif
+                    </div>
+                    <p class="text-xs text-finora-subtle mt-1">
+                        Proveedor: <strong class="text-finora-navy">{{ $compra->proveedor->nombre }}</strong> &bull; Solicitada el {{ $compra->fecha_solicitud ? $compra->fecha_solicitud->format('d/m/Y H:i') : '-' }}
+                    </p>
+                </div>
+
+                @if ($compra->estado === 'BORRADOR')
+                    <div class="flex flex-col items-start md:items-end gap-2">
                         <form action="{{ route('panel.compras.estado', $compra) }}" method="POST">
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="estado" value="SOLICITADA">
-                            <button type="submit" class="px-4 py-2 bg-cyan-50 border border-cyan-200 hover:bg-cyan-100 text-[#008da2] text-xs font-bold rounded-full transition-colors cursor-pointer">
-                                Marcar Solicitada
+                            <button type="submit" class="px-5 py-2.5 bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold rounded-full transition-colors inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+                                <span class="material-symbols-outlined text-sm">shopping_bag</span>
+                                Ya hice el pedido
                             </button>
                         </form>
-                    @endif
-
-                    @if ($compra->estado === 'SOLICITADA')
+                        <div class="flex items-center gap-3 text-[11px] font-semibold">
+                            <button type="button" id="btnOpenRecepcionModal" class="text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer">
+                                ¿Ya llegó? Confirmar recepción
+                            </button>
+                            <span class="text-slate-300">·</span>
+                            <button type="button" id="btnOpenCancelarModal" class="text-slate-400 hover:text-rose-600 cursor-pointer">
+                                Cancelar orden
+                            </button>
+                        </div>
+                    </div>
+                @elseif ($compra->estado === 'SOLICITADA')
+                    <div class="flex flex-col items-start md:items-end gap-2">
                         <form action="{{ route('panel.compras.estado', $compra) }}" method="POST">
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="estado" value="EN_CAMINO">
-                            <button type="submit" class="px-4 py-2 bg-cyan-50 border border-cyan-200 hover:bg-cyan-100 text-[#008da2] text-xs font-bold rounded-full transition-colors cursor-pointer">
-                                Marcar En Camino
+                            <button type="submit" class="px-5 py-2.5 bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold rounded-full transition-colors inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+                                <span class="material-symbols-outlined text-sm">local_shipping</span>
+                                Marcar en camino
                             </button>
                         </form>
-                    @endif
-
-                    @if (in_array($compra->estado, ['BORRADOR', 'SOLICITADA', 'EN_CAMINO']))
-                        <button type="button" id="btnOpenRecepcionModal" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-full transition-colors inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
-                            <span class="material-symbols-outlined text-sm">inventory</span>
-                            Confirmar Recepción
+                        <div class="flex items-center gap-3 text-[11px] font-semibold">
+                            <button type="button" id="btnOpenRecepcionModal" class="text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer">
+                                ¿Ya llegó? Confirmar recepción
+                            </button>
+                            <span class="text-slate-300">·</span>
+                            <button type="button" id="btnOpenCancelarModal" class="text-slate-400 hover:text-rose-600 cursor-pointer">
+                                Cancelar orden
+                            </button>
+                        </div>
+                    </div>
+                @elseif ($compra->estado === 'EN_CAMINO')
+                    <div class="flex flex-col items-start md:items-end gap-2">
+                        <button type="button" id="btnOpenRecepcionModal" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-full transition-colors inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+                            <span class="material-symbols-outlined text-sm">inventory_2</span>
+                            Confirmar recepción
                         </button>
-
-                        <button type="button" id="btnOpenCancelarModal" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-bold rounded-full transition-colors cursor-pointer">
-                            Cancelar
+                        <button type="button" id="btnOpenCancelarModal" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 cursor-pointer">
+                            Cancelar orden
                         </button>
-                    @endif
-                </div>
-            @elseif ($compra->estaPendientePago())
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" id="btnOpenPagarProveedorModal" class="px-4 py-2 bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold rounded-full transition-colors inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
-                        <span class="material-symbols-outlined text-sm">payments</span>
-                        Registrar Pago
-                    </button>
+                    </div>
+                @elseif ($compra->estaPendientePago())
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btnOpenPagarProveedorModal" class="px-5 py-2.5 bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold rounded-full transition-colors inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+                            <span class="material-symbols-outlined text-sm">payments</span>
+                            Registrar pago
+                        </button>
+                    </div>
+                @endif
+            </div>
+
+            @if ($compra->estado !== 'CANCELADA')
+                <div class="pt-4 border-t border-slate-100 overflow-x-auto">
+                    <ol class="flex items-center justify-between gap-2 min-w-[460px]">
+                        @foreach ($pasosCompra as $i => $paso)
+                            @php
+                                $completado = $i < $indiceActual || ($compra->estado === 'RECIBIDA' && !$compra->estaPendientePago() && $i === $indiceActual);
+                                $activo = $i === $indiceActual && !$completado;
+                            @endphp
+                            <li class="flex-1 flex items-center gap-2 {{ $loop->last ? 'flex-none' : '' }}">
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-[15px] transition-colors {{ $completado ? 'bg-emerald-500 text-white' : ($activo ? 'bg-[#008da2] text-white ring-4 ring-cyan-100' : 'bg-slate-100 text-slate-400') }}">
+                                        <span class="material-symbols-outlined text-[15px]">{{ $completado ? 'check' : $paso['icon'] }}</span>
+                                    </span>
+                                    <span class="text-xs font-bold whitespace-nowrap {{ $activo ? 'text-[#008da2]' : ($completado ? 'text-emerald-700' : 'text-slate-400') }}">
+                                        {{ $paso['label'] }}
+                                    </span>
+                                </div>
+                                @if (! $loop->last)
+                                    <span class="h-0.5 flex-1 rounded-full {{ $i < $indiceActual ? 'bg-emerald-400' : 'bg-slate-200' }}"></span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ol>
                 </div>
             @endif
         </div>
