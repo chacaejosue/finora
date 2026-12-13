@@ -113,13 +113,15 @@
                                     </div>
                                 </div>
 
-                                <form action="{{ route('panel.clientes.toggle', $cli) }}" method="POST" class="shrink-0">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors {{ $cli->activo ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100' : 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100' }}">
-                                        {{ $cli->activo ? 'Activo' : 'Inactivo' }}
-                                    </button>
-                                </form>
+                                <button type="button"
+                                        onclick="abrirModalEstadoCliente(this)"
+                                        data-action="{{ route('panel.clientes.toggle', $cli) }}"
+                                        data-activo="{{ $cli->activo ? '1' : '0' }}"
+                                        data-nombre="{{ $cli->persona->nombre }} {{ $cli->persona->apellido }}"
+                                        class="shrink-0 cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors {{ $cli->activo ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100' : 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100' }}"
+                                        title="{{ $cli->activo ? 'Desactivar cliente' : 'Activar cliente' }}">
+                                    {{ $cli->activo ? 'Activo' : 'Inactivo' }}
+                                </button>
                             </div>
 
                             <div class="space-y-1 text-xs text-slate-500">
@@ -181,13 +183,15 @@
                                     <td class="py-3 px-4 text-slate-600">{{ $cli->persona->email ?? 'Sin correo' }}</td>
                                     <td class="py-3 px-4 text-slate-600">{{ $cli->persona->direccion ?? 'Sin dirección' }}</td>
                                     <td class="py-3 px-4 text-center">
-                                        <form action="{{ route('panel.clientes.toggle', $cli) }}" method="POST" class="inline">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors {{ $cli->activo ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100' : 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100' }}">
-                                                {{ $cli->activo ? 'Activo' : 'Inactivo' }}
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                                onclick="abrirModalEstadoCliente(this)"
+                                                data-action="{{ route('panel.clientes.toggle', $cli) }}"
+                                                data-activo="{{ $cli->activo ? '1' : '0' }}"
+                                                data-nombre="{{ $cli->persona->nombre }} {{ $cli->persona->apellido }}"
+                                                class="cursor-pointer px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors {{ $cli->activo ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100' : 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100' }}"
+                                                title="{{ $cli->activo ? 'Desactivar cliente' : 'Activar cliente' }}">
+                                            {{ $cli->activo ? 'Activo' : 'Inactivo' }}
+                                        </button>
                                     </td>
                                     <td class="py-3 px-4 text-right">
                                         <div class="inline-flex items-center gap-1">
@@ -215,5 +219,99 @@
     </main>
 
     @include('partials.panel-footer')
+
+    <!-- Modal Confirmar Activar / Desactivar Cliente -->
+    <div id="modalEstadoCliente" data-finora-modal-portal class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="estadoClienteTitulo">
+        <div class="modal-card bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5 transform scale-95 opacity-0 transition-all duration-200">
+            <div class="flex items-start gap-3.5">
+                <div id="estadoClienteIconWrap" class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[22px]">person</span>
+                </div>
+                <div class="space-y-1 flex-1 min-w-0">
+                    <h3 id="estadoClienteTitulo" class="font-heading text-base font-extrabold text-[#0e1b2e]">¿Desactivar cliente?</h3>
+                    <p id="estadoClienteMensaje" class="text-xs text-slate-500 leading-relaxed"></p>
+                </div>
+                <button type="button" onclick="cerrarModalEstadoCliente()" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer" aria-label="Cerrar">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+            </div>
+
+            <form id="formEstadoCliente" method="POST" class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                @csrf
+                @method('PATCH')
+                <button type="button" onclick="cerrarModalEstadoCliente()" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                    Cancelar
+                </button>
+                <button id="estadoClienteSubmit" type="submit" class="px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-rose-600 hover:bg-rose-700">
+                    Sí, desactivar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalEstadoCliente(btn) {
+            const modal = document.getElementById('modalEstadoCliente');
+            const card = modal?.querySelector('.modal-card');
+            const form = document.getElementById('formEstadoCliente');
+            const titulo = document.getElementById('estadoClienteTitulo');
+            const msg = document.getElementById('estadoClienteMensaje');
+            const iconWrap = document.getElementById('estadoClienteIconWrap');
+            const submitBtn = document.getElementById('estadoClienteSubmit');
+            if (!modal || !card || !form || !msg) return;
+
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+
+            const estaActivo = btn.dataset.activo !== '0';
+            const nombre = btn.dataset.nombre || 'este cliente';
+            form.action = btn.dataset.action;
+
+            if (estaActivo) {
+                if (titulo) titulo.textContent = '¿Desactivar cliente?';
+                msg.textContent = `Vas a desactivar a "${nombre}". Se conservará su historial de pedidos, ventas y pagos.`;
+                if (iconWrap) iconWrap.className = 'w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0';
+                if (submitBtn) {
+                    submitBtn.textContent = 'Sí, desactivar';
+                    submitBtn.className = 'px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-rose-600 hover:bg-rose-700';
+                }
+            } else {
+                if (titulo) titulo.textContent = '¿Activar cliente?';
+                msg.textContent = `Vas a reactivar a "${nombre}". Volverá a estar disponible para nuevas ventas y pedidos.`;
+                if (iconWrap) iconWrap.className = 'w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0';
+                if (submitBtn) {
+                    submitBtn.textContent = 'Sí, activar';
+                    submitBtn.className = 'px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-emerald-600 hover:bg-emerald-700';
+                }
+            }
+
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            });
+        }
+
+        function cerrarModalEstadoCliente() {
+            const modal = document.getElementById('modalEstadoCliente');
+            const card = modal?.querySelector('.modal-card');
+            if (!modal || !card) return;
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        document.getElementById('modalEstadoCliente')?.addEventListener('click', (e) => {
+            if (e.target.id === 'modalEstadoCliente') cerrarModalEstadoCliente();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') cerrarModalEstadoCliente();
+        });
+    </script>
 </body>
 </html>
