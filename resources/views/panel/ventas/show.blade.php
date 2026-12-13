@@ -201,6 +201,25 @@
             </div>
         </div>
 
+        @if ($venta->estado === 'CONFIRMADA' && $venta->pedido && ! in_array($venta->pedido->estado, ['COMPLETADO', 'CANCELADO']))
+            <div class="rounded-2xl border border-finora-royal-border bg-finora-royal-light/70 p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-finora-royal text-white flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">local_shipping</span>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-extrabold text-finora-royal-deep">Siguiente paso: registrar entrega del Pedido #{{ $venta->pedido->id }}</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Venta confirmada. El aviso de pedido pendiente desaparecerá al completar la entrega.</p>
+                    </div>
+                </div>
+                <a href="{{ route('panel.pedidos.show', $venta->pedido) }}"
+                   class="shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold shadow-xs transition-colors">
+                    <span>Ir a entregar Pedido #{{ $venta->pedido->id }}</span>
+                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </a>
+            </div>
+        @endif
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
             {{-- Detalle de Productos --}}
             <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
