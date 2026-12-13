@@ -195,9 +195,7 @@
                                         @if ($reservadoPedido > 0)
                                             <span class="mt-1 inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold {{ $cubrePedido ? 'text-finora-royal-dark dark:text-sky-300' : 'text-amber-700 dark:text-amber-300' }}">
                                                 <span>Reservado para este pedido: {{ $reservadoPedido }}</span>
-                                                @if ($disponibleLibre > 0)
-                                                    <span class="text-emerald-700 dark:text-emerald-300">&bull; Libre adicional: {{ $disponibleLibre }}</span>
-                                                @endif
+                                                <span class="{{ $disponibleLibre > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400 dark:text-slate-500' }}">&bull; Libre adicional: {{ $disponibleLibre }}</span>
                                             </span>
                                         @else
                                             <span class="mt-1 block text-xs font-semibold {{ $cubrePedido ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300' }}">Stock disponible: {{ $disponibleLibre }}</span>
