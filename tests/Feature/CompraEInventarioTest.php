@@ -186,4 +186,67 @@ class CompraEInventarioTest extends TestCase
         $this->assertEquals(50.00, (float) $asientoSalida->total_haber);
         $this->assertStringContainsString('Salida / Merma', $asientoSalida->glosa);
     }
+
+    public function test_pago_de_compra_a_credito_genera_egreso_y_asiento_egr_automatico(): void
+    {
+        $this->seed(\Database\Seeders\ContabilidadBoliviaSeeder::class);
+
+        $compra = Compra::create([
+            'proveedor_id' => $this->proveedor->id,
+            'registrado_por_usuario_id' => $this->consultor->id,
+            'fecha_solicitud' => now(),
+            'forma_pago' => 'CREDITO',
+            'estado' => 'BORRADOR',
+        ]);
+
+        $compra->detalles()->create([
+            'producto_id' => $this->producto->id,
+            'cantidad' => 2,
+            'costo_unitario' => 100.00,
+        ]);
+
+        // Recibir compra a crédito -> fija vencimiento a 21 días y queda pendiente de pago
+        $this->actingAs($this->consultor)->patch(route('panel.compras.estado', $compra), [
+            'estado' => 'RECIBIDA',
+        ])->assertRedirect();
+
+        $compra->refresh();
+        $this->assertTrue($compra->estaPendientePago());
+        $this->assertSame(
+            now('America/La_Paz')->addDays(21)->toDateString(),
+            $compra->fecha_vencimiento_pago->toDateString()
+        );
+
+        // Registrar sesión de caja abierta para verificar egreso automático
+        \App\Models\SesionCaja::create([
+            'usuario_apertura_id' => $this->consultor->id,
+            'fecha_apertura' => now(),
+            'monto_apertura' => 500.00,
+            'estado' => 'ABIERTA',
+        ]);
+
+        // Registrar pago único al proveedor por transferencia
+        $this->actingAs($this->consultor)->patch(route('panel.compras.pagar', $compra), [
+            'metodo_pago' => 'TRANSFERENCIA',
+        ])->assertRedirect();
+
+        $compra->refresh();
+        $this->assertFalse($compra->estaPendientePago());
+        $this->assertNotNull($compra->pagada_en);
+        $this->assertSame('TRANSFERENCIA', $compra->metodo_pago_cancelacion);
+
+        $asientoPago = \App\Models\Asiento::latest('id')->firstOrFail();
+        $this->assertSame('EGR', $asientoPago->tipo_comprobante->codigo);
+        $this->assertEquals(200.00, (float) $asientoPago->total_debe);
+        $this->assertEquals(200.00, (float) $asientoPago->total_haber);
+
+        $this->assertDatabaseHas('movimientos_caja', [
+            'tipo' => 'EGRESO',
+            'origen' => 'PAGO_PROVEEDOR',
+            'metodo' => 'TRANSFERENCIA',
+            'monto' => 200.00,
+            'referencia_type' => Compra::class,
+            'referencia_id' => $compra->id,
+        ]);
+    }
 }

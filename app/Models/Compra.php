@@ -16,6 +16,9 @@ class Compra extends Model
         'registrado_por_usuario_id',
         'fecha_solicitud',
         'fecha_recepcion',
+        'fecha_vencimiento_pago',
+        'pagada_en',
+        'metodo_pago_cancelacion',
         'forma_pago',
         'metodo_pago',
         'estado',
@@ -27,6 +30,8 @@ class Compra extends Model
         return [
             'fecha_solicitud' => 'datetime',
             'fecha_recepcion' => 'datetime',
+            'fecha_vencimiento_pago' => 'date',
+            'pagada_en' => 'datetime',
         ];
     }
 
@@ -53,5 +58,12 @@ class Compra extends Model
     public function getTotalAttribute(): float
     {
         return (float) $this->detalles->sum(fn ($d) => $d->cantidad * $d->costo_unitario);
+    }
+
+    public function estaPendientePago(): bool
+    {
+        return $this->forma_pago === 'CREDITO'
+            && $this->estado === 'RECIBIDA'
+            && $this->pagada_en === null;
     }
 }

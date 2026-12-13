@@ -636,6 +636,79 @@ class ContabilidadService
     }
 
     /**
+     * Contabiliza la cancelación de una compra a crédito con proveedor (pago único).
+     * Debe: 2.1.1.01.01 Cuentas por Pagar Proveedores
+     * Haber: 1.1.1.01.01 Caja Moneda Nacional o 1.1.1.02.01 Bancos Moneda Nacional
+     */
+    public function contabilizarPagoProveedor(Compra $compra, string $metodoPago, ?int $usuarioId = null): ?Asiento
+    {
+        if ($compra->forma_pago !== 'CREDITO' || $compra->estado !== 'RECIBIDA') {
+            return null;
+        }
+
+        $total = round((float) $compra->total, 2);
+        if ($total <= 0) {
+            return null;
+        }
+
+        $metodoNormalizado = strtoupper(trim($metodoPago ?: 'EFECTIVO'));
+        $codigoCuentaOrigen = $metodoNormalizado === 'EFECTIVO' ? '1.1.1.01.01' : '1.1.1.02.01';
+        $cuentaPasivo = CuentaContable::where('codigo', '2.1.1.01.01')->first();
+        $cuentaOrigen = CuentaContable::where('codigo', $codigoCuentaOrigen)->first();
+
+        if (! $cuentaPasivo || ! $cuentaOrigen) {
+            return null;
+        }
+
+        $fecha = $compra->pagada_en ? Carbon::parse($compra->pagada_en)->toDateString() : now('America/La_Paz')->toDateString();
+        $this->validarPeriodoAbierto($fecha);
+
+        $proveedorNombre = $compra->proveedor?->nombre ?? 'Proveedor';
+        $glosa = sprintf(
+            'Pago Compra a Crédito #%d - Proveedor: %s - Método: %s - Monto Bs %s',
+            $compra->id,
+            $proveedorNombre,
+            $metodoNormalizado,
+            number_format($total, 2, ',', '.')
+        );
+
+        return DB::transaction(function () use ($compra, $fecha, $glosa, $total, $cuentaPasivo, $cuentaOrigen, $usuarioId) {
+            $numero = $this->generarNumeroComprobante('EGR', $fecha);
+
+            $asiento = Asiento::create([
+                'tipo_comprobante' => 'EGR',
+                'numero' => $numero,
+                'fecha' => $fecha,
+                'glosa' => $glosa,
+                'estado' => 'APROBADO',
+                'total_debe' => $total,
+                'total_haber' => $total,
+                'contabilizable_type' => Compra::class,
+                'contabilizable_id' => $compra->id,
+                'usuario_id' => $usuarioId ?? auth()->id(),
+            ]);
+
+            DetalleAsiento::create([
+                'asiento_id' => $asiento->id,
+                'cuenta_contable_id' => $cuentaPasivo->id,
+                'glosa_detalle' => "Cancelación deuda Compra #{$compra->id}",
+                'debe' => $total,
+                'haber' => 0,
+            ]);
+
+            DetalleAsiento::create([
+                'asiento_id' => $asiento->id,
+                'cuenta_contable_id' => $cuentaOrigen->id,
+                'glosa_detalle' => "Salida de fondos pago proveedor Compra #{$compra->id}",
+                'debe' => 0,
+                'haber' => $total,
+            ]);
+
+            return $asiento;
+        });
+    }
+
+    /**
      * Contabiliza un ajuste manual de inventario (Merma / Sobrante).
      */
     public function contabilizarAjusteInventario(MovimientoInventario $movimiento): ?Asiento
