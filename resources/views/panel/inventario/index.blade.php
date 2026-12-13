@@ -115,7 +115,7 @@
         </form>
 
         @if (request()->boolean('stock_critico'))
-            <div class="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-xs">
+            <div class="animate-fade-in-down mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-xs">
                 <div class="flex items-center gap-2 text-amber-900 font-semibold">
                     <span class="material-symbols-outlined text-[16px] text-amber-600">warning</span>
                     <span>Mostrando solo productos con <strong>stock crítico (&le; 3 unidades)</strong>.</span>

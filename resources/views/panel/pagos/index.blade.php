@@ -60,7 +60,7 @@
         </div>
 
         @if ($clientesDeudores->count() > 0)
-            <div class="bg-white border border-slate-100 rounded-3xl p-5 sm:p-6 shadow-soft space-y-4">
+            <div class="animate-fade-in-up bg-white border border-slate-100 rounded-3xl p-5 sm:p-6 shadow-soft space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h3 class="font-heading font-bold text-sm text-[#0e1b2e]">Cuentas por Cobrar</h3>
                     <span class="text-xs font-extrabold text-rose-600 whitespace-nowrap">
@@ -108,7 +108,7 @@
         @endif
 
         @if (isset($cuotasPendientes) && $cuotasPendientes->isNotEmpty())
-            <div class="bg-white border border-slate-100 rounded-3xl p-5 sm:p-6 shadow-soft space-y-4">
+            <div class="animate-fade-in-up delay-75 bg-white border border-slate-100 rounded-3xl p-5 sm:p-6 shadow-soft space-y-4">
                 <h3 class="font-heading font-bold text-sm text-[#0e1b2e]">Próximas Cuotas y Vencidas</h3>
                 <div class="overflow-x-auto -mx-2 px-2">
                     <table class="w-full min-w-[520px] text-left text-xs divide-y divide-slate-100">
