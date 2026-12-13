@@ -342,11 +342,7 @@ class VentaController extends Controller
             if ($venta->forma_pago === 'CREDITO') {
                 if ($venta->cuotas()->doesntExist()) {
                     $numeroCuotas = max(1, (int) ($venta->numero_cuotas ?: 1));
-                    $diasIntervalo = match ($venta->frecuencia_cuotas) {
-                        'SEMANAL' => 7,
-                        'QUINCENAL' => 15,
-                        default => 30,
-                    };
+                    $frecuencia = $venta->frecuencia_cuotas ?: 'MENSUAL';
                     $montoFinanciado = (float) $venta->total;
                     $montoBase = round($montoFinanciado / $numeroCuotas, 2);
                     $totalCuotas = 0;
@@ -357,11 +353,17 @@ class VentaController extends Controller
                             : $montoBase;
                         $totalCuotas += $montoCuota;
 
+                        $fechaVencimiento = match ($frecuencia) {
+                            'SEMANAL' => now()->addDays(7 * $numero),
+                            'QUINCENAL' => now()->addDays(15 * $numero),
+                            default => now()->addMonthsNoOverflow($numero),
+                        };
+
                         $venta->cuotas()->create([
                             'numero' => $numero,
                             'monto' => $montoCuota,
                             'monto_pagado' => 0,
-                            'fecha_vencimiento' => now()->addDays($diasIntervalo * $numero),
+                            'fecha_vencimiento' => $fechaVencimiento,
                             'estado' => 'PENDIENTE',
                         ]);
                     }
