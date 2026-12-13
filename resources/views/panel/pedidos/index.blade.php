@@ -103,13 +103,16 @@
                         $badgeStyle = match($ped->estado) {
                             'COMPLETADO' => 'bg-emerald-50 border-emerald-200 text-emerald-700',
                             'LISTO_ENTREGA' => 'bg-cyan-50 border-cyan-200 text-[#008da2]',
-                            'RESERVADO' => 'bg-blue-50 border-blue-200 text-blue-700',
+                            'RESERVADO' => 'bg-finora-royal-light border-finora-royal-border text-finora-royal-dark',
                             'PENDIENTE_ABASTECIMIENTO' => 'bg-amber-50 border-amber-200 text-amber-700',
                             'CANCELADO' => 'bg-rose-50 border-rose-200 text-rose-700',
                             default => 'bg-slate-100 border-slate-200 text-slate-600',
                         };
                         $totalItems = $ped->detalles->sum('cantidad');
                         $totalReservado = $ped->detalles->sum('cantidad_reservada');
+                        $primerDetalle = $ped->detalles->first();
+                        $productosExtra = max(0, $ped->detalles->count() - 1);
+                        $resumenProductos = $ped->detalles->map(fn ($d) => "{$d->cantidad}× " . ($d->producto?->nombre ?? 'Producto'))->implode(', ');
                     @endphp
                     <article class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4">
                         <div class="space-y-2.5">
@@ -125,6 +128,14 @@
                                 <h2 class="font-heading font-extrabold text-sm text-[#0e1b2e]">
                                     {{ $ped->cliente->persona->nombre }} {{ $ped->cliente->persona->apellido }}
                                 </h2>
+                                @if ($primerDetalle)
+                                    <p class="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-slate-500 min-w-0" title="{{ $resumenProductos }}">
+                                        <span class="truncate">{{ $primerDetalle->cantidad }}× {{ $primerDetalle->producto?->nombre ?? 'Producto' }}</span>
+                                        @if ($productosExtra > 0)
+                                            <span class="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">+{{ $productosExtra }} más</span>
+                                        @endif
+                                    </p>
+                                @endif
                                 <p class="text-[11px] text-slate-400 mt-0.5">
                                     {{ $ped->fecha ? $ped->fecha->format('d/m/Y H:i') : '-' }}
                                     &middot;
@@ -164,19 +175,32 @@
                                     $badgeStyle = match($ped->estado) {
                                         'COMPLETADO' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
                                         'LISTO_ENTREGA' => 'bg-cyan-50 border-cyan-200 text-cyan-800',
-                                        'RESERVADO' => 'bg-blue-50 border-blue-200 text-blue-800',
+                                        'RESERVADO' => 'bg-finora-royal-light border-finora-royal-border text-finora-royal-dark',
                                         'PENDIENTE_ABASTECIMIENTO' => 'bg-amber-50 border-amber-200 text-amber-800',
                                         'CANCELADO' => 'bg-red-50 border-red-200 text-red-700',
                                         default => 'bg-slate-100 border-slate-200 text-slate-600',
                                     };
                                     $totalItems = $ped->detalles->sum('cantidad');
                                     $totalReservado = $ped->detalles->sum('cantidad_reservada');
+                                    $primerDetalle = $ped->detalles->first();
+                                    $productosExtra = max(0, $ped->detalles->count() - 1);
+                                    $resumenProductos = $ped->detalles->map(fn ($d) => "{$d->cantidad}× " . ($d->producto?->nombre ?? 'Producto'))->implode(', ');
                                 @endphp
                                 <tr class="hover:bg-slate-50/80 transition-colors">
                                     <td class="py-3 px-4 font-bold text-sm text-finora-navy">
                                         <a href="{{ route('panel.pedidos.show', $ped) }}" class="hover:text-finora-blue">#{{ $ped->id }}</a>
                                     </td>
-                                    <td class="py-3 px-4 font-bold">{{ $ped->cliente->persona->nombre }} {{ $ped->cliente->persona->apellido }}</td>
+                                    <td class="py-3 px-4">
+                                        <span class="block font-bold">{{ $ped->cliente->persona->nombre }} {{ $ped->cliente->persona->apellido }}</span>
+                                        @if ($primerDetalle)
+                                            <span class="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-500 max-w-[260px]" title="{{ $resumenProductos }}">
+                                                <span class="truncate">{{ $primerDetalle->cantidad }}× {{ $primerDetalle->producto?->nombre ?? 'Producto' }}</span>
+                                                @if ($productosExtra > 0)
+                                                    <span class="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">+{{ $productosExtra }} más</span>
+                                                @endif
+                                            </span>
+                                        @endif
+                                    </td>
                                     <td class="py-3 px-4 text-slate-600">{{ $ped->fecha ? $ped->fecha->format('d/m/Y H:i') : '-' }}</td>
                                     <td class="py-3 px-4 text-center">
                                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }} dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100">
