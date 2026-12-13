@@ -101,12 +101,20 @@
                 @foreach ($pedidos as $ped)
                     @php
                         $badgeStyle = match($ped->estado) {
-                            'COMPLETADO' => 'bg-emerald-50 border-emerald-200 text-emerald-700',
-                            'LISTO_ENTREGA' => 'bg-cyan-50 border-cyan-200 text-[#008da2]',
+                            'COMPLETADO' => 'bg-emerald-100 border-emerald-300 text-emerald-800',
+                            'LISTO_ENTREGA' => 'bg-cyan-100 border-cyan-300 text-[#007c91]',
                             'RESERVADO' => 'bg-finora-royal-light border-finora-royal-border text-finora-royal-dark',
-                            'PENDIENTE_ABASTECIMIENTO' => 'bg-amber-50 border-amber-200 text-amber-700',
-                            'CANCELADO' => 'bg-rose-50 border-rose-200 text-rose-700',
-                            default => 'bg-slate-100 border-slate-200 text-slate-600',
+                            'PENDIENTE_ABASTECIMIENTO' => 'bg-amber-100 border-amber-300 text-amber-900',
+                            'CANCELADO' => 'bg-rose-100 border-rose-300 text-rose-800',
+                            default => 'bg-finora-royal-light/70 border-finora-royal-border text-finora-royal-deep',
+                        };
+                        $cardAccent = match($ped->estado) {
+                            'COMPLETADO' => 'border-l-4 border-l-emerald-500 bg-emerald-50/20',
+                            'LISTO_ENTREGA' => 'border-l-4 border-l-[#008da2] bg-cyan-50/15',
+                            'RESERVADO' => 'border-l-4 border-l-finora-royal bg-white',
+                            'PENDIENTE_ABASTECIMIENTO' => 'border-l-4 border-l-amber-500 bg-amber-50/20',
+                            'CANCELADO' => 'border-l-4 border-l-rose-400 bg-rose-50/15 opacity-75',
+                            default => 'border-l-4 border-l-slate-300 bg-white',
                         };
                         $totalItems = $ped->detalles->sum('cantidad');
                         $totalReservado = $ped->detalles->sum('cantidad_reservada');
@@ -114,7 +122,7 @@
                         $productosExtra = max(0, $ped->detalles->count() - 1);
                         $resumenProductos = $ped->detalles->map(fn ($d) => "{$d->cantidad}× " . ($d->producto?->nombre ?? 'Producto'))->implode(', ');
                     @endphp
-                    <article class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <article class="rounded-3xl border border-slate-100 {{ $cardAccent }} p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <a href="{{ route('panel.pedidos.show', $ped) }}" class="font-mono text-xs font-extrabold text-[#008da2] hover:underline">
@@ -139,7 +147,13 @@
                                 <p class="text-[11px] text-slate-400 mt-0.5">
                                     {{ $ped->fecha ? $ped->fecha->format('d/m/Y H:i') : '-' }}
                                     &middot;
-                                    Reserva: {{ $totalReservado }}/{{ $totalItems }}
+                                    @if ($ped->estado === 'COMPLETADO')
+                                        <span class="font-semibold text-emerald-700">Entregado</span>
+                                    @elseif ($ped->estado === 'CANCELADO')
+                                        <span class="font-semibold text-rose-600">Cancelado</span>
+                                    @else
+                                        Reserva: {{ $totalReservado }}/{{ $totalItems }}
+                                    @endif
                                 </p>
                             </div>
                         </div>
