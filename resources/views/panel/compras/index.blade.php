@@ -98,30 +98,43 @@
             <div id="comprasGridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                 @foreach ($compras as $cmp)
                     @php
+                        $porPagar = $cmp->estaPendientePago();
                         $badgeStyle = match($cmp->estado) {
-                            'RECIBIDA' => 'bg-emerald-50 border-emerald-200 text-emerald-700',
-                            'EN_CAMINO' => 'bg-cyan-50 border-cyan-200 text-[#008da2]',
-                            'SOLICITADA' => 'bg-blue-50 border-blue-200 text-blue-700',
-                            'CANCELADA' => 'bg-rose-50 border-rose-200 text-rose-700',
+                            'RECIBIDA' => $porPagar ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-emerald-100 border-emerald-300 text-emerald-800',
+                            'EN_CAMINO' => 'bg-cyan-100 border-cyan-300 text-[#007c91]',
+                            'SOLICITADA' => 'bg-finora-royal-light border-finora-royal-border text-finora-royal-dark',
+                            'CANCELADA' => 'bg-rose-100 border-rose-300 text-rose-800',
                             default => 'bg-slate-100 border-slate-200 text-slate-600',
                         };
+                        $cardAccent = match($cmp->estado) {
+                            'RECIBIDA' => $porPagar ? 'border-amber-200/80 bg-amber-50/20' : 'border-emerald-200/80 bg-emerald-50/15',
+                            'EN_CAMINO' => 'border-cyan-200/80 bg-cyan-50/15',
+                            'SOLICITADA' => 'border-finora-royal-border/80 bg-white',
+                            'CANCELADA' => 'border-rose-200/80 bg-rose-50/15 opacity-75',
+                            default => 'border-slate-200/80 bg-white',
+                        };
+                        $pagoVencido = $porPagar && $cmp->fecha_vencimiento_pago && $cmp->fecha_vencimiento_pago->isPast();
                     @endphp
-                    <article class="bg-white rounded-3xl border border-slate-100 p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <article class="rounded-3xl border {{ $cardAccent }} p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <a href="{{ route('panel.compras.show', $cmp) }}" class="font-mono text-xs font-extrabold text-[#008da2] hover:underline">
                                     #{{ $cmp->id }}
                                 </a>
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">
-                                    {{ \App\Support\EstadoLabel::format($cmp->estado) }}
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }} whitespace-nowrap">
+                                    {{ $porPagar ? ($pagoVencido ? 'Pago vencido' : 'Por pagar') : \App\Support\EstadoLabel::format($cmp->estado) }}
                                 </span>
                             </div>
                             <div>
                                 <h2 class="font-heading font-extrabold text-sm text-[#0e1b2e]">{{ $cmp->proveedor->nombre }}</h2>
                                 <p class="text-[11px] text-slate-400 mt-1">
-                                    Solicitud: {{ $cmp->fecha_solicitud ? $cmp->fecha_solicitud->format('d/m/Y') : '-' }}
-                                    &middot;
-                                    Recepción: {{ $cmp->fecha_recepcion ? $cmp->fecha_recepcion->format('d/m/Y') : 'Pendiente' }}
+                                    @if ($porPagar && $cmp->fecha_vencimiento_pago)
+                                        <span class="font-semibold {{ $pagoVencido ? 'text-rose-600' : 'text-amber-700' }}">Vence: {{ $cmp->fecha_vencimiento_pago->format('d/m/Y') }}</span>
+                                    @else
+                                        Solicitud: {{ $cmp->fecha_solicitud ? $cmp->fecha_solicitud->format('d/m/Y') : '-' }}
+                                        &middot;
+                                        Recepción: {{ $cmp->fecha_recepcion ? $cmp->fecha_recepcion->format('d/m/Y') : 'Pendiente' }}
+                                    @endif
                                 </p>
                             </div>
                         </div>
@@ -154,10 +167,12 @@
                         <tbody class="divide-y divide-slate-100 text-finora-navy">
                             @foreach ($compras as $cmp)
                                 @php
+                                    $porPagar = $cmp->estaPendientePago();
+                                    $pagoVencido = $porPagar && $cmp->fecha_vencimiento_pago && $cmp->fecha_vencimiento_pago->isPast();
                                     $badgeStyle = match($cmp->estado) {
-                                        'RECIBIDA' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                                        'RECIBIDA' => $porPagar ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-emerald-50 border-emerald-200 text-emerald-800',
                                         'EN_CAMINO' => 'bg-cyan-50 border-cyan-200 text-cyan-800',
-                                        'SOLICITADA' => 'bg-blue-50 border-blue-200 text-blue-800',
+                                        'SOLICITADA' => 'bg-finora-royal-light border-finora-royal-border text-finora-royal-dark',
                                         'CANCELADA' => 'bg-red-50 border-red-200 text-red-700',
                                         default => 'bg-slate-100 border-slate-200 text-slate-600',
                                     };
@@ -170,7 +185,10 @@
                                     <td class="py-3 px-4 text-slate-600">{{ $cmp->fecha_solicitud ? $cmp->fecha_solicitud->format('d/m/Y H:i') : '-' }}</td>
                                     <td class="py-3 px-4 text-slate-600">{{ $cmp->fecha_recepcion ? $cmp->fecha_recepcion->format('d/m/Y H:i') : 'Pendiente' }}</td>
                                     <td class="py-3 px-4 text-center">
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">{{ \App\Support\EstadoLabel::format($cmp->estado) }}</span>
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeStyle }} whitespace-nowrap">{{ $porPagar ? ($pagoVencido ? 'Pago vencido' : 'Por pagar') : \App\Support\EstadoLabel::format($cmp->estado) }}</span>
+                                        @if ($porPagar && $cmp->fecha_vencimiento_pago)
+                                            <span class="block text-[10px] font-semibold mt-0.5 {{ $pagoVencido ? 'text-rose-600' : 'text-amber-700' }}">Vence {{ $cmp->fecha_vencimiento_pago->format('d/m/Y') }}</span>
+                                        @endif
                                     </td>
                                     <td class="py-3 px-4 text-right font-bold text-finora-navy">@money($cmp->total)</td>
                                     <td class="py-3 px-4 text-right">

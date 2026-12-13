@@ -10,6 +10,14 @@
         : 0;
     $pedidosBadgeTexto = $pedidosPendientesNav > 99 ? '99+' : (string) $pedidosPendientesNav;
     $pedidosBadgeClase = $pedidosPendientesNav > 0 ? 'inline-flex' : 'hidden';
+    $comprasPorPagarNav = auth()->check()
+        ? \App\Models\Compra::where('estado', 'RECIBIDA')
+            ->where('forma_pago', 'CREDITO')
+            ->whereNull('pagada_en')
+            ->count()
+        : 0;
+    $comprasBadgeTexto = $comprasPorPagarNav > 99 ? '99+' : (string) $comprasPorPagarNav;
+    $comprasBadgeClase = $comprasPorPagarNav > 0 ? 'inline-flex' : 'hidden';
     $rutaInicioPanel = $esConsultor ? route('panel.index') : route('panel.colaborador');
     $esInicioPanel = request()->routeIs('panel', 'panel.index', 'panel.colaborador');
     $esModVentas = request()->routeIs('panel.ventas*', 'panel.pedidos*', 'panel.pagos*', 'panel.caja*');
@@ -114,6 +122,8 @@
                                 @if($sub['route'] === 'panel.pedidos.index')
                                     <span data-pedidos-pendientes-badge
                                           class="{{ $pedidosBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                                @elseif($sub['route'] === 'panel.compras.index')
+                                    <span class="{{ $comprasBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none shrink-0" title="Compras a crédito por pagar">{{ $comprasBadgeTexto }}</span>
                                 @endif
                             </a>
                         @endforeach
@@ -141,15 +151,21 @@
                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all {{ $esModCatalogo ? 'bg-[#008da2] text-white font-bold shadow-xs' : 'text-slate-700 hover:text-[#0e1b2e] hover:bg-cyan-50/70' }}">
                         <span class="material-symbols-outlined text-[16px]">inventory_2</span>
                         <span>Catálogo</span>
+                        <span class="{{ $comprasBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full {{ $esModCatalogo ? 'bg-white text-amber-700' : 'bg-amber-500 text-white' }} text-[10px] font-extrabold leading-none" title="Compras a crédito por pagar">{{ $comprasBadgeTexto }}</span>
                         <span class="material-symbols-outlined text-[15px] opacity-80 transition-transform group-hover:rotate-180">expand_more</span>
                     </a>
                     <div class="opacity-0 translate-y-1.5 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 ease-out absolute left-0 top-full pt-1.5 w-52 z-40">
                         <div class="rounded-2xl bg-white shadow-xl border border-slate-200/80 p-1.5 flex flex-col gap-0.5">
                             @foreach($subpaginasCatalogo as $sub)
                                 <a href="{{ route($sub['route']) }}"
-                                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
-                                    <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
-                                    <span>{{ $sub['label'] }}</span>
+                                   class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ $sub['active'] ? 'bg-cyan-50 text-[#008da2] font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0e1b2e]' }}">
+                                    <span class="inline-flex items-center gap-2.5">
+                                        <span class="material-symbols-outlined text-[16px] text-[#008da2]">{{ $sub['icon'] }}</span>
+                                        <span>{{ $sub['label'] }}</span>
+                                    </span>
+                                    @if($sub['route'] === 'panel.compras.index')
+                                        <span class="{{ $comprasBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none shrink-0" title="Compras a crédito por pagar">{{ $comprasBadgeTexto }}</span>
+                                    @endif
                                 </a>
                             @endforeach
                         </div>
@@ -318,6 +334,8 @@
                         @if($grupo['id'] === 'ventas')
                             <span data-pedidos-pendientes-badge
                                   class="{{ $pedidosBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                        @elseif($grupo['id'] === 'catalogo')
+                            <span class="{{ $comprasBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none shrink-0" title="Compras a crédito por pagar">{{ $comprasBadgeTexto }}</span>
                         @endif
                     </span>
                     <span class="material-symbols-outlined text-[18px] text-slate-400 transition-transform duration-200 drawer-accordion-chevron {{ $grupo['active'] ? 'rotate-180 text-[#008da2]' : '' }}">expand_more</span>
@@ -333,6 +351,8 @@
                             @if($sub['route'] === 'panel.pedidos.index')
                                 <span data-pedidos-pendientes-badge
                                       class="{{ $pedidosBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                            @elseif($sub['route'] === 'panel.compras.index')
+                                <span class="{{ $comprasBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none shrink-0" title="Compras a crédito por pagar">{{ $comprasBadgeTexto }}</span>
                             @endif
                         </a>
                     @endforeach
