@@ -130,7 +130,7 @@
                             @forelse($activos->filter(fn($a) => str_starts_with($a->cuentaContable->codigo, '1.1')) as $act)
                                 <div class="balance-apertura-line text-xs py-1 border-b border-dashed border-slate-100">
                                     <span class="text-slate-700">{{ $act->cuentaContable->codigo }} {{ $act->cuentaContable->nombre }}</span>
-                                    <span class="font-mono font-semibold text-finora-navy">{{ number_format($act->debe, 2) }}</span>
+                                    <span class="font-mono font-semibold text-finora-navy">{{ number_format($act->debe, 2, ',', '.') }}</span>
                                 </div>
                             @empty
                                 <div class="text-xs text-slate-400 italic">Sin cuentas corrientes iniciales</div>
@@ -142,7 +142,7 @@
                             @forelse($activos->filter(fn($a) => str_starts_with($a->cuentaContable->codigo, '1.2')) as $act)
                                 <div class="balance-apertura-line text-xs py-1 border-b border-dashed border-slate-100">
                                     <span class="text-slate-700">{{ $act->cuentaContable->codigo }} {{ $act->cuentaContable->nombre }}</span>
-                                    <span class="font-mono font-semibold text-finora-navy">{{ number_format($act->debe, 2) }}</span>
+                                    <span class="font-mono font-semibold text-finora-navy">{{ number_format($act->debe, 2, ',', '.') }}</span>
                                 </div>
                             @empty
                                 <div class="text-xs text-slate-400 italic">Sin bienes de uso iniciales</div>
@@ -151,7 +151,7 @@
 
                         <div class="bg-blue-50/70 p-3 rounded-xl flex justify-between items-center font-extrabold text-xs text-finora-blue">
                             <span>TOTAL ACTIVO</span>
-                            <span class="font-mono text-sm">Bs {{ number_format($totalActivos, 2) }}</span>
+                            <span class="font-mono text-sm">Bs {{ number_format($totalActivos, 2, ',', '.') }}</span>
                         </div>
                     </div>
 
@@ -167,7 +167,7 @@
                             @forelse($pasivos as $pas)
                                 <div class="balance-apertura-line text-xs py-1 border-b border-dashed border-slate-100">
                                     <span class="text-slate-700">{{ $pas->cuentaContable->codigo }} {{ $pas->cuentaContable->nombre }}</span>
-                                    <span class="font-mono font-semibold text-finora-navy">{{ number_format($pas->haber, 2) }}</span>
+                                    <span class="font-mono font-semibold text-finora-navy">{{ number_format($pas->haber, 2, ',', '.') }}</span>
                                 </div>
                             @empty
                                 <div class="text-xs text-slate-400 italic">Sin obligaciones con terceros (Deuda cero)</div>
@@ -175,7 +175,7 @@
 
                             <div class="flex justify-between items-center font-bold text-xs text-slate-700 pt-2 border-t border-slate-200">
                                 <span>TOTAL PASIVO</span>
-                                <span class="font-mono">Bs {{ number_format($totalPasivos, 2) }}</span>
+                                <span class="font-mono">Bs {{ number_format($totalPasivos, 2, ',', '.') }}</span>
                             </div>
                         </div>
 
@@ -189,7 +189,7 @@
                             @forelse($patrimonio as $pat)
                                 <div class="balance-apertura-line text-xs py-1 border-b border-dashed border-slate-100">
                                     <span class="text-slate-700 font-medium">{{ $pat->cuentaContable->codigo }} {{ $pat->cuentaContable->nombre }}</span>
-                                    <span class="font-mono font-semibold text-finora-navy">{{ number_format($pat->haber, 2) }}</span>
+                                    <span class="font-mono font-semibold text-finora-navy">{{ number_format($pat->haber, 2, ',', '.') }}</span>
                                 </div>
                             @empty
                                 <div class="text-xs text-slate-400 italic">Sin {{ strtolower($empresaConfig['nombre_cuenta_capital']) }} registrado</div>
@@ -197,13 +197,13 @@
 
                             <div class="flex justify-between items-center font-bold text-xs text-slate-700 pt-2 border-t border-slate-200">
                                 <span>TOTAL PATRIMONIO</span>
-                                <span class="font-mono">Bs {{ number_format($totalPatrimonio, 2) }}</span>
+                                <span class="font-mono">Bs {{ number_format($totalPatrimonio, 2, ',', '.') }}</span>
                             </div>
                         </div>
 
                         <div class="bg-emerald-50/70 p-3 rounded-xl flex justify-between items-center font-extrabold text-xs text-emerald-800">
                             <span>TOTAL PASIVO Y PATRIMONIO</span>
-                            <span class="font-mono text-sm">Bs {{ number_format($totalPasivoPatrimonio, 2) }}</span>
+                            <span class="font-mono text-sm">Bs {{ number_format($totalPasivoPatrimonio, 2, ',', '.') }}</span>
                         </div>
                     </div>
                 </div>
@@ -381,7 +381,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Fecha de Inicio <span class="text-rose-500">*</span></label>
-                        <input type="date" name="fecha" value="{{ now()->startOfYear()->toDateString() }}" required class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
+                        <input type="date" name="fecha" value="{{ old('fecha', now('America/La_Paz')->toDateString()) }}" required class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-finora-blue/20 focus:border-finora-blue"/>
                     </div>
                     <div>
                         <div class="flex items-center justify-between mb-1">
@@ -468,7 +468,7 @@
                         </div>
                         <div class="text-right">
                             <div class="text-[10px] uppercase tracking-wide font-bold text-purple-700">1.1.3.01.01</div>
-                            <div class="font-mono font-extrabold text-purple-800">Bs {{ number_format($valorInventarioInicial, 2) }}</div>
+                            <div class="font-mono font-extrabold text-purple-800">Bs {{ number_format($valorInventarioInicial, 2, ',', '.') }}</div>
                         </div>
                         <input type="hidden" class="input-monto-activo" value="{{ $valorInventarioInicial }}">
                     </div>
