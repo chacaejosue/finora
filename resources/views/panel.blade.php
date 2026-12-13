@@ -123,7 +123,7 @@
                 }
             </script>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                 @foreach ($guiaInicial['pasos'] as $index => $paso)
                     <a href="{{ $paso['completado'] ? ($paso['url_revisar'] ?? $paso['url']) : $paso['url'] }}"
                        class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border text-xs transition-all {{ $paso['completado'] ? 'bg-emerald-50/50 border-emerald-200/70 text-emerald-800 hover:bg-emerald-50' : ($paso['actual'] ? 'bg-cyan-50/80 border-[#008da2] text-[#0e1b2e] font-bold shadow-2xs' : 'bg-slate-50/70 border-slate-200/60 text-slate-500 hover:text-[#0e1b2e] hover:bg-slate-100/70') }}">

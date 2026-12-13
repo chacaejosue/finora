@@ -75,6 +75,16 @@
                             <h2 class="font-heading font-extrabold text-sm text-[#0e1b2e]">{{ $mov->producto->nombre }}</h2>
                             <p class="text-xs text-slate-500 mt-1 line-clamp-2">{{ $mov->observacion ?? 'Sin observación' }}</p>
                         </div>
+                        <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-50/80 border border-slate-100 px-3 py-2 text-[11px]">
+                            <div>
+                                <span class="block text-[10px] font-semibold text-slate-400">Costo Unit.</span>
+                                <span class="font-mono font-bold text-[#0e1b2e]">Bs {{ number_format((float) $mov->costo_unitario, 2, ',', '.') }}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-[10px] font-semibold text-slate-400">Costo Total</span>
+                                <span class="font-mono font-extrabold text-[#008da2]">Bs {{ number_format((float) $mov->costo_total, 2, ',', '.') }}</span>
+                            </div>
+                        </div>
                         <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                             <span>{{ $mov->registradoPor ? $mov->registradoPor->persona->nombre : 'Sistema' }}</span>
                             <span class="font-mono">{{ $mov->fecha ? $mov->fecha->format('d/m/Y H:i') : '-' }}</span>
@@ -93,6 +103,8 @@
                                 <th class="py-3.5 px-4">Producto</th>
                                 <th class="py-3.5 px-4">Tipo de Movimiento</th>
                                 <th class="py-3.5 px-4 text-center">Cantidad</th>
+                                <th class="py-3.5 px-4 text-right">Costo Unit.</th>
+                                <th class="py-3.5 px-4 text-right">Costo Total</th>
                                 <th class="py-3.5 px-4">Observación / Origen</th>
                                 <th class="py-3.5 px-4">Registrado Por</th>
                             </tr>
@@ -111,6 +123,12 @@
                                     </td>
                                     <td class="py-3 px-4 text-center font-extrabold text-sm {{ $mov->cantidad > 0 ? 'text-emerald-700' : 'text-red-600' }}">
                                         {{ $mov->cantidad > 0 ? "+{$mov->cantidad}" : $mov->cantidad }}
+                                    </td>
+                                    <td class="py-3 px-4 text-right font-mono font-semibold text-slate-600 whitespace-nowrap">
+                                        Bs {{ number_format((float) $mov->costo_unitario, 2, ',', '.') }}
+                                    </td>
+                                    <td class="py-3 px-4 text-right font-mono font-extrabold text-[#008da2] whitespace-nowrap">
+                                        Bs {{ number_format((float) $mov->costo_total, 2, ',', '.') }}
                                     </td>
                                     <td class="py-3 px-4 text-slate-600">{{ $mov->observacion ?? '-' }}</td>
                                     <td class="py-3 px-4 text-slate-600">{{ $mov->registradoPor ? $mov->registradoPor->persona->nombre : 'Sistema' }}</td>

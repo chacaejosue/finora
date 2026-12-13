@@ -150,7 +150,6 @@ Route::middleware(['auth', 'rol.consultor'])->prefix('contabilidad')->name('cont
     Route::get('/plan-cuentas/{cuenta}/editar', [ContabilidadController::class, 'editCuenta'])->name('plan-cuentas.editar');
     Route::get('/plan-cuentas/sugerir-codigo/{padre}', [ContabilidadController::class, 'sugerirCodigoCuenta'])->name('plan-cuentas.sugerir');
     Route::post('/plan-cuentas', [ContabilidadController::class, 'storeCuenta'])->name('plan-cuentas.store');
-    Route::post('/plan-cuentas/paquete', [ContabilidadController::class, 'aplicarPaqueteCuentas'])->name('plan-cuentas.paquete');
     Route::patch('/plan-cuentas/{cuenta}', [ContabilidadController::class, 'updateCuenta'])->name('plan-cuentas.update');
     Route::patch('/plan-cuentas/{cuenta}/toggle', [ContabilidadController::class, 'toggleCuenta'])->name('plan-cuentas.toggle');
     Route::get('/configuracion-empresa', [ContabilidadController::class, 'configuracionEmpresa'])->name('configuracion-empresa');
