@@ -40,6 +40,9 @@ class EstadoLabel
         'QR' => 'QR',
         'EFECTIVO' => 'Efectivo',
         'TRANSFERENCIA' => 'Transferencia',
+        'SEMANAL' => 'Semanal',
+        'QUINCENAL' => 'Quincenal',
+        'MENSUAL' => 'Mensual',
     ];
 
     /**

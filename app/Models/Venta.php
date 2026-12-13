@@ -20,6 +20,7 @@ class Venta extends Model
         'forma_pago',
         'metodo_pago',
         'numero_cuotas',
+        'frecuencia_cuotas',
         'estado',
         'descuento',
     ];

@@ -29,6 +29,7 @@ class VentaRequest extends FormRequest
             'forma_pago' => ['required', 'string', Rule::in(['CONTADO', 'CREDITO'])],
             'metodo_pago' => ['nullable', 'string', Rule::in(['EFECTIVO', 'TRANSFERENCIA', 'QR', 'TARJETA', 'OTRO']), 'required_if:forma_pago,CONTADO'],
             'numero_cuotas' => ['nullable', 'integer', 'min:1', 'max:24', 'required_if:forma_pago,CREDITO'],
+            'frecuencia_cuotas' => ['nullable', 'in:SEMANAL,QUINCENAL,MENSUAL'],
             'descuento' => ['nullable', 'numeric', 'min:0'],
             'detalles' => ['required', 'array', 'min:1'],
             'detalles.*.producto_id' => [

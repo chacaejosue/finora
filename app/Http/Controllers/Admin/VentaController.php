@@ -81,7 +81,8 @@ class VentaController extends Controller
                 'fecha' => now(),
                 'forma_pago' => $validated['forma_pago'],
                 'metodo_pago' => $validated['metodo_pago'] ?? null,
-                'numero_cuotas' => $validated['numero_cuotas'] ?? null,
+                'numero_cuotas' => $validated['forma_pago'] === 'CREDITO' ? ($validated['numero_cuotas'] ?? 1) : null,
+                'frecuencia_cuotas' => $validated['forma_pago'] === 'CREDITO' ? ($validated['frecuencia_cuotas'] ?? 'MENSUAL') : null,
                 'estado' => 'BORRADOR',
                 'descuento' => $validated['descuento'] ?? 0,
             ]);
@@ -169,7 +170,8 @@ class VentaController extends Controller
                 'cliente_id' => $clienteId,
                 'forma_pago' => $validated['forma_pago'],
                 'metodo_pago' => $validated['metodo_pago'] ?? null,
-                'numero_cuotas' => $validated['numero_cuotas'] ?? null,
+                'numero_cuotas' => $validated['forma_pago'] === 'CREDITO' ? ($validated['numero_cuotas'] ?? 1) : null,
+                'frecuencia_cuotas' => $validated['forma_pago'] === 'CREDITO' ? ($validated['frecuencia_cuotas'] ?? 'MENSUAL') : null,
                 'descuento' => $validated['descuento'] ?? 0,
             ]);
 
@@ -340,6 +342,11 @@ class VentaController extends Controller
             if ($venta->forma_pago === 'CREDITO') {
                 if ($venta->cuotas()->doesntExist()) {
                     $numeroCuotas = max(1, (int) ($venta->numero_cuotas ?: 1));
+                    $diasIntervalo = match ($venta->frecuencia_cuotas) {
+                        'SEMANAL' => 7,
+                        'QUINCENAL' => 15,
+                        default => 30,
+                    };
                     $montoFinanciado = (float) $venta->total;
                     $montoBase = round($montoFinanciado / $numeroCuotas, 2);
                     $totalCuotas = 0;
@@ -354,7 +361,7 @@ class VentaController extends Controller
                             'numero' => $numero,
                             'monto' => $montoCuota,
                             'monto_pagado' => 0,
-                            'fecha_vencimiento' => now()->addDays(30 * $numero),
+                            'fecha_vencimiento' => now()->addDays($diasIntervalo * $numero),
                             'estado' => 'PENDIENTE',
                         ]);
                     }

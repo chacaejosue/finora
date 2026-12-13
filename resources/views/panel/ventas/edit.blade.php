@@ -111,11 +111,21 @@
                         </select>
                     </div>
 
-                    <div id="cuotas-container" class="{{ old('forma_pago', $venta->forma_pago) === 'CREDITO' ? '' : 'hidden' }}">
-                        <label for="numero_cuotas" class="block text-xs font-bold text-finora-navy mb-1">Número de Cuotas</label>
-                        <input type="number" id="numero_cuotas" name="numero_cuotas" min="1" max="24"
-                               value="{{ old('numero_cuotas', $venta->numero_cuotas ?: 2) }}"
-                               class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
+                    <div id="cuotas-container" class="{{ old('forma_pago', $venta->forma_pago) === 'CREDITO' ? '' : 'hidden' }} grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="numero_cuotas" class="block text-xs font-bold text-finora-navy mb-1">Número de Cuotas</label>
+                            <input type="number" id="numero_cuotas" name="numero_cuotas" min="1" max="24"
+                                   value="{{ old('numero_cuotas', $venta->numero_cuotas ?: 2) }}"
+                                   class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
+                        </div>
+                        <div>
+                            <label for="frecuencia_cuotas" class="block text-xs font-bold text-finora-navy mb-1">Frecuencia</label>
+                            <select id="frecuencia_cuotas" name="frecuencia_cuotas" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
+                                <option value="SEMANAL" {{ old('frecuencia_cuotas', $venta->frecuencia_cuotas ?: 'MENSUAL') === 'SEMANAL' ? 'selected' : '' }}>Semanal (7 días)</option>
+                                <option value="QUINCENAL" {{ old('frecuencia_cuotas', $venta->frecuencia_cuotas ?: 'MENSUAL') === 'QUINCENAL' ? 'selected' : '' }}>Quincenal (15 días)</option>
+                                <option value="MENSUAL" {{ old('frecuencia_cuotas', $venta->frecuencia_cuotas ?: 'MENSUAL') === 'MENSUAL' ? 'selected' : '' }}>Mensual (30 días)</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
