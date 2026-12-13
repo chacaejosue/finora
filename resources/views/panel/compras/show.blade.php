@@ -68,7 +68,7 @@
                 'BORRADOR' => 0,
                 'SOLICITADA' => 1,
                 'EN_CAMINO' => 2,
-                'RECIBIDA' => $esCredito && $compra->pagada_en ? 4 : 3,
+                'RECIBIDA' => $esCredito ? 4 : 3,
                 default => -1,
             };
         @endphp
