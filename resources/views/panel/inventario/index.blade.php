@@ -128,13 +128,21 @@
                                 </span>
 
                                 <!-- Lotes -->
-                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border shadow-2xs bg-white/90 border-slate-200 text-[#008da2]">
-                                    {{ $prod->lotesInventario->count() }} {{ $prod->lotesInventario->count() === 1 ? 'lote' : 'lotes' }}
+                                @php
+                                    $lotesCard = $prod->lotesInventario;
+                                    $lotesCount = $lotesCard->count();
+                                @endphp
+                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border shadow-2xs bg-white/90 border-slate-200 text-[#008da2] max-w-[65%] truncate">
+                                    @if ($lotesCount === 1)
+                                        Lote {{ $lotesCard->first()->codigo_lote }}
+                                    @else
+                                        {{ $lotesCount }} lotes
+                                    @endif
                                 </span>
                             </div>
 
                             <!-- Info del Producto -->
-                            <div class="p-4 sm:p-5 space-y-1.5">
+                            <div class="p-4 sm:p-5 space-y-2">
                                 <div class="flex items-center justify-between gap-2 text-[11px]">
                                     <span class="font-mono font-bold text-slate-400 truncate">{{ $prod->codigo }}</span>
                                     <span class="font-semibold text-[#008da2] truncate">{{ $prod->categoria->nombre }}</span>
@@ -142,6 +150,19 @@
                                 <h2 class="font-heading font-extrabold text-sm sm:text-base text-[#0e1b2e] leading-snug line-clamp-2">
                                     {{ $prod->nombre }}
                                 </h2>
+                                @if ($lotesCount > 0)
+                                    <div class="flex flex-wrap gap-1 pt-0.5">
+                                        @foreach ($lotesCard->take(3) as $lote)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-cyan-50/70 border border-cyan-100 text-[10px] font-semibold text-[#008da2]">
+                                                <span class="font-mono font-bold">{{ $lote->codigo_lote }}</span>
+                                                <span class="text-slate-500">({{ $lote->cantidad_disponible }})</span>
+                                            </span>
+                                        @endforeach
+                                        @if ($lotesCount > 3)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-100 text-[10px] font-bold text-slate-500">+{{ $lotesCount - 3 }}</span>
+                                        @endif
+                                    </div>
+                                @endif
                             </div>
                         </div>
 
