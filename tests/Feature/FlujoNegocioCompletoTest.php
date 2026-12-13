@@ -198,23 +198,22 @@ class FlujoNegocioCompletoTest extends TestCase
 
         $response = $this->actingAs($this->consultor)->get(route('panel.pedidos.show', $pedido));
         $response->assertOk();
-        $response->assertSee('Facturar / Generar Venta desde Pedido');
+        $response->assertSee('Verificar y reservar stock');
+        $response->assertDontSee('Facturar / Generar Venta desde Pedido');
     }
 
-    public function test_pedido_completado_sigue_mostrando_boton_facturar_si_no_tiene_venta(): void
+    public function test_pedido_reservado_muestra_boton_generar_venta_si_no_tiene_venta(): void
     {
         $pedido = Pedido::create([
             'cliente_id' => $this->cliente->id,
             'registrado_por_usuario_id' => $this->consultor->id,
             'fecha' => now(),
-            'estado' => 'COMPLETADO',
-            'recibido_por' => 'Cliente Prueba',
-            'fecha_entrega' => now(),
+            'estado' => 'LISTO_ENTREGA',
         ]);
 
         $response = $this->actingAs($this->consultor)->get(route('panel.pedidos.show', $pedido));
         $response->assertOk();
-        $response->assertSee('Facturar / Generar Venta desde Pedido');
+        $response->assertSee('Generar Venta');
     }
 
     public function test_venta_en_borrador_puede_ser_editada_y_actualizada(): void
