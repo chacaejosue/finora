@@ -84,10 +84,10 @@
 </footer>
 
 <!-- Modales de Políticas Reutilizables -->
-<dialog id="policyModalFaq" class="fixed inset-0 m-auto w-[min(92vw,36rem)] rounded-3xl bg-white shadow-2xl p-6 border border-slate-100 backdrop:bg-black/60">
+<dialog id="policyModalFaq" class="finora-policy-dialog fixed inset-0 m-auto w-[min(92vw,36rem)] rounded-3xl bg-white shadow-2xl p-6 border border-slate-100">
     <div class="flex items-center justify-between border-b pb-3 mb-4">
         <h3 class="text-base font-bold text-slate-800">Preguntas Frecuentes</h3>
-        <button type="button" onclick="document.getElementById('policyModalFaq').close()" class="p-1 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+        <button type="button" onclick="window.finoraCloseDialog ? window.finoraCloseDialog('policyModalFaq') : document.getElementById('policyModalFaq').close()" class="p-1 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
     </div>
     <div class="space-y-4 text-xs sm:text-sm text-slate-600 max-h-[60vh] overflow-y-auto pr-1">
         <div>
@@ -105,10 +105,10 @@
     </div>
 </dialog>
 
-<dialog id="policyModalEnvios" class="fixed inset-0 m-auto w-[min(92vw,36rem)] rounded-3xl bg-white shadow-2xl p-6 border border-slate-100 backdrop:bg-black/60">
+<dialog id="policyModalEnvios" class="finora-policy-dialog fixed inset-0 m-auto w-[min(92vw,36rem)] rounded-3xl bg-white shadow-2xl p-6 border border-slate-100">
     <div class="flex items-center justify-between border-b pb-3 mb-4">
         <h3 class="text-base font-bold text-slate-800">Envíos y Entregas</h3>
-        <button type="button" onclick="document.getElementById('policyModalEnvios').close()" class="p-1 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+        <button type="button" onclick="window.finoraCloseDialog ? window.finoraCloseDialog('policyModalEnvios') : document.getElementById('policyModalEnvios').close()" class="p-1 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
     </div>
     <div class="space-y-3 text-xs sm:text-sm text-slate-600 max-h-[60vh] overflow-y-auto pr-1">
         <p>• <strong>Entregas locales:</strong> Se coordinan en puntos de encuentro céntricos o a domicilio en un plazo de 24 a 48 horas tras confirmar el pedido.</p>
@@ -116,20 +116,20 @@
     </div>
 </dialog>
 
-<dialog id="policyModalTerminos" class="fixed inset-0 m-auto w-[min(92vw,36rem)] rounded-3xl bg-white shadow-2xl p-6 border border-slate-100 backdrop:bg-black/60">
+<dialog id="policyModalTerminos" class="finora-policy-dialog fixed inset-0 m-auto w-[min(92vw,36rem)] rounded-3xl bg-white shadow-2xl p-6 border border-slate-100">
     <div class="flex items-center justify-between border-b pb-3 mb-4">
         <h3 class="text-base font-bold text-slate-800">Términos y Condiciones</h3>
-        <button type="button" onclick="document.getElementById('policyModalTerminos').close()" class="p-1 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+        <button type="button" onclick="window.finoraCloseDialog ? window.finoraCloseDialog('policyModalTerminos') : document.getElementById('policyModalTerminos').close()" class="p-1 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
     </div>
     <div class="space-y-3 text-xs sm:text-sm text-slate-600 max-h-[60vh] overflow-y-auto pr-1">
         <p>Este catálogo web actúa como canal informativo y facilitador de pedidos para consultoras independientes. Los precios y ofertas mostrados corresponden a los ciclos comerciales vigentes.</p>
     </div>
 </dialog>
 
-<dialog id="policyModalPrivacidad" class="fixed inset-0 m-auto w-[min(92vw,36rem)] rounded-3xl bg-white shadow-2xl p-6 border border-slate-100 backdrop:bg-black/60">
+<dialog id="policyModalPrivacidad" class="finora-policy-dialog fixed inset-0 m-auto w-[min(92vw,36rem)] rounded-3xl bg-white shadow-2xl p-6 border border-slate-100">
     <div class="flex items-center justify-between border-b pb-3 mb-4">
         <h3 class="text-base font-bold text-slate-800">Política de Privacidad</h3>
-        <button type="button" onclick="document.getElementById('policyModalPrivacidad').close()" class="p-1 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+        <button type="button" onclick="window.finoraCloseDialog ? window.finoraCloseDialog('policyModalPrivacidad') : document.getElementById('policyModalPrivacidad').close()" class="p-1 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
     </div>
     <div class="space-y-3 text-xs sm:text-sm text-slate-600 max-h-[60vh] overflow-y-auto pr-1">
         <p>Los datos ingresados en el formulario de pedido (nombre y teléfono) son utilizados exclusivamente para la coordinación de la entrega por WhatsApp. No compartimos tu información con terceros.</p>

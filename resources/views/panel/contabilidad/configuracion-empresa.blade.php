@@ -240,13 +240,13 @@
 
         function cerrarModalFirma() {
             const modal = document.getElementById('modalFirma');
-            if (!modal) return;
+            if (!modal || modal.classList.contains('hidden')) return;
             modal.classList.remove('opacity-100');
-            modal.classList.add('opacity-0');
+            modal.classList.add('opacity-0', 'is-closing');
             setTimeout(() => {
                 modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }, 200);
+                modal.classList.remove('flex', 'is-closing');
+            }, 240);
             firmaModalPrefijo = null;
         }
 

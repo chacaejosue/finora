@@ -2,8 +2,9 @@
 <style id="productModalStyles">
     #productModal {
         opacity: 0;
-        transform: scale(0.96) translateY(10px);
-        transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+        transform: scale(0.96) translateY(8px);
+        transition: opacity var(--finora-motion-duration, 240ms) var(--finora-motion-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+                    transform var(--finora-motion-duration, 240ms) var(--finora-motion-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
     }
     #productModal[open] {
         opacity: 1;
@@ -12,16 +13,31 @@
     @starting-style {
         #productModal[open] {
             opacity: 0;
-            transform: scale(0.96) translateY(10px);
+            transform: scale(0.96) translateY(8px);
         }
     }
     #productModal::backdrop {
         background-color: rgba(14, 27, 46, 0.55);
         backdrop-filter: blur(4px);
+        opacity: 0;
+        transition: opacity var(--finora-motion-duration, 240ms) var(--finora-motion-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+    }
+    #productModal[open]::backdrop {
+        opacity: 1;
+    }
+    @starting-style {
+        #productModal[open]::backdrop {
+            opacity: 0;
+        }
     }
     #productModal.is-closing {
         opacity: 0;
-        transform: scale(0.96) translateY(10px);
+        transform: scale(0.96) translateY(6px);
+        transition-timing-function: var(--finora-motion-ease-in, cubic-bezier(0.4, 0, 1, 1));
+    }
+    #productModal.is-closing::backdrop {
+        opacity: 0;
+        transition-timing-function: var(--finora-motion-ease-in, cubic-bezier(0.4, 0, 1, 1));
     }
 </style>
 
@@ -153,7 +169,7 @@
                 if (modal.open) modal.close();
                 modal.classList.remove('is-closing');
                 isClosing = false;
-            }, 180);
+            }, 240);
         };
 
         const clampPan = () => {

@@ -187,10 +187,24 @@ function initFinoraLanding() {
 
     // Cerrar modales de políticas al hacer click en el backdrop
     document.querySelectorAll('.finora-policy-dialog').forEach(dialog => {
+        if (dialog.dataset.finoraBound === '1') return;
+        dialog.dataset.finoraBound = '1';
         dialog.addEventListener('click', (e) => {
             const rect = dialog.getBoundingClientRect();
             if (e.clientX < rect.left || e.clientX > rect.right ||
                 e.clientY < rect.top  || e.clientY > rect.bottom) {
+                if (window.finoraCloseDialog) {
+                    window.finoraCloseDialog(dialog);
+                } else {
+                    dialog.close();
+                }
+            }
+        });
+        dialog.addEventListener('cancel', (e) => {
+            e.preventDefault();
+            if (window.finoraCloseDialog) {
+                window.finoraCloseDialog(dialog);
+            } else {
                 dialog.close();
             }
         });

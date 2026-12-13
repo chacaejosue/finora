@@ -655,6 +655,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let floatingButtons = document.getElementById('floating-buttons');
 
+    // Helpers globales de apertura/cierre suave para modales, diálogos y desplegables
+    const FINORA_MOTION_MS = 240;
+
+    window.finoraOpenModal = (modal) => {
+        const el = typeof modal === 'string' ? document.getElementById(modal) : modal;
+        if (!el) return;
+        if (el.parentElement !== document.body && el.hasAttribute('data-finora-modal-portal')) {
+            document.body.appendChild(el);
+        }
+        el.classList.remove('hidden', 'is-closing');
+        el.classList.add('opacity-0');
+        requestAnimationFrame(() => {
+            el.classList.remove('opacity-0');
+            el.classList.add('opacity-100');
+        });
+    };
+
+    window.finoraCloseModal = (modal) => {
+        const el = typeof modal === 'string' ? document.getElementById(modal) : modal;
+        if (!el || el.classList.contains('hidden')) return;
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0', 'is-closing');
+        setTimeout(() => {
+            el.classList.add('hidden');
+            el.classList.remove('is-closing');
+        }, FINORA_MOTION_MS);
+    };
+
+    window.finoraCloseDialog = (dialog) => {
+        const el = typeof dialog === 'string' ? document.getElementById(dialog) : dialog;
+        if (!el || !el.open || el.classList.contains('is-closing')) return;
+        el.classList.add('is-closing');
+        setTimeout(() => {
+            el.classList.remove('is-closing');
+            if (el.open) el.close();
+        }, FINORA_MOTION_MS);
+    };
+
+    const closeDropdownSoft = (dropdown, btn) => {
+        if (!dropdown || dropdown.classList.contains('hidden') || dropdown.classList.contains('is-closing')) return;
+        dropdown.classList.add('is-closing');
+        btn?.setAttribute('aria-expanded', 'false');
+        setTimeout(() => {
+            dropdown.classList.add('hidden');
+            dropdown.classList.remove('is-closing');
+        }, FINORA_MOTION_MS);
+    };
+
     // Menú desplegable de perfil de usuario en el panel
     document.addEventListener('click', (e) => {
         const btn = document.getElementById('userProfileBtn');
@@ -662,12 +710,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!btn || !dropdown) return;
 
         if (btn.contains(e.target)) {
-            const isHidden = dropdown.classList.contains('hidden');
-            dropdown.classList.toggle('hidden', !isHidden);
-            btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+            const isHidden = dropdown.classList.contains('hidden') || dropdown.classList.contains('is-closing');
+            if (isHidden) {
+                dropdown.classList.remove('hidden', 'is-closing');
+                btn.setAttribute('aria-expanded', 'true');
+            } else {
+                closeDropdownSoft(dropdown, btn);
+            }
         } else if (!dropdown.contains(e.target)) {
-            dropdown.classList.add('hidden');
-            btn.setAttribute('aria-expanded', 'false');
+            closeDropdownSoft(dropdown, btn);
         }
     });
 
@@ -675,10 +726,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') {
             const dropdown = document.getElementById('userProfileDropdown');
             const btn = document.getElementById('userProfileBtn');
-            if (dropdown && !dropdown.classList.contains('hidden')) {
-                dropdown.classList.add('hidden');
-                btn?.setAttribute('aria-expanded', 'false');
-            }
+            closeDropdownSoft(dropdown, btn);
         }
     });
 
