@@ -363,17 +363,6 @@
                 No te preocupes, tenemos productos similares y alternativas en nuestras distintas categorías del catálogo.
             </p>
 
-            <!-- Sugerencia dinámica inteligente si el producto está en otra categoría -->
-            <div id="emptyCategorySuggestion" class="hidden mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-cyan-50 border border-cyan-200/80 text-xs font-semibold text-cyan-900 mx-auto">
-                <svg class="w-4 h-4 text-[#008da2] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>Hay productos relacionados en:</span>
-                <button type="button" id="suggestedCategoryBtn" class="font-bold underline text-[#008da2] hover:text-[#008da2] cursor-pointer">
-                    Ver categoría sugerida →
-                </button>
-            </div>
-
             <!-- Botones de acción rápida: Ver todas las categorías y explorar colecciones -->
             <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col items-center gap-3">
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">
@@ -405,15 +394,18 @@
             </div>
 
             <!-- Canal directo WhatsApp por si buscan algo de la revista física -->
-            <div class="mt-6 pt-4 text-xs text-slate-500 max-w-md mx-auto">
-                <p>¿Buscas un producto específico de la revista física de Natura?</p>
-                <a href="{{ \App\Models\ConfiguracionEmpresa::telefonoWhatsApp() ? 'https://wa.me/' . preg_replace('/\D+/', '', \App\Models\ConfiguracionEmpresa::telefonoWhatsApp()) . '?text=' . urlencode('¡Hola! Estoy buscando un producto específico de Natura que no encontré en la web.') : '#' }}"
-                   target="_blank" rel="noopener noreferrer"
-                   class="mt-2 inline-flex items-center gap-1.5 font-bold text-emerald-600 hover:text-emerald-700 underline">
-                    <span>Pregúntale directamente a tu consultora por WhatsApp</span>
-                    <span>→</span>
-                </a>
-            </div>
+            @php $waTelefonoCatalogo = \App\Models\ConfiguracionEmpresa::telefonoWhatsApp(); @endphp
+            @if ($waTelefonoCatalogo)
+                <div class="mt-6 pt-4 text-xs text-slate-500 max-w-md mx-auto">
+                    <p>¿Buscas un producto específico de la revista física de Natura?</p>
+                    <a href="https://wa.me/{{ preg_replace('/\D+/', '', $waTelefonoCatalogo) }}?text={{ urlencode('¡Hola! Estoy buscando un producto específico de Natura que no encontré en la web.') }}"
+                       target="_blank" rel="noopener noreferrer"
+                       class="mt-2 inline-flex items-center gap-1.5 font-bold text-emerald-600 hover:text-emerald-700 underline">
+                        <span>Pregúntale directamente a tu consultora por WhatsApp</span>
+                        <span>→</span>
+                    </a>
+                </div>
+            @endif
         </div>
     </main>
 

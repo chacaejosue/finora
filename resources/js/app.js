@@ -1147,33 +1147,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 empty.style.display = visible ? 'none' : 'block';
             }
 
-            const suggestionBox = document.getElementById('emptyCategorySuggestion');
-            const suggestedBtn = document.getElementById('suggestedCategoryBtn');
-
             if (emptyMessage && !visible) {
-                const otherProduct = allCatalogProducts.find(product => term && product.nombre.toLocaleLowerCase('es').includes(term));
-                
-                if (otherProduct && otherProduct.categoria) {
-                    const catSlug = otherProduct.categoria.toLowerCase().trim().replace(/[\s_]+/g, '-');
-                    emptyMessage.textContent = `No encontramos "${term}" en este filtro, pero tenemos "${otherProduct.nombre}" y productos similares en la categoría ${otherProduct.categoria}.`;
-                    if (suggestionBox && suggestedBtn) {
-                        suggestionBox.classList.remove('hidden');
-                        suggestedBtn.textContent = `Explorar ${otherProduct.categoria} →`;
-                        suggestedBtn.onclick = () => {
-                            const matchingFilter = document.querySelector(`.category-filter[data-category="${catSlug}"]`);
-                            if (matchingFilter) {
-                                matchingFilter.click();
-                            } else {
-                                window.finoraResetCatalogFilter?.();
-                            }
-                        };
-                    }
-                } else if (activeCategory === 'ofertas') {
+                if (activeCategory === 'ofertas') {
                     emptyMessage.textContent = 'No encontramos productos en oferta con ese término específico, pero puedes explorar todo el catálogo general para ver más opciones disponibles.';
-                    if (suggestionBox) suggestionBox.classList.add('hidden');
                 } else {
                     emptyMessage.textContent = 'No encontramos productos con ese término exacto, pero puedes navegar por las diferentes categorías de belleza y cuidado personal.';
-                    if (suggestionBox) suggestionBox.classList.add('hidden');
                 }
             } else if (suggestionBox) {
                 suggestionBox.classList.add('hidden');
@@ -1231,12 +1209,22 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => {
                 const cat = btn.getAttribute('data-switch-category');
                 if (cat) {
+                    if (search) search.value = '';
+                    const headerSearch = document.getElementById('headerSearchInput');
+                    if (headerSearch) headerSearch.value = '';
+                    const mobileHeaderSearch = document.getElementById('mobileHeaderSearchInput');
+                    if (mobileHeaderSearch) mobileHeaderSearch.value = '';
+
                     if (window.finoraIsServerFiltered) {
                         navigateTo((window.finoraCatalogoUrl || '/categorias') + '?categoria=' + encodeURIComponent(cat));
                         return;
                     }
                     const matching = document.querySelector(`.category-filter[data-category="${cat}"]`);
-                    if (matching) matching.click();
+                    if (matching) {
+                        matching.click();
+                    } else {
+                        navigateTo((window.finoraCatalogoUrl || '/categorias') + '?categoria=' + encodeURIComponent(cat));
+                    }
                 }
             });
         });
