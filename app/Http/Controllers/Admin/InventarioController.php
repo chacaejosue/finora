@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CuentaContable;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
+use App\Services\ContabilidadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 class InventarioController extends Controller
 {
@@ -49,9 +52,10 @@ class InventarioController extends Controller
             $query->whereHas('lotesInventario', fn ($q) => $q->whereNull('fecha_vencimiento'));
         }
 
-        $productos = $query->orderBy('nombre')->paginate(15)->withQueryString();
+        $productos = $query->orderBy('nombre')->paginate(8)->withQueryString();
+        $productosAjuste = Producto::where('activo', true)->orderBy('nombre')->get(['id', 'nombre', 'codigo']);
 
-        return view('panel.inventario.index', compact('productos'));
+        return view('panel.inventario.index', compact('productos', 'productosAjuste'));
     }
 
     public function movimientos(Request $request)
@@ -93,16 +97,59 @@ class InventarioController extends Controller
             }
 
             $costoUnitario = round((float) $producto->costo_promedio, 2);
-            MovimientoInventario::create([
+            $costoTotal = round(abs($cantidadSigned) * $costoUnitario, 2);
+
+            $movimiento = MovimientoInventario::create([
                 'producto_id' => $producto->id,
                 'registrado_por_usuario_id' => $request->user()->id,
                 'tipo' => $validated['tipo'],
                 'cantidad' => $cantidadSigned,
                 'costo_unitario' => $costoUnitario,
-                'costo_total' => round(abs($cantidadSigned) * $costoUnitario, 2),
+                'costo_total' => $costoTotal,
                 'fecha' => now(),
                 'observacion' => $validated['observacion'],
             ]);
+
+            if ($costoTotal > 0) {
+                $ctaInventario = CuentaContable::whereIn('codigo', ['1.1.3.01.01', '1.1.3.01'])
+                    ->where('permite_movimiento', true)
+                    ->orderByRaw('LENGTH(codigo) DESC')
+                    ->first();
+
+                $codigosContrapartida = $validated['tipo'] === 'AJUSTE_ENTRADA'
+                    ? ['4.2.1.01.01', '4.2.1.01']
+                    : ['6.3.1.01.01', '6.3.1.01'];
+
+                $ctaContrapartida = CuentaContable::whereIn('codigo', $codigosContrapartida)
+                    ->where('permite_movimiento', true)
+                    ->orderByRaw('LENGTH(codigo) DESC')
+                    ->first();
+
+                if ($ctaInventario && $ctaContrapartida) {
+                    $esEntrada = $validated['tipo'] === 'AJUSTE_ENTRADA';
+                    $etiqueta = $esEntrada ? 'Entrada / Sobrante' : 'Salida / Merma';
+
+                    $detalles = $esEntrada
+                        ? [
+                            ['cuenta_contable_id' => $ctaInventario->id, 'debe' => $costoTotal, 'haber' => 0],
+                            ['cuenta_contable_id' => $ctaContrapartida->id, 'debe' => 0, 'haber' => $costoTotal],
+                        ]
+                        : [
+                            ['cuenta_contable_id' => $ctaContrapartida->id, 'debe' => $costoTotal, 'haber' => 0],
+                            ['cuenta_contable_id' => $ctaInventario->id, 'debe' => 0, 'haber' => $costoTotal],
+                        ];
+
+                    try {
+                        app(ContabilidadService::class)->registrarAsientoManual([
+                            'tipo_comprobante' => 'TRS',
+                            'fecha' => now()->toDateString(),
+                            'glosa' => "Ajuste de inventario ({$etiqueta}) — {$producto->nombre}: {$validated['observacion']}",
+                        ], $detalles, $request->user()->id);
+                    } catch (InvalidArgumentException $e) {
+                        throw ValidationException::withMessages(['observacion' => $e->getMessage()]);
+                    }
+                }
+            }
         });
 
         return redirect()->back()->with('exito', 'Ajuste de inventario registrado correctamente.');

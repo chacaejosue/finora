@@ -43,6 +43,12 @@
             </div>
         @endif
 
+        @if ($errors->any())
+            <div role="alert" class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-700 text-xs font-semibold">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
                 <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-finora-navy">Existencias de Almacén</h1>
@@ -56,6 +62,10 @@
                     <span class="material-symbols-outlined text-sm">history</span>
                     Historial de Movimientos
                 </a>
+                <button type="button" onclick="abrirModalAjusteInventario()" class="btn-bounce px-4 py-2 bg-[#008da2] hover:bg-[#007c91] text-white rounded-full font-bold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-sm">tune</span>
+                    Ajustar Stock
+                </button>
             </div>
         </div>
 
@@ -271,5 +281,107 @@
     </main>
 
     @include('partials.panel-footer')
+
+    <!-- Modal Ajuste Manual de Inventario -->
+    <div id="modalAjusteInventario" data-finora-modal-portal class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="ajusteInvTitulo">
+        <div class="modal-card bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5 transform scale-95 opacity-0 transition-all duration-200">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-cyan-50 text-[#008da2] flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">tune</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h3 id="ajusteInvTitulo" class="font-heading text-base font-extrabold text-[#0e1b2e]">Ajustar Stock</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Registra una entrada o salida manual justificada en el Kárdex.</p>
+                </div>
+                <button type="button" onclick="cerrarModalAjusteInventario()" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer" aria-label="Cerrar">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+            </div>
+
+            <form action="{{ route('panel.inventario.ajuste') }}" method="POST" class="space-y-4">
+                @csrf
+                <div>
+                    <label for="ajuste_producto_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Producto *</label>
+                    <select id="ajuste_producto_id" name="producto_id" required
+                            class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
+                        <option value="">Seleccionar producto...</option>
+                        @foreach ($productosAjuste as $pAjuste)
+                            <option value="{{ $pAjuste->id }}" @selected(old('producto_id') == $pAjuste->id)>{{ $pAjuste->nombre }} ({{ $pAjuste->codigo }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="ajuste_tipo" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Tipo *</label>
+                        <select id="ajuste_tipo" name="tipo" required
+                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
+                            <option value="AJUSTE_ENTRADA" @selected(old('tipo') === 'AJUSTE_ENTRADA')>Entrada (+)</option>
+                            <option value="AJUSTE_SALIDA" @selected(old('tipo') === 'AJUSTE_SALIDA')>Salida (-)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ajuste_cantidad" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Cantidad *</label>
+                        <input type="number" id="ajuste_cantidad" name="cantidad" min="1" value="{{ old('cantidad') }}" required placeholder="1"
+                               class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="ajuste_observacion" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Motivo / observación *</label>
+                    <input type="text" id="ajuste_observacion" name="observacion" maxlength="255" value="{{ old('observacion') }}" required placeholder="Ej. Conteo físico o merma"
+                           class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="cerrarModalAjusteInventario()" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-bounce px-5 py-2 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer">
+                        Registrar Ajuste
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalAjusteInventario() {
+            const modal = document.getElementById('modalAjusteInventario');
+            const card = modal?.querySelector('.modal-card');
+            if (!modal || !card) return;
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            });
+        }
+
+        function cerrarModalAjusteInventario() {
+            const modal = document.getElementById('modalAjusteInventario');
+            const card = modal?.querySelector('.modal-card');
+            if (!modal || !card) return;
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        document.getElementById('modalAjusteInventario')?.addEventListener('click', (e) => {
+            if (e.target.id === 'modalAjusteInventario') cerrarModalAjusteInventario();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') cerrarModalAjusteInventario();
+        });
+        @if ($errors->has('cantidad') || $errors->has('producto_id') || $errors->has('tipo') || $errors->has('observacion'))
+            document.addEventListener('DOMContentLoaded', abrirModalAjusteInventario);
+        @endif
+    </script>
 </body>
 </html>

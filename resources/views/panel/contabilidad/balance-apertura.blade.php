@@ -510,6 +510,11 @@
                     </div>
                 </div>
 
+                <div class="rounded-2xl bg-amber-50/80 border border-amber-200/80 px-4 py-2.5 text-[11px] font-medium text-amber-800 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base text-amber-600 shrink-0">info</span>
+                    <span>Revisa el stock inicial y los costos antes de confirmar. Después de la apertura, los nuevos ingresos se registran por Compras o Ajustes de Inventario.</span>
+                </div>
+
                 <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
                     <button type="button" onclick="cerrarModalApertura()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
                         Cancelar

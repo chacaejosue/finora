@@ -151,4 +151,39 @@ class CompraEInventarioTest extends TestCase
         $lote = LoteInventario::where('detalle_compra_id', $detalle->id)->firstOrFail();
         $this->assertSame('2027-12-31', $lote->fecha_vencimiento->format('Y-m-d'));
     }
+
+    public function test_ajuste_de_inventario_genera_asiento_contable_automatico(): void
+    {
+        $this->seed(\Database\Seeders\ContabilidadBoliviaSeeder::class);
+
+        $this->producto->update(['costo_promedio' => 50.00]);
+
+        // 1. Ajuste de entrada (sobrante): 4 x 50 = Bs 200
+        $this->actingAs($this->consultor)->post(route('panel.inventario.ajuste'), [
+            'producto_id' => $this->producto->id,
+            'tipo' => 'AJUSTE_ENTRADA',
+            'cantidad' => 4,
+            'observacion' => 'Sobrante hallado en conteo físico',
+        ])->assertRedirect();
+
+        $asientoEntrada = \App\Models\Asiento::latest('id')->firstOrFail();
+        $this->assertSame('TRS', $asientoEntrada->tipo_comprobante->codigo);
+        $this->assertEquals(200.00, (float) $asientoEntrada->total_debe);
+        $this->assertEquals(200.00, (float) $asientoEntrada->total_haber);
+        $this->assertStringContainsString('Entrada / Sobrante', $asientoEntrada->glosa);
+
+        // 2. Ajuste de salida (merma): 1 x 50 = Bs 50
+        $this->actingAs($this->consultor)->post(route('panel.inventario.ajuste'), [
+            'producto_id' => $this->producto->id,
+            'tipo' => 'AJUSTE_SALIDA',
+            'cantidad' => 1,
+            'observacion' => 'Producto vencido',
+        ])->assertRedirect();
+
+        $asientoSalida = \App\Models\Asiento::latest('id')->firstOrFail();
+        $this->assertSame('TRS', $asientoSalida->tipo_comprobante->codigo);
+        $this->assertEquals(50.00, (float) $asientoSalida->total_debe);
+        $this->assertEquals(50.00, (float) $asientoSalida->total_haber);
+        $this->assertStringContainsString('Salida / Merma', $asientoSalida->glosa);
+    }
 }
