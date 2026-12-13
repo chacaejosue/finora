@@ -26,7 +26,7 @@
 </style>
 
 <dialog id="productModal" aria-labelledby="modalNombre" aria-describedby="modalDesc"
-        class="fixed inset-0 z-50 m-auto w-[min(95vw,48rem)] max-h-[90dvh] rounded-3xl bg-white shadow-2xl p-0 border border-slate-100 overflow-hidden">
+        class="fixed inset-0 z-50 m-auto w-[min(95vw,48rem)] max-h-[90dvh] rounded-3xl bg-white shadow-2xl p-0 border-0 overflow-hidden">
     <div class="flex flex-col md:flex-row max-h-[90dvh] overflow-y-auto md:overflow-hidden">
         <!-- Columna Izquierda: Visor Horizontal/Cuadrado con encuadre inicial y Pan/Zoom -->
         <div id="modalImageStage" class="relative w-full md:w-[46%] h-56 sm:h-72 md:h-auto md:min-h-[400px] bg-slate-100 shrink-0 overflow-hidden flex items-center justify-center select-none" style="touch-action: pan-y;">
@@ -34,7 +34,7 @@
                  onerror="this.onerror=null; this.src='{{ asset('images/branding/finora-icono.webp') }}'; this.classList.remove('object-cover'); this.classList.add('object-contain', 'p-8');"
                  class="w-full h-full object-cover select-none cursor-grab origin-center will-change-transform" draggable="false"/>
 
-            <span id="modalTag" class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-finora-cyan text-white font-bold text-[10px] uppercase shadow-xs z-20"></span>
+            <span id="modalTag" class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#008da2] text-white font-bold text-[10px] uppercase shadow-xs z-20"></span>
 
             <!-- Botón cerrar visible en móvil arriba derecha -->
             <button type="button" data-close-modal
@@ -58,7 +58,7 @@
             <div class="space-y-3.5">
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span id="modalLinea" class="text-[11px] font-bold uppercase tracking-wider text-finora-cyan"></span>
+                        <span id="modalLinea" class="text-[11px] font-bold uppercase tracking-wider text-[#008da2]"></span>
                         <span id="modalDisponibilidad" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full"></span>
                     </div>
                     <button type="button" data-close-modal
@@ -69,7 +69,7 @@
 
                 <div>
                     <h3 id="modalNombre" class="font-bold text-xl sm:text-2xl text-[#0e1b2e] leading-snug"></h3>
-                    <p id="modalDesc" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed"></p>
+                    <p id="modalDesc" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed whitespace-pre-line max-h-36 sm:max-h-44 overflow-y-auto pr-1"></p>
                 </div>
 
                 <dl class="grid grid-cols-2 gap-2.5 rounded-2xl bg-slate-50 p-3.5 text-xs border border-slate-100">
@@ -95,7 +95,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button id="modalAddToCartBtn" type="button" data-add-product=""
-                            class="w-full py-2.5 px-4 rounded-full bg-finora-cyan hover:bg-finora-cyanDark text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-300/30 cursor-pointer">
+                            class="w-full py-2.5 px-4 rounded-full bg-[#008da2] hover:bg-[#007c91] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-900/15 cursor-pointer">
                         <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24">
                             <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                         </svg>
