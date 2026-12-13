@@ -109,12 +109,12 @@
                             default => 'bg-finora-royal-light/70 border-finora-royal-border text-finora-royal-deep',
                         };
                         $cardAccent = match($ped->estado) {
-                            'COMPLETADO' => 'border-l-4 border-l-emerald-500 bg-emerald-50/20',
-                            'LISTO_ENTREGA' => 'border-l-4 border-l-[#008da2] bg-cyan-50/15',
-                            'RESERVADO' => 'border-l-4 border-l-finora-royal bg-white',
-                            'PENDIENTE_ABASTECIMIENTO' => 'border-l-4 border-l-amber-500 bg-amber-50/20',
-                            'CANCELADO' => 'border-l-4 border-l-rose-400 bg-rose-50/15 opacity-75',
-                            default => 'border-l-4 border-l-slate-300 bg-white',
+                            'COMPLETADO' => 'border-emerald-200/80 bg-emerald-50/20',
+                            'LISTO_ENTREGA' => 'border-cyan-200/80 bg-cyan-50/15',
+                            'RESERVADO' => 'border-finora-royal-border/80 bg-white',
+                            'PENDIENTE_ABASTECIMIENTO' => 'border-amber-200/80 bg-amber-50/20',
+                            'CANCELADO' => 'border-rose-200/80 bg-rose-50/15 opacity-75',
+                            default => 'border-slate-200/80 bg-white',
                         };
                         $totalItems = $ped->detalles->sum('cantidad');
                         $totalReservado = $ped->detalles->sum('cantidad_reservada');
@@ -122,7 +122,7 @@
                         $productosExtra = max(0, $ped->detalles->count() - 1);
                         $resumenProductos = $ped->detalles->map(fn ($d) => "{$d->cantidad}× " . ($d->producto?->nombre ?? 'Producto'))->implode(', ');
                     @endphp
-                    <article class="rounded-3xl border border-slate-100 {{ $cardAccent }} p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <article class="rounded-3xl border {{ $cardAccent }} p-5 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-4">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <a href="{{ route('panel.pedidos.show', $ped) }}" class="font-mono text-xs font-extrabold text-[#008da2] hover:underline">
@@ -144,15 +144,23 @@
                                         @endif
                                     </p>
                                 @endif
-                                <p class="text-[11px] text-slate-400 mt-0.5">
-                                    {{ $ped->fecha ? $ped->fecha->format('d/m/Y H:i') : '-' }}
-                                    &middot;
+                                <p class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-1.5">
+                                    <span>{{ $ped->fecha ? $ped->fecha->format('d/m/Y H:i') : '-' }}</span>
+                                    <span>&middot;</span>
                                     @if ($ped->estado === 'COMPLETADO')
                                         <span class="font-semibold text-emerald-700">Entregado</span>
                                     @elseif ($ped->estado === 'CANCELADO')
                                         <span class="font-semibold text-rose-600">Cancelado</span>
+                                    @elseif ($ped->venta && $ped->venta->estado === 'CONFIRMADA')
+                                        <span class="font-semibold text-emerald-700">Vendido</span>
+                                    @elseif ($totalReservado >= $totalItems && $totalItems > 0)
+                                        <span class="font-semibold text-[#008da2]">100% ({{ $totalReservado }}/{{ $totalItems }})</span>
+                                    @elseif ($totalReservado > 0)
+                                        <span class="font-semibold text-amber-700">Parcial ({{ $totalReservado }}/{{ $totalItems }})</span>
                                     @else
-                                        Reserva: {{ $totalReservado }}/{{ $totalItems }}
+                                        <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold">
+                                            Sin stock ({{ $totalReservado }}/{{ $totalItems }})
+                                        </span>
                                     @endif
                                 </p>
                             </div>
