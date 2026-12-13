@@ -57,8 +57,8 @@ class UsuarioController extends Controller
             if ($clienteExistenteId) {
                 $cliente = Usuario::clientes()->findOrFail($clienteExistenteId);
                 $cliente->update([
-                    'nombre' => $validated['nombre'],
-                    'apellido' => $validated['apellido'] ?? $cliente->apellido,
+                    'nombre' => mb_strtoupper(trim($validated['nombre']), 'UTF-8'),
+                    'apellido' => filled($validated['apellido'] ?? null) ? mb_strtoupper(trim($validated['apellido']), 'UTF-8') : $cliente->apellido,
                     'telefono' => $validated['telefono'] ?? $cliente->telefono,
                     'email' => $validated['email'],
                     'genero' => $validated['genero'] ?? $cliente->genero,
@@ -72,8 +72,8 @@ class UsuarioController extends Controller
             }
 
             Usuario::create([
-                'nombre' => $validated['nombre'],
-                'apellido' => $validated['apellido'] ?? null,
+                'nombre' => mb_strtoupper(trim($validated['nombre']), 'UTF-8'),
+                'apellido' => filled($validated['apellido'] ?? null) ? mb_strtoupper(trim($validated['apellido']), 'UTF-8') : null,
                 'telefono' => $validated['telefono'] ?? null,
                 'email' => $validated['email'],
                 'genero' => $validated['genero'] ?? null,
@@ -101,8 +101,8 @@ class UsuarioController extends Controller
 
         DB::transaction(function () use ($validated, $usuario) {
             $userData = [
-                'nombre' => $validated['nombre'],
-                'apellido' => $validated['apellido'] ?? null,
+                'nombre' => mb_strtoupper(trim($validated['nombre']), 'UTF-8'),
+                'apellido' => filled($validated['apellido'] ?? null) ? mb_strtoupper(trim($validated['apellido']), 'UTF-8') : null,
                 'telefono' => $validated['telefono'] ?? null,
                 'email' => $validated['email'],
                 'genero' => $validated['genero'] ?? null,
