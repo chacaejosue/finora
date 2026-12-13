@@ -549,6 +549,75 @@ function initUniversalSpaNavigation() {
 
 initUniversalSpaNavigation();
 
+// Delegación global para activar/desactivar usuarios (compatible con navegación SPA)
+(() => {
+    function cerrarModalEstadoUsuario() {
+        const modal = document.getElementById('modalEstadoUsuario');
+        const card = modal?.querySelector('.modal-card');
+        if (!modal || !card || modal.classList.contains('hidden')) return;
+        modal.classList.remove('opacity-100');
+        modal.classList.add('opacity-0');
+        card.classList.remove('scale-100', 'opacity-100');
+        card.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 240);
+    }
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-usuario-btn]');
+        if (btn) {
+            e.preventDefault();
+            const modal = document.getElementById('modalEstadoUsuario');
+            const card = modal?.querySelector('.modal-card');
+            const form = document.getElementById('formEstadoUsuario');
+            const titulo = document.getElementById('estadoUsuarioTitulo');
+            const msg = document.getElementById('estadoUsuarioMensaje');
+            const iconWrap = document.getElementById('estadoUsuarioIconWrap');
+            const submitBtn = document.getElementById('estadoUsuarioSubmit');
+            if (!modal || !card || !form || !msg) return;
+
+            const estaActivo = btn.dataset.activo !== '0';
+            const nombre = btn.dataset.nombre || 'este usuario';
+            const rol = btn.dataset.rol ? ` (${btn.dataset.rol})` : '';
+            form.action = btn.dataset.action;
+
+            if (estaActivo) {
+                if (titulo) titulo.textContent = '¿Desactivar usuario?';
+                msg.textContent = `Vas a desactivar a "${nombre}"${rol}. No podrá iniciar sesión hasta que lo reactives, pero se conservará su historial.`;
+                if (iconWrap) iconWrap.className = 'w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0';
+                if (submitBtn) {
+                    submitBtn.textContent = 'Sí, desactivar';
+                    submitBtn.className = 'px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-rose-600 hover:bg-rose-700';
+                }
+            } else {
+                if (titulo) titulo.textContent = '¿Activar usuario?';
+                msg.textContent = `Vas a reactivar a "${nombre}"${rol}. Podrá volver a iniciar sesión con sus credenciales.`;
+                if (iconWrap) iconWrap.className = 'w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0';
+                if (submitBtn) {
+                    submitBtn.textContent = 'Sí, activar';
+                    submitBtn.className = 'px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-emerald-600 hover:bg-emerald-700';
+                }
+            }
+
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            });
+            return;
+        }
+
+        if (e.target.closest('[data-close-modal-usuario]') || e.target.id === 'modalEstadoUsuario') {
+            cerrarModalEstadoUsuario();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') cerrarModalEstadoUsuario();
+    });
+})();
+
 const themeStorageKey = 'finora-theme-v2';
 const storedTheme = window.localStorage.getItem(themeStorageKey);
 let themeTransitionTimeout = null;

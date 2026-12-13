@@ -60,98 +60,120 @@
                     Registrado el {{ $cliente->created_at->format('d/m/Y H:i') }}
                 </p>
             </div>
-            <div class="bg-slate-50 px-5 py-3.5 rounded-xl border border-slate-200 text-right">
-                <span class="text-xs text-finora-subtle font-medium block">Deuda Pendiente</span>
-                <span class="text-xl font-heading font-extrabold text-finora-navy">
+            <div class="bg-slate-50 px-5 py-3.5 rounded-2xl border border-slate-200/80 text-left sm:text-right shrink-0">
+                <span class="text-[11px] text-finora-subtle font-semibold block">Deuda Pendiente</span>
+                <span class="text-xl font-heading font-extrabold whitespace-nowrap {{ (float) $totalDeuda > 0 ? 'text-rose-600' : 'text-emerald-700' }}">
                     @money($totalDeuda)
                 </span>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-3">
-                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                     <h3 class="font-heading font-bold text-sm text-finora-navy">Información de Contacto</h3>
-                    <a href="{{ route('panel.clientes.edit', $cliente) }}" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-cyan-50 text-slate-600 hover:text-[#008da2] text-[11px] font-bold inline-flex items-center gap-1 transition-colors">
+                    <a href="{{ route('panel.clientes.edit', $cliente) }}" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-cyan-50 text-slate-600 hover:text-[#008da2] text-[11px] font-bold inline-flex items-center gap-1 transition-colors shrink-0">
                         <span class="material-symbols-outlined text-[14px]">edit</span>
-                        <span>Editar datos</span>
+                        <span>Editar</span>
                     </a>
                 </div>
-                <div>
-                    <span class="text-xs text-finora-subtle block">Teléfono:</span>
-                    <span class="text-xs font-bold text-finora-navy">{{ $cliente->persona->telefono ?? 'Sin teléfono' }}</span>
-                </div>
-                <div>
-                    <span class="text-xs text-finora-subtle block">Email:</span>
-                    <span class="text-xs font-bold text-finora-navy">{{ $cliente->persona->email ?? 'Sin correo' }}</span>
-                </div>
-                <div>
-                    <span class="text-xs text-finora-subtle block">Dirección:</span>
-                    <span class="text-xs font-bold text-finora-navy">{{ $cliente->persona->direccion ?? 'Sin dirección' }}</span>
-                </div>
-                <div>
-                    <span class="text-xs text-finora-subtle block">Observaciones:</span>
-                    <span class="text-xs text-slate-700 italic">{{ $cliente->observaciones ?? 'Ninguna' }}</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                    <div>
+                        <span class="text-finora-subtle block">Teléfono</span>
+                        <span class="font-bold text-finora-navy">{{ $cliente->persona->telefono ?? 'Sin teléfono' }}</span>
+                    </div>
+                    <div>
+                        <span class="text-finora-subtle block">Email</span>
+                        <span class="font-bold text-finora-navy break-all">{{ $cliente->persona->email ?? 'Sin correo' }}</span>
+                    </div>
+                    <div>
+                        <span class="text-finora-subtle block">Dirección</span>
+                        <span class="font-bold text-finora-navy">{{ $cliente->persona->direccion ?? 'Sin dirección' }}</span>
+                    </div>
+                    <div>
+                        <span class="text-finora-subtle block">Observaciones</span>
+                        <span class="text-slate-700 italic">{{ $cliente->observaciones ?? 'Ninguna' }}</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-3">
-                <h3 class="font-heading font-bold text-sm text-finora-navy border-b border-slate-100 pb-2">Acceso del cliente</h3>
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-3">
+                <h3 class="font-heading font-bold text-sm text-finora-navy border-b border-slate-100 pb-2.5">Acceso del cliente</h3>
                 @if ($cliente->persona->usuario)
-                    <p class="text-xs text-emerald-700 font-semibold">Este cliente ya puede iniciar sesión en su portal.</p>
-                    <span class="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-2 py-1 text-[10px] font-bold text-emerald-800">{{ $cliente->persona->usuario->activo ? 'Acceso activo' : 'Acceso inactivo' }}</span>
+                    <div class="flex-1 flex flex-col justify-center gap-2">
+                        <p class="text-xs text-emerald-700 font-semibold">Este cliente ya puede iniciar sesión en su portal.</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-bold text-emerald-800">{{ $cliente->persona->usuario->activo ? 'Acceso activo' : 'Acceso inactivo' }}</span>
+                            @if ($cliente->persona->usuario->ultimo_acceso)
+                                <span class="text-[11px] text-slate-400">Último acceso: {{ $cliente->persona->usuario->ultimo_acceso->format('d/m/Y H:i') }}</span>
+                            @endif
+                        </div>
+                    </div>
                 @elseif(auth()->user()?->rol === 'CONSULTOR')
                     <p class="text-xs text-finora-subtle">Crea una cuenta opcional para que consulte sus pedidos y compras.</p>
                     @if ($errors->has('acceso'))
                         <p class="text-xs text-red-600">{{ $errors->first('acceso') }}</p>
                     @endif
-                    <form action="{{ route('panel.clientes.acceso', $cliente) }}" method="POST" class="space-y-2">
+                    <form action="{{ route('panel.clientes.acceso', $cliente) }}" method="POST" class="space-y-2.5">
                         @csrf
                         <input type="email" name="email" value="{{ old('email', $cliente->persona->email) }}" required placeholder="Correo de acceso" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-finora-blue">
-                        <input type="password" name="password" required minlength="6" placeholder="Contraseña inicial" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-finora-blue">
-                        <input type="password" name="password_confirmation" required minlength="6" placeholder="Confirmar contraseña" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-finora-blue">
-                        <button type="submit" class="w-full rounded-xl bg-finora-navy text-white px-3 py-2 text-xs font-bold hover:bg-finora-dark">Crear acceso</button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="password" name="password" required minlength="6" placeholder="Contraseña inicial" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-finora-blue">
+                            <input type="password" name="password_confirmation" required minlength="6" placeholder="Confirmar contraseña" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-finora-blue">
+                        </div>
+                        <button type="submit" class="w-full rounded-xl bg-finora-royal hover:bg-finora-royal-dark text-white px-3 py-2 text-xs font-bold transition-colors cursor-pointer">Crear acceso</button>
                     </form>
                 @else
                     <p class="text-xs text-finora-subtle">Este cliente aún no tiene acceso al portal web.</p>
                 @endif
             </div>
+        </div>
 
-            <div class="md:col-span-2 space-y-6">
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm">
-                    <h3 class="font-heading font-bold text-sm text-finora-navy mb-3">Historial de Ventas</h3>
-                    @if ($cliente->ventas->count() > 0)
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs divide-y divide-slate-100">
-                                <thead class="bg-[#F8FAFC] text-finora-subtle font-bold uppercase">
-                                    <tr>
-                                        <th class="py-2 px-3">ID Venta</th>
-                                        <th class="py-2 px-3">Fecha</th>
-                                        <th class="py-2 px-3">Forma Pago</th>
-                                        <th class="py-2 px-3">Estado</th>
-                                        <th class="py-2 px-3 text-right">Total</th>
-                                        <th class="py-2 px-3 text-right">Saldo</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    @foreach ($cliente->ventas as $v)
-                                        <tr>
-                                            <td class="py-2 px-3 font-bold">#{{ $v->id }}</td>
-                                            <td class="py-2 px-3 text-slate-600">{{ $v->fecha->format('d/m/Y') }}</td>
-                                            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">{{ $v->forma_pago }}</span></td>
-                                            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px]">{{ \App\Support\EstadoLabel::format($v->estado) }}</span></td>
-                                            <td class="py-2 px-3 text-right font-bold">@money($v->total)</td>
-                                            <td class="py-2 px-3 text-right font-bold text-red-600">@money($v->saldo_pendiente)</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @else
-                        <p class="text-xs text-finora-subtle py-4 text-center">Aún no hay ventas registradas para este cliente.</p>
-                    @endif
-                </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="font-heading font-bold text-sm text-finora-navy">Historial de Ventas</h3>
+                <span class="text-[11px] font-semibold text-slate-400">{{ $cliente->ventas->count() }} {{ $cliente->ventas->count() === 1 ? 'venta' : 'ventas' }}</span>
             </div>
+            @if ($cliente->ventas->count() > 0)
+                <div class="overflow-x-auto -mx-2 px-2">
+                    <table class="w-full min-w-[560px] text-left text-xs divide-y divide-slate-100">
+                        <thead class="bg-[#F8FAFC] text-finora-subtle font-bold uppercase text-[10px]">
+                            <tr>
+                                <th class="py-2.5 px-3">Venta</th>
+                                <th class="py-2.5 px-3 whitespace-nowrap">Fecha</th>
+                                <th class="py-2.5 px-3 whitespace-nowrap">Forma de pago</th>
+                                <th class="py-2.5 px-3 text-center whitespace-nowrap">Estado</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">Total</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">Saldo</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach ($cliente->ventas as $v)
+                                <tr class="hover:bg-slate-50/70 transition-colors">
+                                    <td class="py-2.5 px-3 font-bold whitespace-nowrap">
+                                        <a href="{{ route('panel.ventas.show', $v) }}" class="text-[#008da2] hover:underline">#{{ $v->id }}</a>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">{{ $v->fecha->format('d/m/Y') }}</td>
+                                    <td class="py-2.5 px-3 whitespace-nowrap">
+                                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px]">{{ \App\Support\EstadoLabel::format($v->forma_pago) }}</span>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                                        <span class="px-2 py-0.5 rounded-full bg-finora-royal-light border border-finora-royal-border text-finora-royal-dark font-bold text-[10px]">{{ \App\Support\EstadoLabel::format($v->estado) }}</span>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-right font-bold text-finora-navy whitespace-nowrap">@money($v->total)</td>
+                                    <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap {{ (float) $v->saldo_pendiente > 0 ? 'text-rose-600' : 'text-emerald-700' }}">@money($v->saldo_pendiente)</td>
+                                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                                        <a href="{{ route('panel.ventas.show', $v) }}" class="text-xs font-bold text-[#008da2] hover:underline">Ver &rarr;</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="text-xs text-finora-subtle py-4 text-center">Aún no hay ventas registradas para este cliente.</p>
+            @endif
         </div>
 
     </main>
