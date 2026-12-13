@@ -78,7 +78,7 @@ try {
 document.addEventListener('pointerenter', (e) => {
     const link = e.target.closest('a[href]');
     if (link) {
-        if (link.target === '_blank' || link.hasAttribute('download')) return;
+        if (link.target === '_blank' || link.hasAttribute('download') || link.hasAttribute('data-no-spa')) return;
         prefetchRoute(link.getAttribute('href'));
         return;
     }
@@ -491,7 +491,7 @@ function initUniversalSpaNavigation() {
 
         const href = link.getAttribute('href');
         if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
-        if (link.target === '_blank' || link.hasAttribute('download')) return;
+        if (link.target === '_blank' || link.hasAttribute('download') || link.hasAttribute('data-no-spa')) return;
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 
         let targetUrl;
@@ -1116,6 +1116,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const empty = document.getElementById('emptyCatalog');
         const emptyMessage = document.getElementById('emptyCatalogMessage');
         const allCatalogProducts = window.finoraCatalogProducts || [];
+
+        if (empty) {
+            if (empty.dataset.serverFiltered !== undefined) {
+                window.finoraIsServerFiltered = empty.dataset.serverFiltered === 'true';
+            }
+            if (empty.dataset.catalogoUrl) {
+                window.finoraCatalogoUrl = empty.dataset.catalogoUrl;
+            }
+            if (empty.dataset.ofertasUrl) {
+                window.finoraOfertasUrl = empty.dataset.ofertasUrl;
+            }
+        }
 
         if (filters.length === 0) return;
 
