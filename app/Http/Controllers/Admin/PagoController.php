@@ -15,25 +15,39 @@ class PagoController extends Controller
 {
     public function index(Request $request)
     {
+        $incluirContado = $request->boolean('incluir_contado');
         $query = Pago::with(['venta.cliente', 'registradoPor']);
 
         if ($request->filled('venta_id')) {
             $query->where('venta_id', $request->input('venta_id'));
+        } elseif (! $incluirContado) {
+            $query->whereHas('venta', fn ($q) => $q->where('forma_pago', 'CREDITO'));
         }
 
         $pagos = $query->latest('fecha')->paginate(15)->withQueryString();
 
         // Resumen de cuentas por cobrar por cliente
         $clientesDeudores = Usuario::clientes()->with(['ventas' => function ($q) {
-            $q->where('estado', 'CONFIRMADA')->with(['detalles', 'pagos']);
+            $q->where('estado', 'CONFIRMADA')->with(['detalles', 'pagos'])->orderBy('fecha');
         }])->get()->map(function ($cli) {
-            $deuda = $cli->ventas->sum(fn ($v) => $v->saldo_pendiente);
-            $cli->total_deuda = $deuda;
+            $ventasPendientes = $cli->ventas->filter(fn ($v) => $v->saldo_pendiente > 0)->values();
+            $cli->total_deuda = $ventasPendientes->sum(fn ($v) => $v->saldo_pendiente);
+            $cli->venta_pendiente_id = $ventasPendientes->first()?->id;
+            $cli->ventas_pendientes_count = $ventasPendientes->count();
 
             return $cli;
-        })->filter(fn ($cli) => $cli->total_deuda > 0);
+        })->filter(fn ($cli) => $cli->total_deuda > 0)->values();
 
-        return view('panel.pagos.index', compact('pagos', 'clientesDeudores'));
+        // Próximas cuotas pendientes / vencidas
+        $cuotasPendientes = Cuota::with(['venta.cliente'])
+            ->whereHas('venta', fn ($q) => $q->where('estado', 'CONFIRMADA'))
+            ->where('estado', '!=', 'PAGADA')
+            ->whereRaw('monto > monto_pagado')
+            ->orderBy('fecha_vencimiento')
+            ->limit(10)
+            ->get();
+
+        return view('panel.pagos.index', compact('pagos', 'clientesDeudores', 'cuotasPendientes', 'incluirContado'));
     }
 
     public function create(Request $request)

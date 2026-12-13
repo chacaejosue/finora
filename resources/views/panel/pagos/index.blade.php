@@ -61,17 +61,45 @@
 
         @if ($clientesDeudores->count() > 0)
             <div class="bg-white border border-slate-100 rounded-3xl p-5 sm:p-6 shadow-soft space-y-4">
-                <h3 class="font-heading font-bold text-sm text-[#0e1b2e]">Cuentas por Cobrar</h3>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-heading font-bold text-sm text-[#0e1b2e]">Cuentas por Cobrar</h3>
+                    <span class="text-xs font-extrabold text-rose-600 whitespace-nowrap">
+                        Total por cobrar: @money($clientesDeudores->sum('total_deuda'))
+                    </span>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     @foreach ($clientesDeudores as $cli)
-                        <div class="bg-slate-50/70 p-3.5 rounded-2xl border border-slate-100 flex justify-between items-center gap-2">
-                            <div class="min-w-0">
-                                <span class="font-bold text-xs text-[#0e1b2e] block truncate">{{ $cli->persona->nombre }} {{ $cli->persona->apellido }}</span>
-                                <span class="text-[11px] text-slate-400">{{ $cli->persona->telefono ?? 'Sin celular' }}</span>
+                        @php
+                            $telCli = preg_replace('/\D+/', '', (string) ($cli->persona->telefono ?? ''));
+                            if (strlen($telCli) === 8) {
+                                $telCli = '591' . $telCli;
+                            }
+                            $waMsgCli = "Hola {$cli->persona->nombre}, te escribo para coordinar tu saldo pendiente de " . \App\Support\FormateadorMoneda::format($cli->total_deuda) . ". ¡Gracias!";
+                            $waUrlCli = $telCli ? "https://wa.me/{$telCli}?text=" . rawurlencode($waMsgCli) : null;
+                        @endphp
+                        <div class="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/70 flex flex-col justify-between gap-3">
+                            <div class="flex justify-between items-start gap-2">
+                                <div class="min-w-0">
+                                    <span class="font-bold text-xs text-[#0e1b2e] block truncate">{{ $cli->persona->nombre }} {{ $cli->persona->apellido }}</span>
+                                    <span class="text-[11px] text-slate-400">{{ $cli->persona->telefono ?? 'Sin celular' }} &middot; {{ $cli->ventas_pendientes_count }} {{ $cli->ventas_pendientes_count === 1 ? 'venta' : 'ventas' }}</span>
+                                </div>
+                                <span class="text-sm font-black text-rose-600 shrink-0 whitespace-nowrap">@money($cli->total_deuda)</span>
                             </div>
-                            <div class="text-right shrink-0">
-                                <span class="text-xs font-extrabold text-rose-600 block">@money($cli->total_deuda)</span>
-                                <a href="{{ route('panel.clientes.show', $cli) }}" class="text-[11px] font-bold text-[#008da2] hover:underline">Ver ficha</a>
+                            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/60">
+                                @if ($waUrlCli)
+                                    <a href="{{ $waUrlCli }}" target="_blank" rel="noopener noreferrer"
+                                       class="h-8 w-8 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 text-slate-500 hover:text-emerald-700 inline-flex items-center justify-center transition-colors shrink-0"
+                                       title="Recordar saldo por WhatsApp" aria-label="Recordar saldo por WhatsApp">
+                                        <span class="material-symbols-outlined text-[16px]">chat</span>
+                                    </a>
+                                @endif
+                                @if ($cli->venta_pendiente_id)
+                                    <a href="{{ route('panel.pagos.create', ['venta_id' => $cli->venta_pendiente_id]) }}"
+                                       class="h-8 px-3 rounded-xl bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap">
+                                        <span class="material-symbols-outlined text-[15px]">payments</span>
+                                        <span>Cobrar</span>
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     @endforeach
@@ -79,10 +107,68 @@
             </div>
         @endif
 
+        @if (isset($cuotasPendientes) && $cuotasPendientes->isNotEmpty())
+            <div class="bg-white border border-slate-100 rounded-3xl p-5 sm:p-6 shadow-soft space-y-4">
+                <h3 class="font-heading font-bold text-sm text-[#0e1b2e]">Próximas Cuotas y Vencidas</h3>
+                <div class="overflow-x-auto -mx-2 px-2">
+                    <table class="w-full min-w-[520px] text-left text-xs divide-y divide-slate-100">
+                        <thead class="bg-[#F8FAFC] text-finora-subtle font-bold uppercase text-[10px]">
+                            <tr>
+                                <th class="py-2.5 px-3">Cliente</th>
+                                <th class="py-2.5 px-3 whitespace-nowrap">Venta / Cuota</th>
+                                <th class="py-2.5 px-3 whitespace-nowrap">Vencimiento</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">Saldo</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach ($cuotasPendientes as $cuota)
+                                @php
+                                    $vencida = $cuota->fecha_vencimiento && $cuota->fecha_vencimiento->isPast();
+                                    $saldoCuota = max(0, (float) $cuota->monto - (float) $cuota->monto_pagado);
+                                @endphp
+                                <tr class="{{ $vencida ? 'bg-rose-50/40' : '' }}">
+                                    <td class="py-2.5 px-3 font-bold text-[#0e1b2e]">{{ $cuota->venta->cliente->persona->nombre }} {{ $cuota->venta->cliente->persona->apellido }}</td>
+                                    <td class="py-2.5 px-3 whitespace-nowrap">
+                                        <a href="{{ route('panel.ventas.show', $cuota->venta_id) }}" class="font-semibold text-[#008da2] hover:underline">Venta #{{ $cuota->venta_id }}</a>
+                                        <span class="text-slate-400"> &middot; Cuota #{{ $cuota->numero }}</span>
+                                    </td>
+                                    <td class="py-2.5 px-3 whitespace-nowrap">
+                                        <span class="font-semibold {{ $vencida ? 'text-rose-600' : 'text-slate-600' }}">
+                                            {{ $cuota->fecha_vencimiento ? $cuota->fecha_vencimiento->format('d/m/Y') : '-' }}
+                                        </span>
+                                        @if ($vencida)
+                                            <span class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">Vencida</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-2.5 px-3 text-right font-extrabold text-[#0e1b2e] whitespace-nowrap">@money($saldoCuota)</td>
+                                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                                        <a href="{{ route('panel.pagos.create', ['venta_id' => $cuota->venta_id]) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-finora-royal-light hover:bg-finora-royal text-finora-royal-dark hover:text-white text-[11px] font-bold transition-colors">
+                                            <span>Cobrar</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <h2 class="font-heading font-bold text-sm text-[#0e1b2e]">
+                {{ ($incluirContado ?? false) ? 'Historial de Pagos (crédito y contado)' : 'Abonos de Crédito' }}
+            </h2>
+            <a href="{{ route('panel.pagos.index', ($incluirContado ?? false) ? [] : ['incluir_contado' => 1]) }}"
+               class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-white hover:border-[#008da2] hover:text-[#008da2] text-slate-600 transition-colors whitespace-nowrap">
+                {{ ($incluirContado ?? false) ? 'Ocultar contado' : 'Ver también contado' }}
+            </a>
+        </div>
+
         @if ($pagos->isEmpty())
-            <div class="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-soft">
+            <div class="bg-white border border-slate-100 rounded-3xl p-10 text-center shadow-soft">
                 <span class="material-symbols-outlined text-4xl text-slate-300 block mb-2">payments</span>
-                <p class="text-sm font-bold text-[#0e1b2e]">No se encontraron pagos registrados</p>
+                <p class="text-sm font-bold text-[#0e1b2e]">{{ ($incluirContado ?? false) ? 'No se encontraron pagos registrados' : 'Aún no hay abonos de crédito registrados' }}</p>
             </div>
         @else
             <!-- Vista Cuadrícula -->
