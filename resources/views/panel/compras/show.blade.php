@@ -42,12 +42,14 @@
             </div>
         @endif
 
-        @if ($errors->has('error'))
-            <div role="alert" class="rounded-2xl border border-red-200 bg-red-50 p-4 flex items-center justify-between text-red-800 text-sm font-medium">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-red-600">error</span>
-                    <span>{{ $errors->first('error') }}</span>
-                </div>
+        @if ($errors->any())
+            <div role="alert" class="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 text-sm font-medium space-y-1">
+                @foreach ($errors->all() as $msg)
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-red-600 shrink-0">error</span>
+                        <span>{{ $msg }}</span>
+                    </div>
+                @endforeach
             </div>
         @endif
 

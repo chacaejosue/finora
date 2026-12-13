@@ -83,7 +83,7 @@
                 @else
                     <div class="bg-slate-50/80 p-4 rounded-2xl border border-slate-200/70 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label class="block text-xs font-bold text-[#0e1b2e]">Cliente *</label>
+                            <label class="block text-xs font-bold text-[#0e1b2e]">Cliente <span class="text-rose-500">*</span></label>
                             <div class="inline-flex rounded-full border border-slate-200 bg-white p-0.5 text-xs font-semibold">
                                 <button type="button" id="tab-cliente-existente" class="px-3 py-1 rounded-full bg-[#008da2] text-white transition-all cursor-pointer">Cliente Registrado</button>
                                 <button type="button" id="tab-cliente-nuevo" class="px-3 py-1 rounded-full text-slate-500 hover:text-[#0e1b2e] transition-all cursor-pointer">Cliente Nuevo</button>
@@ -117,7 +117,7 @@
                         <div id="contenedor-cliente-nuevo" class="hidden space-y-3 pt-2 border-t border-slate-200/70">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
-                                    <label for="nuevo_cliente_nombre" class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Nombre *</label>
+                                    <label for="nuevo_cliente_nombre" class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Nombre <span class="text-rose-500">*</span></label>
                                     <input type="text" id="nuevo_cliente_nombre" name="nuevo_cliente_nombre" value="{{ old('nuevo_cliente_nombre') }}" placeholder="Ej. Carla" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none font-semibold">
                                     @error('nuevo_cliente_nombre') <span class="text-rose-600 text-[10px] mt-1 block">{{ $message }}</span> @enderror
                                 </div>
@@ -126,7 +126,7 @@
                                     <input type="text" id="nuevo_cliente_apellido" name="nuevo_cliente_apellido" value="{{ old('nuevo_cliente_apellido') }}" placeholder="Ej. Mendoza" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none">
                                 </div>
                                 <div>
-                                    <label for="nuevo_cliente_telefono" class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Celular / WhatsApp *</label>
+                                    <label for="nuevo_cliente_telefono" class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Celular / WhatsApp <span class="text-rose-500">*</span></label>
                                     <input type="text" id="nuevo_cliente_telefono" name="nuevo_cliente_telefono" value="{{ old('nuevo_cliente_telefono') }}" placeholder="Ej. 71234567" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none font-semibold">
                                     @error('nuevo_cliente_telefono') <span class="text-rose-600 text-[10px] mt-1 block">{{ $message }}</span> @enderror
                                 </div>
@@ -137,7 +137,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="forma_pago" class="block text-xs font-bold text-finora-navy mb-1">Forma de Pago *</label>
+                        <label for="forma_pago" class="block text-xs font-bold text-finora-navy mb-1">Forma de Pago <span class="text-rose-500">*</span></label>
                         <select id="forma_pago" name="forma_pago" required class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
                             <option value="CONTADO" {{ old('forma_pago', $preferenciaPago ?? 'CONTADO') === 'CONTADO' ? 'selected' : '' }}>CONTADO (Pago inmediato)</option>
                             <option value="CREDITO" {{ old('forma_pago', $preferenciaPago ?? 'CONTADO') === 'CREDITO' ? 'selected' : '' }}>CRÉDITO (Cuenta por cobrar)</option>
@@ -164,7 +164,7 @@
                         </div>
                     </div>
                     <div id="metodo-pago-container">
-                        <label for="metodo_pago" class="block text-xs font-bold text-finora-navy mb-1">Método de pago *</label>
+                        <label for="metodo_pago" class="block text-xs font-bold text-finora-navy mb-1">Método de pago <span class="text-rose-500">*</span></label>
                         <select id="metodo_pago" name="metodo_pago" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
                             <option value="EFECTIVO" {{ old('metodo_pago', 'EFECTIVO') === 'EFECTIVO' ? 'selected' : '' }}>Efectivo</option>
                             <option value="TRANSFERENCIA" {{ old('metodo_pago') === 'TRANSFERENCIA' ? 'selected' : '' }}>Transferencia bancaria</option>
@@ -225,7 +225,7 @@
                         @else
                             <div class="item-row grid grid-cols-1 sm:grid-cols-12 gap-3 items-start bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/70">
                                 <div class="sm:col-span-6">
-                                    <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
+                                    <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto <span class="text-rose-500">*</span></label>
                                     <select name="detalles[0][producto_id]" required class="product-select w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                                         <option value="">Seleccionar producto...</option>
                                         @foreach ($productos as $prod)
@@ -235,11 +235,11 @@
                                     <span class="stock-hint hidden mt-1 text-[11px] font-semibold whitespace-nowrap"></span>
                                 </div>
                                 <div class="sm:col-span-3">
-                                    <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad *</label>
+                                    <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad <span class="text-rose-500">*</span></label>
                                     <input type="number" min="1" name="detalles[0][cantidad]" value="1" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                                 </div>
                                 <div class="sm:col-span-3">
-                                    <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Precio Unitario (Bs) *</label>
+                                    <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Precio Unitario (Bs) <span class="text-rose-500">*</span></label>
                                     <input type="number" step="0.01" min="0" name="detalles[0][precio_unitario]" value="0.00" required class="precio-unitario-input w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#0e1b2e] outline-none">
                                 </div>
                             </div>
@@ -356,7 +356,7 @@
                         div.className = 'item-row grid grid-cols-1 sm:grid-cols-12 gap-3 items-start bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/70 relative';
                         div.innerHTML = `
                             <div class="sm:col-span-5">
-                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto <span class="text-rose-500">*</span></label>
                                 <select name="detalles[${itemIdx}][producto_id]" required class="product-select w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                                     <option value="">Seleccionar producto...</option>
                                     ${productsOptions}
@@ -364,11 +364,11 @@
                                 <span class="stock-hint hidden mt-1 text-[11px] font-semibold whitespace-nowrap"></span>
                             </div>
                             <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad *</label>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad <span class="text-rose-500">*</span></label>
                                 <input type="number" min="1" name="detalles[${itemIdx}][cantidad]" value="1" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                             </div>
                             <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Precio Unitario (Bs) *</label>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Precio Unitario (Bs) <span class="text-rose-500">*</span></label>
                                 <input type="number" step="0.01" min="0" name="detalles[${itemIdx}][precio_unitario]" value="0.00" required class="precio-unitario-input w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#0e1b2e] outline-none">
                             </div>
                             <div class="sm:col-span-1 text-right pt-6">

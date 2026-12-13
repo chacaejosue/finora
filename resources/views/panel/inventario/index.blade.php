@@ -316,7 +316,7 @@
             <form action="{{ route('panel.inventario.ajuste') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="ajuste_producto_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Producto *</label>
+                    <label for="ajuste_producto_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Producto <span class="text-rose-500">*</span></label>
                     <select id="ajuste_producto_id" name="producto_id" required
                             class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         <option value="">Seleccionar producto...</option>
@@ -328,7 +328,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="ajuste_tipo" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Tipo *</label>
+                        <label for="ajuste_tipo" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Tipo <span class="text-rose-500">*</span></label>
                         <select id="ajuste_tipo" name="tipo" required
                                 class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                             <option value="AJUSTE_ENTRADA" @selected(old('tipo') === 'AJUSTE_ENTRADA')>Entrada (+)</option>
@@ -336,14 +336,14 @@
                         </select>
                     </div>
                     <div>
-                        <label for="ajuste_cantidad" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Cantidad *</label>
+                        <label for="ajuste_cantidad" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Cantidad <span class="text-rose-500">*</span></label>
                         <input type="number" id="ajuste_cantidad" name="cantidad" min="1" value="{{ old('cantidad') }}" required placeholder="1"
                                class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#008da2] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                     </div>
                 </div>
 
                 <div>
-                    <label for="ajuste_observacion" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Motivo / observación *</label>
+                    <label for="ajuste_observacion" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Motivo / observación <span class="text-rose-500">*</span></label>
                     <input type="text" id="ajuste_observacion" name="observacion" maxlength="255" value="{{ old('observacion') }}" required placeholder="Ej. Conteo físico o merma"
                            class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                 </div>

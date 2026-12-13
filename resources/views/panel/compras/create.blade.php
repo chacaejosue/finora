@@ -49,7 +49,7 @@
             <!-- 1. Proveedor y Forma de Pago -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="proveedor_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Proveedor *</label>
+                    <label for="proveedor_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Proveedor <span class="text-rose-500">*</span></label>
                     <select id="proveedor_id" name="proveedor_id" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         <option value="">Seleccionar proveedor...</option>
                         @foreach ($proveedores as $prov)
@@ -60,7 +60,7 @@
                 </div>
 
                 <div>
-                    <label for="forma_pago" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Forma de pago *</label>
+                    <label for="forma_pago" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Forma de pago <span class="text-rose-500">*</span></label>
                     <select id="forma_pago" name="forma_pago" required class="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-[#0e1b2e] focus:bg-white focus:ring-2 focus:ring-[#008da2] outline-none">
                         <option value="CREDITO" {{ old('forma_pago', 'CREDITO') === 'CREDITO' ? 'selected' : '' }}>Crédito con proveedor (21 días)</option>
                         <option value="CONTADO" {{ old('forma_pago') === 'CONTADO' ? 'selected' : '' }}>Al contado (pago inmediato)</option>
@@ -72,7 +72,7 @@
             <!-- Origen de Fondos (visible si es Al Contado) -->
             <div id="contenedor-origen-fondos" class="{{ old('forma_pago', 'CREDITO') === 'CONTADO' ? '' : 'hidden' }} bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <label for="metodo_pago" class="block text-xs font-bold text-[#0e1b2e]">Cuenta de pago *</label>
+                    <label for="metodo_pago" class="block text-xs font-bold text-[#0e1b2e]">Cuenta de pago <span class="text-rose-500">*</span></label>
                     <div class="flex items-center gap-3 text-[11px] text-slate-500">
                         <span>Caja: <strong class="text-[#0e1b2e]">Bs {{ number_format($saldoCaja, 2) }}</strong></span>
                         <span>&middot;</span>
@@ -101,6 +101,7 @@
                 </div>
 
                 <div id="items-container" class="space-y-3">
+                    <p class="text-[11px] text-slate-500"><strong>Pagado c/u:</strong> lo que pagas al proveedor (no el precio de venta).</p>
                     <div class="item-row bg-slate-50/70 p-4 rounded-2xl border border-slate-200/70 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-bold text-slate-400">Ítem #1</span>
@@ -111,7 +112,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                             <div class="sm:col-span-5 campo-prod-existente">
-                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto <span class="text-rose-500">*</span></label>
                                 <select name="detalles[0][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none">
                                     <option value="">Seleccionar producto...</option>
                                     @foreach ($productos as $prod)
@@ -120,18 +121,18 @@
                                 </select>
                             </div>
                             <div class="sm:col-span-5 campo-prod-nuevo hidden space-y-1">
-                                <label class="block text-[11px] font-bold text-[#0e1b2e]">Producto nuevo *</label>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e]">Producto nuevo <span class="text-rose-500">*</span></label>
                                 <div class="grid grid-cols-2 gap-1.5">
                                     <input type="text" name="detalles[0][nuevo_producto_nombre]" placeholder="Nombre" class="input-nombre-nuevo w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-[#0e1b2e] outline-none">
                                     <input type="text" name="detalles[0][nuevo_producto_codigo]" placeholder="Código" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-[#0e1b2e] outline-none">
                                 </div>
                             </div>
                             <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad *</label>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad <span class="text-rose-500">*</span></label>
                                 <input type="number" min="1" name="detalles[0][cantidad]" value="1" required class="input-cantidad w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                             </div>
                             <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Costo (Bs) *</label>
+                                <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1"title="Lo que pagas al proveedor por unidad (no el precio de venta)">Pagado c/u <span class="text-rose-500">*</span></label>
                                 <input type="number" step="0.01" min="0" name="detalles[0][costo_unitario]" value="0.00" required class="input-costo-bob w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#0e1b2e] outline-none">
                             </div>
                             <div class="sm:col-span-2">
@@ -302,25 +303,25 @@
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                         <div class="sm:col-span-5 campo-prod-existente">
-                            <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto *</label>
+                            <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Producto <span class="text-rose-500">*</span></label>
                             <select name="detalles[${itemIdx}][producto_id]" required class="select-prod w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] focus:ring-2 focus:ring-[#008da2] outline-none">
                                 <option value="">Seleccionar producto...</option>
                                 ${productsOptions}
                             </select>
                         </div>
                         <div class="sm:col-span-5 campo-prod-nuevo hidden space-y-1">
-                            <label class="block text-[11px] font-bold text-[#0e1b2e]">Producto nuevo *</label>
+                            <label class="block text-[11px] font-bold text-[#0e1b2e]">Producto nuevo <span class="text-rose-500">*</span></label>
                             <div class="grid grid-cols-2 gap-1.5">
                                 <input type="text" name="detalles[${itemIdx}][nuevo_producto_nombre]" placeholder="Nombre" class="input-nombre-nuevo w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-[#0e1b2e] outline-none">
                                 <input type="text" name="detalles[${itemIdx}][nuevo_producto_codigo]" placeholder="Código" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-[#0e1b2e] outline-none">
                             </div>
                         </div>
                         <div class="sm:col-span-2">
-                            <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad *</label>
+                            <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Cantidad <span class="text-rose-500">*</span></label>
                             <input type="number" min="1" name="detalles[${itemIdx}][cantidad]" value="1" required class="input-cantidad w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0e1b2e] outline-none">
                         </div>
                         <div class="sm:col-span-2">
-                            <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1">Costo (Bs) *</label>
+                            <label class="block text-[11px] font-bold text-[#0e1b2e] mb-1"title="Lo que pagas al proveedor por unidad (no el precio de venta)">Pagado c/u <span class="text-rose-500">*</span></label>
                             <input type="number" step="0.01" min="0" name="detalles[${itemIdx}][costo_unitario]" value="0.00" required class="input-costo-bob w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#0e1b2e] outline-none">
                         </div>
                         <div class="sm:col-span-2">
