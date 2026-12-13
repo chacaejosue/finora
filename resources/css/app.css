@@ -1578,7 +1578,7 @@ html.dark .admin-welcome-card .text-slate-300 {
     box-shadow: 0 8px 24px rgba(11, 25, 44, 0.16);
     backdrop-filter: blur(12px);
     cursor: pointer;
-    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    transition: bottom 240ms cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .finora-theme-toggle:hover {
@@ -1620,8 +1620,56 @@ html.dark .bg-teal-50,
 html.dark .bg-cyan-50,
 html.dark .bg-blue-50,
 html.dark .bg-purple-50,
-html.dark .bg-amber-50 {
-    background-color: #243b58 !important;
+html.dark .bg-amber-50,
+html.dark .bg-finora-royal-light {
+    background-color: #1c314d !important;
+}
+
+html.dark .bg-emerald-100 {
+    background-color: #133b32 !important;
+}
+
+html.dark .bg-amber-100 {
+    background-color: #4a3314 !important;
+}
+
+html.dark .bg-cyan-100 {
+    background-color: #133f52 !important;
+}
+
+html.dark .bg-rose-100,
+html.dark .bg-red-100 {
+    background-color: #4b202e !important;
+}
+
+html.dark .text-finora-royal-deep,
+html.dark .text-finora-royal-dark {
+    color: #8cc4ff !important;
+}
+
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+    color: #6ee7b7 !important;
+}
+
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+    color: #fcd34d !important;
+}
+
+html.dark .text-cyan-800,
+html.dark .text-cyan-700,
+html.dark .text-\[\#008da2\],
+html.dark .text-\[\#007c91\] {
+    color: #67e8f9 !important;
+}
+
+html.dark .text-rose-800,
+html.dark .text-rose-700,
+html.dark .text-red-800,
+html.dark .text-red-700 {
+    color: #fda4af !important;
 }
 
 html.dark .bg-red-50,
@@ -1629,18 +1677,31 @@ html.dark .bg-rose-50 {
     background-color: #482936 !important;
 }
 
-html.dark [class~="bg-cyan-50/50"] {
-    background-color: #16445f !important;
+html.dark [class~="bg-cyan-50/50"],
+html.dark [class~="bg-finora-royal-light/70"],
+html.dark [class~="bg-finora-royal-light/40"],
+html.dark [class~="bg-emerald-50/20"],
+html.dark [class~="bg-emerald-50/15"],
+html.dark [class~="bg-cyan-50/15"],
+html.dark [class~="bg-amber-50/20"],
+html.dark [class~="bg-rose-50/15"] {
+    background-color: #162a40 !important;
 }
 
 html.dark .border-teal-200,
 html.dark .border-cyan-200,
+html.dark .border-cyan-300,
 html.dark .border-blue-200,
 html.dark .border-purple-200,
 html.dark .border-amber-200,
+html.dark .border-amber-300,
+html.dark .border-emerald-200,
+html.dark .border-emerald-300,
+html.dark .border-finora-royal-border,
 html.dark .border-red-200,
-html.dark .border-rose-200 {
-    border-color: #42617f !important;
+html.dark .border-rose-200,
+html.dark .border-rose-300 {
+    border-color: #365270 !important;
 }
 
 @media (max-width: 640px) {

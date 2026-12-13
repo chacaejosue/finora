@@ -185,15 +185,22 @@
                     <form id="publicOrderForm" action="{{ route('carrito.pedido') }}" method="POST" class="mt-5 space-y-4">
                         @csrf
 
+                        @php
+                            $clienteAuth = (auth()->check() && auth()->user()->rol === 'CLIENTE') ? auth()->user() : null;
+                            $nombrePrefill = $clienteAuth ? trim(($clienteAuth->persona?->nombre ?? $clienteAuth->nombre ?? '') . ' ' . ($clienteAuth->persona?->apellido ?? $clienteAuth->apellido ?? '')) : '';
+                            $telefonoPrefill = $clienteAuth ? ($clienteAuth->persona?->telefono ?? $clienteAuth->telefono ?? '') : '';
+                            $direccionPrefill = $clienteAuth ? ($clienteAuth->persona?->direccion ?? $clienteAuth->direccion ?? '') : '';
+                            $emailPrefill = $clienteAuth ? ($clienteAuth->persona?->email ?? $clienteAuth->email ?? '') : '';
+                        @endphp
                         <!-- Campo Nombre -->
                         <div>
                             <label for="inputNombre" class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
                                 <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                                 </svg>
-                                <span>Tu Nombre y Apellido *</span>
+                                <span>Tu Nombre y Apellido <span class="text-rose-500">*</span></span>
                             </label>
-                            <input id="inputNombre" name="nombre" autocomplete="name" maxlength="100" value="{{ old('nombre') }}" required
+                            <input id="inputNombre" name="nombre" autocomplete="name" maxlength="100" value="{{ old('nombre', $nombrePrefill) }}" required
                                    placeholder="Ej. María Fernández"
                                    class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none focus:bg-white focus:ring-2 focus:ring-[#008da2] focus:border-transparent transition-all">
                         </div>
@@ -204,9 +211,9 @@
                                 <svg class="w-3.5 h-3.5 text-emerald-500 fill-current" viewBox="0 0 24 24">
                                     <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.995.545 1.761.791 2.796.791 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.778-5.768-5.778zm0-2c4.28 0 7.768 3.488 7.768 7.778 0 4.281-3.487 7.766-7.768 7.766-1.328 0-2.597-.336-3.716-.941l-4.315 1.131 1.152-4.212c-.7-1.189-1.089-2.56-1.089-3.744 0-4.29 3.488-7.778 7.768-7.778z"/>
                                 </svg>
-                                <span>Tu Teléfono WhatsApp *</span>
+                                <span>Tu Teléfono WhatsApp <span class="text-rose-500">*</span></span>
                             </label>
-                            <input id="inputTelefono" type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="30" value="{{ old('telefono') }}" required
+                            <input id="inputTelefono" type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="30" value="{{ old('telefono', $telefonoPrefill) }}" required
                                    placeholder="Ej. 70012345"
                                    class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none focus:bg-white focus:ring-2 focus:ring-[#008da2] focus:border-transparent transition-all">
                         </div>
@@ -256,7 +263,7 @@
                             <div id="opcionalesContainer" class="hidden mt-3 space-y-3 p-4 rounded-2xl bg-slate-50/70 border border-slate-200/70 transition-all">
                                 <label class="block text-xs font-semibold text-slate-700">
                                     <span>Dirección o referencia de entrega</span>
-                                    <input name="direccion" autocomplete="street-address" maxlength="255" value="{{ old('direccion') }}"
+                                    <input name="direccion" autocomplete="street-address" maxlength="255" value="{{ old('direccion', $direccionPrefill) }}"
                                            placeholder="Ciudad, zona, calle o lugar de encuentro"
                                            class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#008da2]">
                                 </label>
@@ -270,7 +277,7 @@
                                     </label>
                                     <label class="block text-xs font-semibold text-slate-700">
                                         <span>Correo electrónico</span>
-                                        <input type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email') }}"
+                                        <input type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email', $emailPrefill) }}"
                                                placeholder="tu@correo.com"
                                                class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#008da2]">
                                     </label>

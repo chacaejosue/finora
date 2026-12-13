@@ -118,7 +118,7 @@
                     <span class="material-symbols-outlined text-base text-[#008da2]">shopping_bag</span>
                 </div>
                 <strong class="block mt-1 text-2xl font-extrabold text-[#0e1b2e]">{{ $totalPedidos }}</strong>
-                <span class="text-[11px] text-slate-500">{{ $pedidosListos->count() }} listo(s) para entrega</span>
+                <span class="text-[11px] text-slate-500">{{ $pedidosListos->count() }} {{ $pedidosListos->count() === 1 ? 'listo' : 'listos' }} para recoger</span>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-soft">
@@ -181,20 +181,20 @@
                         @foreach ($pedidos as $pedido)
                             @php
                                 $estadoClass = match ($pedido->estado) {
-                                    'ENTREGADO' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                                    'COMPLETADO', 'ENTREGADO' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
                                     'LISTO_ENTREGA', 'RESERVADO' => 'bg-cyan-50 text-[#008da2] border-cyan-200/80',
                                     'CANCELADO', 'ANULADO' => 'bg-rose-50 text-rose-700 border-rose-200/80',
                                     default => 'bg-amber-50 text-amber-700 border-amber-200/80',
                                 };
                                 $estadoTexto = match ($pedido->estado) {
-                                    'ENTREGADO' => 'Entregado',
+                                    'COMPLETADO', 'ENTREGADO' => 'Entregado',
                                     'LISTO_ENTREGA', 'RESERVADO' => 'Listo para entrega',
                                     'PENDIENTE_ABASTECIMIENTO' => 'Preparando stock',
                                     'CANCELADO', 'ANULADO' => 'Cancelado',
                                     default => 'Recibido',
                                 };
                                 $pasoPedido = match ($pedido->estado) {
-                                    'ENTREGADO' => 3,
+                                    'COMPLETADO', 'ENTREGADO' => 3,
                                     'LISTO_ENTREGA', 'RESERVADO' => 2,
                                     'CANCELADO', 'ANULADO' => 0,
                                     default => 1,

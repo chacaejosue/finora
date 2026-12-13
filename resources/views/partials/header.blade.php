@@ -112,7 +112,7 @@
 </style>
 
 <header class="w-full bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-sky-100/60 transition-all" id="mainHeader">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
         <!-- Brand Logo (Portal de Catálogo de Consultoría) -->
         <a aria-label="Catálogo Digital Inicio" class="flex items-center gap-2.5 shrink-0 group cursor-pointer" href="{{ request()->routeIs('landing') ? '#inicio' : route('landing') }}" id="nav-inicio" data-nav-target="inicio">
             <img src="{{ asset('images/branding/finora-isotipo.svg') }}" class="w-9 h-9 object-contain group-hover:scale-105 transition-transform" alt="Catálogo Digital">
