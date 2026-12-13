@@ -143,14 +143,25 @@
                             <option value="CREDITO" {{ old('forma_pago', $preferenciaPago ?? 'CONTADO') === 'CREDITO' ? 'selected' : '' }}>CRÉDITO (Cuenta por cobrar)</option>
                         </select>
                     </div>
-                    <div id="cuotas-container" class="hidden">
-                        <label for="numero_cuotas" class="block text-xs font-bold text-finora-navy mb-1">Número de cuotas</label>
-                        <select id="numero_cuotas" name="numero_cuotas" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
-                            @foreach ([1, 2, 3, 4, 6, 12] as $cuotas)
-                                <option value="{{ $cuotas }}" {{ (int) old('numero_cuotas', 1) === $cuotas ? 'selected' : '' }}>{{ $cuotas }} {{ $cuotas === 1 ? 'cuota' : 'cuotas' }}</option>
-                            @endforeach
-                        </select>
-                        @error('numero_cuotas') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
+                    <div id="cuotas-container" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="numero_cuotas" class="block text-xs font-bold text-finora-navy mb-1">Número de cuotas</label>
+                            <select id="numero_cuotas" name="numero_cuotas" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
+                                @foreach ([1, 2, 3, 4, 6, 12] as $cuotas)
+                                    <option value="{{ $cuotas }}" {{ (int) old('numero_cuotas', 1) === $cuotas ? 'selected' : '' }}>{{ $cuotas }} {{ $cuotas === 1 ? 'cuota' : 'cuotas' }}</option>
+                                @endforeach
+                            </select>
+                            @error('numero_cuotas') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label for="frecuencia_cuotas" class="block text-xs font-bold text-finora-navy mb-1">Frecuencia</label>
+                            <select id="frecuencia_cuotas" name="frecuencia_cuotas" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:bg-white focus:ring-2 focus:ring-finora-blue outline-none">
+                                <option value="SEMANAL" {{ old('frecuencia_cuotas', 'MENSUAL') === 'SEMANAL' ? 'selected' : '' }}>Semanal (7 días)</option>
+                                <option value="QUINCENAL" {{ old('frecuencia_cuotas', 'MENSUAL') === 'QUINCENAL' ? 'selected' : '' }}>Quincenal (15 días)</option>
+                                <option value="MENSUAL" {{ old('frecuencia_cuotas', 'MENSUAL') === 'MENSUAL' ? 'selected' : '' }}>Mensual (30 días)</option>
+                            </select>
+                            @error('frecuencia_cuotas') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
+                        </div>
                     </div>
                     <div id="metodo-pago-container">
                         <label for="metodo_pago" class="block text-xs font-bold text-finora-navy mb-1">Método de pago *</label>
