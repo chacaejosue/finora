@@ -102,8 +102,8 @@
                         <h3 class="font-heading font-extrabold text-sm text-finora-navy">Registrar Movimiento Manual</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <select name="tipo" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold">
-                                <option value="INGRESO">INGRESO</option>
-                                <option value="EGRESO">EGRESO</option>
+                                <option value="INGRESO">Ingreso</option>
+                                <option value="EGRESO">Egreso</option>
                             </select>
                             <select name="metodo" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold">
                                 <option value="EFECTIVO">EFECTIVO</option>
@@ -162,10 +162,10 @@
                                 <tr>
                                     <td class="py-2 px-4 text-slate-500">{{ $mov->fecha->format('d/m/Y H:i') }}</td>
                                     <td class="py-2 px-4">
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $mov->tipo === 'INGRESO' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' }}">{{ $mov->tipo }}</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $mov->tipo === 'INGRESO' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' }}">{{ \App\Support\EstadoLabel::format($mov->tipo) }}</span>
                                     </td>
-                                    <td class="py-2 px-4 font-mono text-[11px]">{{ $mov->origen }}</td>
-                                    <td class="py-2 px-4 font-semibold">{{ $mov->metodo }}</td>
+                                    <td class="py-2 px-4 text-xs font-medium text-slate-700">{{ \App\Support\EstadoLabel::format($mov->origen) }}</td>
+                                    <td class="py-2 px-4 font-semibold">{{ \App\Support\EstadoLabel::format($mov->metodo) }}</td>
                                     <td class="py-2 px-4">{{ $mov->concepto }}</td>
                                     <td class="py-2 px-4 text-slate-600">{{ $mov->usuario?->nombre ?? 'Sistema' }}</td>
                                     <td class="py-2 px-4 text-right font-mono font-bold {{ $mov->tipo === 'INGRESO' ? 'text-emerald-700' : 'text-rose-700' }}">
