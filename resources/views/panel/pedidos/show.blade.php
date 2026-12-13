@@ -214,7 +214,7 @@
                         <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 {{ $boxCls }}">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 {{ $numCls }}">{{ $paso['listo'] ? '✓' : $paso['num'] }}</span>
-                                <span class="text-xs font-bold truncate">{{ $paso['num'] }}. {{ $paso['titulo'] }}</span>
+                                <span class="text-xs font-bold truncate">{{ $paso['titulo'] }}</span>
                             </div>
                             @if ($paso['alerta'])
                                 <span class="shrink-0 whitespace-nowrap rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-900">{{ $paso['alerta'] }}</span>
@@ -237,7 +237,6 @@
                              <th class="py-2.5 px-3 text-center">Cantidad Reservada</th>
                              <th class="py-2.5 px-3 text-center">Stock libre</th>
                             <th class="py-2.5 px-3 text-right">Precio Acordado</th>
-                            <th class="py-2.5 px-3 text-right">Subtotal</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -248,24 +247,30 @@
                                 <td class="py-2.5 px-3 text-center font-bold">{{ $det->cantidad }}</td>
                                   <td class="py-2.5 px-3 text-center font-bold text-cyan-700 bg-cyan-50/50 dark:bg-cyan-950/70 dark:text-cyan-200 rounded">{{ $det->cantidad_reservada }}</td>
                                   <td class="py-2.5 px-3 text-center font-bold {{ $det->producto->stock_disponible > 0 ? 'text-emerald-700 dark:text-emerald-300' : ($det->cantidad_reservada >= $det->cantidad ? 'text-slate-400 dark:text-slate-500' : 'text-red-700 dark:text-red-300') }}">{{ $det->producto->stock_disponible }}</td>
-                                <td class="py-2.5 px-3 text-right text-slate-600">@money($det->precio_acordado)</td>
-                                <td class="py-2.5 px-3 text-right font-bold text-finora-navy">@money($det->subtotal)</td>
+                                <td class="py-2.5 px-3 text-right text-slate-600 whitespace-nowrap">@money($det->precio_acordado)</td>
                             </tr>
                         @endforeach
                     </tbody>
                     <tfoot class="border-t border-slate-200 font-bold text-sm text-finora-navy">
                         <tr>
-                             <td colspan="6" class="py-3 px-3 text-right">Total Pedido:</td>
-                            <td class="py-3 px-3 text-right text-finora-blue">@money($pedido->total)</td>
+                             <td colspan="5" class="py-3 px-3 text-right">Total Pedido:</td>
+                            <td class="py-3 px-3 text-right text-finora-blue whitespace-nowrap">@money($pedido->total)</td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
 
             @if ($pedido->observaciones)
+                @php
+                    $obsLegible = preg_replace_callback(
+                        '/\b(POR_CONFIRMAR|CONTADO|CREDITO|TRANSFERENCIA|EFECTIVO)\b/',
+                        fn ($m) => \App\Support\EstadoLabel::format($m[1]),
+                        $pedido->observaciones
+                    );
+                @endphp
                 <div class="pt-3 border-t border-slate-100">
                     <span class="text-xs font-bold text-finora-subtle block">Observaciones:</span>
-                    <p class="text-xs text-slate-700 mt-0.5">{{ $pedido->observaciones }}</p>
+                    <p class="text-xs text-slate-700 mt-0.5">{{ $obsLegible }}</p>
                 </div>
             @endif
 
