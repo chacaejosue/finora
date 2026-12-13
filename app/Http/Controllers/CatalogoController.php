@@ -42,7 +42,16 @@ class CatalogoController extends Controller
         $destacados = $likedProducts->concat($randomFill)->values();
         $productos = $destacados;
 
-        return view('landing', compact('categorias', 'productos', 'destacados'));
+        $maxDescuentoOferta = (int) (clone $baseQuery)
+            ->where('en_oferta', true)
+            ->whereNotNull('precio_oferta')
+            ->where('precio_oferta', '>', 0)
+            ->whereColumn('precio_oferta', '<', 'precio_venta_actual')
+            ->get(['precio_venta_actual', 'precio_oferta'])
+            ->map(fn (Producto $p) => (int) round((($p->precio_venta_actual - $p->precio_oferta) / $p->precio_venta_actual) * 100))
+            ->max();
+
+        return view('landing', compact('categorias', 'productos', 'destacados', 'maxDescuentoOferta'));
     }
 
     /**

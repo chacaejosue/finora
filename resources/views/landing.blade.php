@@ -333,11 +333,15 @@
                             Cuida tu piel con<br>lo mejor de Natura
                         </h2>
                         <p class="text-slate-600 text-sm sm:text-base pb-2 font-normal">
-                            Hasta 40% OFF en productos seleccionados de catálogo.
+                            @if(($maxDescuentoOferta ?? 0) > 0)
+                                Hasta {{ $maxDescuentoOferta }}% OFF en productos seleccionados de catálogo.
+                            @else
+                                Explora nuestra selección de productos destacados de catálogo.
+                            @endif
                         </p>
                         <div>
-                            <a class="inline-flex items-center gap-2.5 px-7 py-3 bg-[#0e1b2e] hover:bg-slate-800 text-white font-medium rounded-full shadow-md transition-transform hover:-translate-y-0.5 cursor-pointer" href="{{ route('ofertas') }}">
-                                <span class="">Ver ofertas de ciclo</span>
+                            <a class="inline-flex items-center gap-2.5 px-7 py-3 bg-[#0e1b2e] hover:bg-slate-800 text-white font-medium rounded-full shadow-md transition-transform hover:-translate-y-0.5 cursor-pointer" href="{{ ($maxDescuentoOferta ?? 0) > 0 ? route('ofertas') : route('categorias') }}">
+                                <span>{{ ($maxDescuentoOferta ?? 0) > 0 ? 'Ver ofertas de ciclo' : 'Ver catálogo completo' }}</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                                 </svg>
@@ -356,12 +360,14 @@
                                  src="{{ asset('images/skincare-model.webp') }}">
                         </div>
 
+                        @if(($maxDescuentoOferta ?? 0) > 0)
                         <!-- Promo Discount Badge -->
                         <div class="absolute right-2 sm:right-6 lg:right-6 top-4 sm:top-1/2 sm:-translate-y-1/2 z-20 bg-white/95 backdrop-blur-md rounded-full w-24 h-24 sm:w-28 sm:h-28 flex flex-col items-center justify-center shadow-xl border border-sky-100">
                             <span class="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase tracking-wider">Hasta</span>
-                            <span class="text-2xl sm:text-3xl font-extrabold text-[#0e1b2e] leading-none">40%</span>
+                            <span class="text-2xl sm:text-3xl font-extrabold text-[#0e1b2e] leading-none">{{ $maxDescuentoOferta }}%</span>
                             <span class="text-xs font-bold text-[#0e1b2e]">OFF</span>
                         </div>
+                        @endif
                     </div>
                 </div>
             </div>
