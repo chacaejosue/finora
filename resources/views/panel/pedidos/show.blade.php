@@ -93,10 +93,15 @@
                             <span>Reintentar reserva de stock</span>
                         </button>
                     </form>
-                @elseif ($pedido->estado === 'RESERVADO' && ! $pedido->venta)
+                @elseif (in_array($pedido->estado, ['RESERVADO', 'LISTO_ENTREGA']) && ! $pedido->venta)
                     <a href="{{ route('panel.ventas.create', ['pedido_id' => $pedido->id]) }}" class="px-4 py-2 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs">
                         <span class="material-symbols-outlined text-[18px]">point_of_sale</span>
                         <span>Generar Venta</span>
+                    </a>
+                @elseif ($pedido->venta && $pedido->venta->estado === 'BORRADOR')
+                    <a href="{{ route('panel.ventas.show', $pedido->venta) }}" class="px-4 py-2 bg-finora-royal hover:bg-finora-royal-dark text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs">
+                        <span class="material-symbols-outlined text-[18px]">fact_check</span>
+                        <span>Confirmar Venta #{{ $pedido->venta->id }}</span>
                     </a>
                 @endif
 
@@ -122,7 +127,7 @@
                     </div>
                 @endif
 
-                @if ($pedido->estado === 'LISTO_ENTREGA')
+                @if ($pedido->estado === 'LISTO_ENTREGA' && $pedido->venta && $pedido->venta->estado === 'CONFIRMADA')
                     <form action="{{ route('panel.pedidos.entregar', $pedido) }}" method="POST" class="flex max-w-full flex-wrap items-end gap-2.5 rounded-xl border border-finora-royal-border bg-finora-royal-light/70 p-2.5 dark:border-slate-700 dark:bg-slate-800/70">
                         @csrf
                         @method('PATCH')
@@ -219,7 +224,7 @@
                             <th class="py-2.5 px-3">Producto</th>
                             <th class="py-2.5 px-3 text-center">Cantidad Pedida</th>
                              <th class="py-2.5 px-3 text-center">Cantidad Reservada</th>
-                             <th class="py-2.5 px-3 text-center">Stock disponible</th>
+                             <th class="py-2.5 px-3 text-center">Stock libre</th>
                             <th class="py-2.5 px-3 text-right">Precio Acordado</th>
                             <th class="py-2.5 px-3 text-right">Subtotal</th>
                         </tr>
@@ -231,7 +236,7 @@
                                 <td class="py-2.5 px-3 font-bold text-finora-navy">{{ $det->producto->nombre }}</td>
                                 <td class="py-2.5 px-3 text-center font-bold">{{ $det->cantidad }}</td>
                                   <td class="py-2.5 px-3 text-center font-bold text-cyan-700 bg-cyan-50/50 dark:bg-cyan-950/70 dark:text-cyan-200 rounded">{{ $det->cantidad_reservada }}</td>
-                                  <td class="py-2.5 px-3 text-center font-bold {{ $det->producto->stock_disponible > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300' }}">{{ $det->producto->stock_disponible }}</td>
+                                  <td class="py-2.5 px-3 text-center font-bold {{ $det->producto->stock_disponible > 0 ? 'text-emerald-700 dark:text-emerald-300' : ($det->cantidad_reservada >= $det->cantidad ? 'text-slate-400 dark:text-slate-500' : 'text-red-700 dark:text-red-300') }}">{{ $det->producto->stock_disponible }}</td>
                                 <td class="py-2.5 px-3 text-right text-slate-600">@money($det->precio_acordado)</td>
                                 <td class="py-2.5 px-3 text-right font-bold text-finora-navy">@money($det->subtotal)</td>
                             </tr>

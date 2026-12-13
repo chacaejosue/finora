@@ -337,7 +337,12 @@
         </div>
 
         <!-- Mensaje inteligente de estado cuando no hay resultados de búsqueda (Empty-State Recovery) -->
-        <div id="emptyCatalog" class="rounded-3xl bg-white p-8 sm:p-12 text-center shadow-card border border-slate-100 mt-6" style="display: {{ count($productos) === 0 ? 'block' : 'none' }}" role="status">
+        <div id="emptyCatalog"
+             data-server-filtered="{{ $isServerFiltered ? 'true' : 'false' }}"
+             data-catalogo-url="{{ route('categorias') }}"
+             data-ofertas-url="{{ route('ofertas') }}"
+             class="rounded-3xl bg-white p-8 sm:p-12 text-center shadow-card border border-slate-100 mt-6"
+             style="display: {{ count($productos) === 0 ? 'block' : 'none' }}" role="status">
             <div class="w-16 h-16 rounded-full bg-cyan-50 text-[#008da2] flex items-center justify-center mx-auto mb-4 shadow-xs">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
@@ -362,30 +367,19 @@
                 @endif
             </p>
 
-            <!-- Botones de acción rápida: Ver todas las categorías y explorar colecciones -->
+            <!-- Acción simple para explorar otras categorías -->
             <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col items-center gap-3">
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                    Explora alternativas disponibles
+                <span class="text-xs font-semibold text-slate-500">
+                    Explora otras categorías en el catálogo
                 </span>
-                
-                <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
-                    <a href="{{ route('categorias') }}"
-                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#008da2] text-white text-xs font-bold shadow-md shadow-cyan-300/30 hover:bg-[#007c91] transition-all cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                        </svg>
-                        <span>Ver todo el catálogo</span>
-                    </a>
-                    @foreach ($categorias as $cat)
-                        @php $altSlug = \Illuminate\Support\Str::slug($cat->nombre); @endphp
-                        @if ($altSlug !== ($categoriaSeleccionada ? \Illuminate\Support\Str::slug($categoriaSeleccionada->nombre) : null))
-                            <a href="{{ route('categorias', ['categoria' => $altSlug]) }}"
-                               class="px-3 py-1.5 rounded-full bg-slate-50 hover:bg-cyan-50 hover:text-[#008da2] border border-slate-200/80 text-slate-600 text-xs font-medium transition-colors cursor-pointer">
-                                {{ $cat->nombre }}
-                            </a>
-                        @endif
-                    @endforeach
-                </div>
+
+                <a href="{{ route('categorias') }}" data-no-spa
+                   class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#008da2] text-white text-xs font-bold shadow-md shadow-cyan-300/30 hover:bg-[#007c91] transition-all cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <span>Ver todo el catálogo</span>
+                </a>
             </div>
 
             <!-- Canal directo WhatsApp por si buscan algo de la revista física -->

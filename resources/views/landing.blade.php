@@ -443,7 +443,6 @@
                             </span>
                             @else
                             <span class="absolute bottom-2 left-2 z-10 px-2 py-0.5 rounded-full bg-amber-500/90 backdrop-blur-xs text-white text-[10px] font-bold shadow-xs flex items-center gap-1">
-                                <span class="text-[9px]">📦</span>
                                 A Pedido
                             </span>
                             @endif
