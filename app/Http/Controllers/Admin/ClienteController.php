@@ -50,8 +50,8 @@ class ClienteController extends Controller
 
         DB::transaction(function () use ($validated) {
             Usuario::create([
-                'nombre' => $validated['nombre'],
-                'apellido' => $validated['apellido'] ?? null,
+                'nombre' => mb_strtoupper(trim($validated['nombre']), 'UTF-8'),
+                'apellido' => filled($validated['apellido'] ?? null) ? mb_strtoupper(trim($validated['apellido']), 'UTF-8') : null,
                 'telefono' => $validated['telefono'] ?? null,
                 'email' => $validated['email'] ?? null,
                 'direccion' => $validated['direccion'] ?? null,
@@ -90,8 +90,8 @@ class ClienteController extends Controller
 
         DB::transaction(function () use ($validated, $cliente, $request) {
             $cliente->update([
-                'nombre' => $validated['nombre'],
-                'apellido' => $validated['apellido'] ?? null,
+                'nombre' => mb_strtoupper(trim($validated['nombre']), 'UTF-8'),
+                'apellido' => filled($validated['apellido'] ?? null) ? mb_strtoupper(trim($validated['apellido']), 'UTF-8') : null,
                 'telefono' => $validated['telefono'] ?? null,
                 'email' => $validated['email'] ?? null,
                 'direccion' => $validated['direccion'] ?? null,
