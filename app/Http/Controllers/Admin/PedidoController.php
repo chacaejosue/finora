@@ -16,7 +16,7 @@ class PedidoController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Pedido::with(['cliente', 'registradoPor', 'detalles']);
+        $query = Pedido::with(['cliente', 'registradoPor', 'detalles.producto']);
 
         if ($request->filled('estado')) {
             $query->where('estado', $request->input('estado'));
@@ -35,10 +35,17 @@ class PedidoController extends Controller
     public function ultimos(Request $request)
     {
         $desdeId = $request->query('desde_id');
+        $pendientesCount = Pedido::whereIn('estado', [
+            'PENDIENTE',
+            'RESERVADO',
+            'PENDIENTE_ABASTECIMIENTO',
+            'LISTO_ENTREGA',
+        ])->count();
 
         if ($desdeId === null || $desdeId === '') {
             return response()->json([
                 'ultimo_id' => Pedido::max('id') ?? 0,
+                'pendientes_count' => $pendientesCount,
                 'pedidos' => [],
             ]);
         }
@@ -51,6 +58,7 @@ class PedidoController extends Controller
 
         return response()->json([
             'ultimo_id' => $nuevos->max('id') ?? (int) $desdeId,
+            'pendientes_count' => $pendientesCount,
             'pedidos' => $nuevos->map(fn (Pedido $pedido) => [
                 'id' => $pedido->id,
                 'cliente_nombre' => $pedido->cliente ? $pedido->cliente->nombre_completo : 'Cliente no especificado',

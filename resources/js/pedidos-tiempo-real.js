@@ -1,3 +1,12 @@
+function updatePedidosPendientesBadge(count) {
+    const num = Number(count) || 0;
+    const text = num > 99 ? '99+' : String(num);
+    document.querySelectorAll('[data-pedidos-pendientes-badge]').forEach((badge) => {
+        badge.textContent = text;
+        badge.classList.toggle('hidden', num <= 0);
+    });
+}
+
 function playChime() {
     try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -178,6 +187,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (res.ok) {
                 const data = await res.json();
+
+                if (typeof data.pendientes_count === 'number') {
+                    updatePedidosPendientesBadge(data.pendientes_count);
+                }
 
                 if (ultimoId === null) {
                     // First sync: set benchmark id
