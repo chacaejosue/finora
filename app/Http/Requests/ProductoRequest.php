@@ -25,7 +25,7 @@ class ProductoRequest extends FormRequest
             $merge['nombre'] = mb_strtoupper(trim((string) $this->input('nombre')), 'UTF-8');
         }
         if ($this->has('descripcion') && $this->filled('descripcion')) {
-            $merge['descripcion'] = mb_strtoupper(trim((string) $this->input('descripcion')), 'UTF-8');
+            $merge['descripcion'] = trim((string) $this->input('descripcion'));
         }
         if (! empty($merge)) {
             $this->merge($merge);
