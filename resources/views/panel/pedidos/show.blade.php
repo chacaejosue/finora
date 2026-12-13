@@ -226,6 +226,9 @@
                 </div>
             @endif
 
+            @php
+                $yaVendido = (bool) $pedido->venta && $pedido->venta->estado === 'CONFIRMADA';
+            @endphp
             <h3 class="font-heading font-bold text-sm text-finora-navy">Items del Pedido</h3>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs divide-y divide-slate-100">
@@ -234,8 +237,8 @@
                             <th class="py-2.5 px-3">Código</th>
                             <th class="py-2.5 px-3">Producto</th>
                             <th class="py-2.5 px-3 text-center">Cantidad Pedida</th>
-                             <th class="py-2.5 px-3 text-center">Cantidad Reservada</th>
-                             <th class="py-2.5 px-3 text-center">Stock libre</th>
+                            <th class="py-2.5 px-3 text-center">{{ $yaVendido ? 'Estado' : 'Cantidad Reservada' }}</th>
+                            <th class="py-2.5 px-3 text-center">Stock libre</th>
                             <th class="py-2.5 px-3 text-right">Precio Acordado</th>
                         </tr>
                     </thead>
@@ -245,8 +248,16 @@
                                 <td class="py-2.5 px-3 font-mono text-slate-600 font-bold">{{ $det->producto->codigo }}</td>
                                 <td class="py-2.5 px-3 font-bold text-finora-navy">{{ $det->producto->nombre }}</td>
                                 <td class="py-2.5 px-3 text-center font-bold">{{ $det->cantidad }}</td>
-                                  <td class="py-2.5 px-3 text-center font-bold text-cyan-700 bg-cyan-50/50 dark:bg-cyan-950/70 dark:text-cyan-200 rounded">{{ $det->cantidad_reservada }}</td>
-                                  <td class="py-2.5 px-3 text-center font-bold {{ $det->producto->stock_disponible > 0 ? 'text-emerald-700 dark:text-emerald-300' : ($det->cantidad_reservada >= $det->cantidad ? 'text-slate-400 dark:text-slate-500' : 'text-red-700 dark:text-red-300') }}">{{ $det->producto->stock_disponible }}</td>
+                                @if ($yaVendido)
+                                    <td class="py-2.5 px-3 text-center">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-700 dark:text-emerald-300">
+                                            {{ $pedido->estado === 'COMPLETADO' ? 'Entregado' : 'Vendido' }}
+                                        </span>
+                                    </td>
+                                @else
+                                    <td class="py-2.5 px-3 text-center font-bold text-cyan-700 bg-cyan-50/50 dark:bg-cyan-950/70 dark:text-cyan-200 rounded">{{ $det->cantidad_reservada }}</td>
+                                @endif
+                                <td class="py-2.5 px-3 text-center font-bold {{ $det->producto->stock_disponible > 0 ? 'text-emerald-700 dark:text-emerald-300' : (($yaVendido || $det->cantidad_reservada >= $det->cantidad) ? 'text-slate-400 dark:text-slate-500' : 'text-red-700 dark:text-red-300') }}">{{ $det->producto->stock_disponible }}</td>
                                 <td class="py-2.5 px-3 text-right text-slate-600 whitespace-nowrap">@money($det->precio_acordado)</td>
                             </tr>
                         @endforeach
@@ -254,7 +265,7 @@
                     <tfoot class="border-t border-slate-200 font-bold text-sm text-finora-navy">
                         <tr>
                              <td colspan="5" class="py-3 px-3 text-right">Total Pedido:</td>
-                            <td class="py-3 px-3 text-right text-finora-blue whitespace-nowrap">@money($pedido->total)</td>
+                            <td class="py-3 px-3 text-right text-finora-royal-deep font-extrabold whitespace-nowrap">@money($pedido->total)</td>
                         </tr>
                     </tfoot>
                 </table>
