@@ -37,7 +37,6 @@
         }
 
         /* Ocultar elementos secundarios preservados para no interferir con la réplica visual */
-        .finora-theme-toggle,
         #floating-buttons,
         #fullCatalogSection {
             display: none !important;
@@ -651,7 +650,7 @@
     </div>
 
     <!-- Selector de tema (Preservado y oculto) -->
-    <div class="finora-theme-toggle hidden" aria-hidden="true"></div>
+
 
     <!-- ==================== MODAL DE PRODUCTO COMPARTIDO ==================== -->
     @include('partials.modal-detalle-producto')

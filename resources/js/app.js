@@ -817,23 +817,23 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    const themeSlot = document.querySelector('.theme-toggle-slot');
-    if (themeSlot) {
-        themeSlot.appendChild(themeToggle);
-        themeToggle.classList.add('order-last', 'inline-flex', 'items-center', 'justify-center', 'rounded-xl', 'p-2.5', 'text-on-surface-variant', 'hover:bg-surface-container', 'hover:text-secondary', 'transition-colors');
-    } else if (window.location.pathname.startsWith('/panel')) {
-        const panelHeaderActions = document.querySelector('header .flex.items-center.justify-between > div:last-child');
-        if (panelHeaderActions) {
-            panelHeaderActions.append(themeToggle);
-            themeToggle.classList.add('order-last', 'inline-flex', 'items-center', 'justify-center', 'rounded-xl', 'p-2.5', 'text-on-surface-variant', 'hover:bg-surface-container', 'hover:text-secondary', 'transition-colors');
-        } else if (floatingButtons) {
-            floatingButtons.appendChild(themeToggle);
-        }
-    } else if (floatingButtons) {
-        floatingButtons.appendChild(themeToggle);
-    } else {
-        document.body.appendChild(themeToggle);
-    }
+    // Posición única flotante en todo el sistema (encima de la flecha "ir arriba" cuando aparece)
+    document.body.appendChild(themeToggle);
+
+    const updateThemeTogglePosition = () => {
+        const backToTopCandidates = [
+            document.getElementById('floating-buttons'),
+            document.getElementById('backToTopLanding'),
+            document.getElementById('backToTopCatalog'),
+        ].filter(Boolean);
+
+        const anyBackToTopVisible = backToTopCandidates.some((el) => {
+            const style = window.getComputedStyle(el);
+            return el.classList.contains('opacity-100') || (style.display !== 'none' && parseFloat(style.opacity) > 0.2);
+        });
+
+        themeToggle.classList.toggle('finora-theme-above-back-to-top', anyBackToTopVisible);
+    };
 
     if (floatingButtons && window.location.pathname.startsWith('/panel')) {
         const updateFloatingButtons = () => {
@@ -844,14 +844,15 @@ document.addEventListener('DOMContentLoaded', () => {
             floatingButtons.classList.toggle('opacity-100', isVisible);
             floatingButtons.classList.toggle('translate-y-0', isVisible);
             floatingButtons.classList.toggle('pointer-events-auto', isVisible);
+            updateThemeTogglePosition();
         };
 
         window.addEventListener('scroll', updateFloatingButtons, { passive: true });
         updateFloatingButtons();
-    }
-
-    if (document.getElementById('backToTopCatalog')) {
-        themeToggle.classList.add('finora-theme-above-back-to-top');
+    } else {
+        window.addEventListener('scroll', updateThemeTogglePosition, { passive: true });
+        window.addEventListener('finora:navigated', () => setTimeout(updateThemeTogglePosition, 50));
+        setTimeout(updateThemeTogglePosition, 50);
     }
 
     document.querySelectorAll('[id="openPanelDrawerBtn"]').forEach(button => {
