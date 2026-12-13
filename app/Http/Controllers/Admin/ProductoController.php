@@ -188,6 +188,7 @@ class ProductoController extends Controller
      */
     public function edit(Producto $producto)
     {
+        $this->recordarRetorno('productos', 'panel.productos.index');
         $proveedores = Proveedor::where('activo', true)->orderBy('nombre')->get();
         $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();
 
@@ -236,7 +237,7 @@ class ProductoController extends Controller
 
         $producto->update($datos);
 
-        return redirect()->route('panel.productos.index')
+        return $this->redirigirRetorno('productos', 'panel.productos.index')
             ->with('exito', 'Producto actualizado correctamente.');
     }
 

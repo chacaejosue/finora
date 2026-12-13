@@ -1343,16 +1343,16 @@ document.addEventListener('DOMContentLoaded', () => {
             closeBtn.setAttribute('aria-label', 'Cerrar notificación');
             closeBtn.addEventListener('click', () => {
                 alert.classList.add('hide-toast');
-                setTimeout(() => alert.remove(), 300);
+                setTimeout(() => alert.remove(), 400);
             });
             alert.appendChild(closeBtn);
         }
 
         // Auto-dismiss suave tras 5 segundos
         setTimeout(() => {
-            if (alert && alert.parentElement) {
+            if (alert && alert.parentElement && !alert.classList.contains('hide-toast')) {
                 alert.classList.add('hide-toast');
-                setTimeout(() => alert.remove(), 300);
+                setTimeout(() => alert.remove(), 400);
             }
         }, 5000);
     });

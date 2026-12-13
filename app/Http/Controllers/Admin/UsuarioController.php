@@ -62,6 +62,8 @@ class UsuarioController extends Controller
 
     public function edit(Usuario $usuario)
     {
+        $this->recordarRetorno('usuarios', 'panel.usuarios.index');
+
         return view('panel.usuarios.edit', compact('usuario'));
     }
 
@@ -88,7 +90,7 @@ class UsuarioController extends Controller
             $usuario->update($userData);
         });
 
-        return redirect()->route('panel.usuarios.index')
+        return $this->redirigirRetorno('usuarios', 'panel.usuarios.index')
             ->with('exito', 'Usuario actualizado exitosamente.');
     }
 
