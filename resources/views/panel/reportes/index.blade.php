@@ -241,7 +241,7 @@
                         </div>
                         <div class="h-2 rounded-full bg-slate-100 overflow-hidden flex">
                             <div class="h-full bg-[#008da2]" style="width: {{ $ventasContado + $ventasCredito > 0 ? $pctContado : 0 }}%"></div>
-                            <div class="h-full bg-violet-500" style="width: {{ $ventasContado + $ventasCredito > 0 ? $pctCredito : 0 }}%"></div>
+                            <div class="h-full bg-finora-royal" style="width: {{ $ventasContado + $ventasCredito > 0 ? $pctCredito : 0 }}%"></div>
                         </div>
                     </div>
                 </div>
