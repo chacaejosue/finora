@@ -104,28 +104,6 @@
                 </button>
             </div>
         </form>
-
-        <!-- Paquetes rápidos por rubro (minimalista, en una sola fila) -->
-        <section class="bg-white rounded-3xl border border-slate-100 shadow-soft p-5 sm:p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                <div>
-                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-finora-navy">Paquetes Rápidos por Rubro</h2>
-                    <p class="text-[11px] text-slate-400">Agrega grupos de cuentas listos en 1 clic (sin duplicar existentes).</p>
-                </div>
-            </div>
-            <form action="{{ route('contabilidad.plan-cuentas.paquete') }}" method="POST" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                @csrf
-                <select name="paquete" class="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs font-semibold text-finora-navy focus:border-finora-cyan outline-none">
-                    <option value="comercio">Comercio y Retail (Caja Chica, Tránsito, Empaque, Publicidad)</option>
-                    <option value="bancos">Bancos y Pagos QR (Unión, Ganadero, Mercantil, QR por Cobrar)</option>
-                    <option value="servicios">Servicios y Consultoría (Asesorías, Honorarios, Software, Viáticos)</option>
-                    <option value="nomina">Nómina y Cargas Sociales (CNS 10%, Gestora/AFP, Aguinaldos)</option>
-                </select>
-                <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-bold bg-finora-navy text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0">
-                    Aplicar Paquete
-                </button>
-            </form>
-        </section>
     </main>
 
     @include('partials.panel-footer')
