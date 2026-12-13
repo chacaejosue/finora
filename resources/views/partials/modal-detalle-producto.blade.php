@@ -43,7 +43,7 @@
             </button>
 
             <!-- Controles táctiles de zoom (+ / % / -) -->
-            <div class="absolute bottom-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-md rounded-full p-1 shadow-md border border-slate-200/80 z-20">
+            <div class="absolute bottom-3 right-3 md:bottom-7 flex items-center gap-1 bg-white/95 backdrop-blur-md rounded-full p-1 shadow-md border border-slate-200/80 z-20">
                 <button id="modalZoomOut" type="button" aria-label="Alejar imagen"
                         class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-base cursor-pointer transition-colors">−</button>
                 <button id="modalZoomReset" type="button" aria-label="Restablecer encuadre"
