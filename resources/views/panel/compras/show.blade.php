@@ -90,7 +90,7 @@
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $badgeStyle }}">
                             {{ \App\Support\EstadoLabel::format($compra->estado) }}
                         </span>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $esCredito ? 'bg-purple-50 border-purple-200 text-purple-800' : 'bg-blue-50 border-blue-200 text-blue-800' }}">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $esCredito ? 'bg-finora-royal-light border-finora-royal-border text-finora-royal-dark' : 'bg-cyan-50 border-cyan-200 text-[#008da2]' }}">
                             {{ $esCredito ? 'Crédito Proveedor (21 días)' : 'Al Contado (' . ($compra->metodo_pago ?: 'Efectivo') . ')' }}
                         </span>
                         @if ($compra->estaPendientePago())
@@ -180,12 +180,15 @@
                             @endphp
                             <li class="flex-1 flex items-center gap-2 {{ $loop->last ? 'flex-none' : '' }}">
                                 <div class="flex items-center gap-2 shrink-0">
-                                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-[15px] transition-colors {{ $completado ? 'bg-emerald-500 text-white' : ($activo ? 'bg-[#008da2] text-white ring-4 ring-cyan-100' : 'bg-slate-100 text-slate-400') }}">
+                                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-[15px] transition-colors {{ $completado ? 'bg-emerald-500 text-white' : ($activo ? 'bg-finora-royal text-white ring-4 ring-finora-royal-light' : 'bg-slate-100 text-slate-400') }}">
                                         <span class="material-symbols-outlined text-[15px]">{{ $completado ? 'check' : $paso['icon'] }}</span>
                                     </span>
-                                    <span class="text-xs font-bold whitespace-nowrap {{ $activo ? 'text-[#008da2]' : ($completado ? 'text-emerald-700' : 'text-slate-400') }}">
+                                    <span class="text-xs font-bold whitespace-nowrap {{ $activo ? 'text-finora-royal-deep' : ($completado ? 'text-emerald-700' : 'text-slate-400') }}">
                                         {{ $paso['label'] }}
                                     </span>
+                                    @if ($activo)
+                                        <span class="rounded-full bg-finora-royal px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">Ahora</span>
+                                    @endif
                                 </div>
                                 @if (! $loop->last)
                                     <span class="h-0.5 flex-1 rounded-full {{ $i < $indiceActual ? 'bg-emerald-400' : 'bg-slate-200' }}"></span>
