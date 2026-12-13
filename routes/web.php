@@ -105,6 +105,7 @@ Route::middleware('auth')->prefix('panel')->group(function () {
         // Pedidos
         Route::get('pedidos/ultimos', [PedidoController::class, 'ultimos'])->name('pedidos.ultimos');
         Route::post('pedidos/{pedido}/reservar', [PedidoController::class, 'reservarStock'])->name('pedidos.reservar');
+        Route::post('pedidos/{pedido}/ajustar-reservado', [PedidoController::class, 'ajustarAReservado'])->name('pedidos.ajustarReservado');
         Route::patch('pedidos/{pedido}/entregar', [PedidoController::class, 'entregar'])->name('pedidos.entregar');
         Route::patch('pedidos/{pedido}/estado', [PedidoController::class, 'cambiarEstado'])->name('pedidos.cambiarEstado');
         Route::resource('pedidos', PedidoController::class)->except(['destroy', 'edit', 'update']);
