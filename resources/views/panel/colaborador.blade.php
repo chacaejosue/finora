@@ -42,7 +42,7 @@
                         Panel del Colaborador
                     </span>
                     <h1 class="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0e1b2e]">
-                        ¡{{ $usuario->persona->saludo }}, {{ $usuario->persona->nombre }}!
+                        ¡{{ $usuario->persona->saludo }}, {{ mb_convert_case($usuario->persona->nombre, MB_CASE_TITLE, 'UTF-8') }}!
                     </h1>
                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
                         Operaciones disponibles: ventas, pedidos, inventario y cobros.
