@@ -72,6 +72,15 @@
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $compra->forma_pago === 'CREDITO' ? 'bg-purple-50 border-purple-200 text-purple-800' : 'bg-blue-50 border-blue-200 text-blue-800' }}">
                         {{ $compra->forma_pago === 'CREDITO' ? 'Crédito Proveedor' : 'Al Contado (' . ($compra->metodo_pago ?: 'Efectivo') . ')' }}
                     </span>
+                    @if ($compra->estaPendientePago())
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-amber-50 border-amber-200 text-amber-800">
+                            Pendiente de pago{{ $compra->fecha_vencimiento_pago ? ' · vence ' . $compra->fecha_vencimiento_pago->format('d/m/Y') : '' }}
+                        </span>
+                    @elseif ($compra->forma_pago === 'CREDITO' && $compra->pagada_en)
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800">
+                            Pagada el {{ $compra->pagada_en->format('d/m/Y') }}{{ $compra->metodo_pago_cancelacion ? ' (' . $compra->metodo_pago_cancelacion . ')' : '' }}
+                        </span>
+                    @endif
                 </div>
                 <p class="text-xs text-finora-subtle mt-1">
                     Proveedor: <strong class="text-finora-navy">{{ $compra->proveedor->nombre }}</strong> &bull; Solicitada el {{ $compra->fecha_solicitud ? $compra->fecha_solicitud->format('d/m/Y H:i') : '-' }}
@@ -112,6 +121,13 @@
                             Cancelar
                         </button>
                     @endif
+                </div>
+            @elseif ($compra->estaPendientePago())
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnOpenPagarProveedorModal" class="px-4 py-2 bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold rounded-full transition-colors inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <span class="material-symbols-outlined text-sm">payments</span>
+                        Registrar Pago
+                    </button>
                 </div>
             @endif
         </div>
@@ -154,13 +170,20 @@
                     <span class="text-xs font-bold text-finora-subtle block">Observaciones:</span>
                     <p class="text-xs text-slate-700 mt-0.5">{{ $compra->observaciones }}</p>
                 </div>
+            @elseif ($compra->estaPendientePago())
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnOpenPagarProveedorModal" class="px-4 py-2 bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold rounded-full transition-colors inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <span class="material-symbols-outlined text-sm">payments</span>
+                        Registrar Pago
+                    </button>
+                </div>
             @endif
         </div>
 
     @if (in_array($compra->estado, ['BORRADOR', 'SOLICITADA', 'EN_CAMINO']))
         <!-- Modal Recepción con Resumen de Ingreso a Inventario -->
-        <div id="modalConfirmarRecepcion" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        <div id="modalConfirmarRecepcion" data-finora-modal-portal class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 opacity-0">
+            <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -249,7 +272,7 @@
         </div>
 
         <!-- Modal Cancelar Compra -->
-        <div id="modalCancelarCompra" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div id="modalCancelarCompra" data-finora-modal-portal class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 opacity-0">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
                 <div class="flex items-center gap-3 text-red-600">
                     <div class="w-10 h-10 rounded-2xl bg-red-50 flex items-center justify-center shrink-0">
@@ -277,7 +300,7 @@
         </div>
 
         <script>
-            document.addEventListener('DOMContentLoaded', () => {
+            (function () {
                 const btnOpenRecepcion = document.getElementById('btnOpenRecepcionModal');
                 const modalRecepcion = document.getElementById('modalConfirmarRecepcion');
                 const btnOpenCancelar = document.getElementById('btnOpenCancelarModal');
@@ -285,9 +308,22 @@
 
                 const openModal = (modal) => {
                     if (!modal) return;
-                    if (modal.parentElement !== document.body) document.body.appendChild(modal);
-                    modal.classList.remove('hidden');
+                    if (window.finoraOpenModal) {
+                        window.finoraOpenModal(modal);
+                    } else {
+                        if (modal.parentElement !== document.body) document.body.appendChild(modal);
+                        modal.classList.remove('hidden', 'opacity-0');
+                    }
                 };
+                const closeModal = (modal) => {
+                    if (!modal) return;
+                    if (window.finoraCloseModal) {
+                        window.finoraCloseModal(modal);
+                    } else {
+                        modal.classList.add('hidden');
+                    }
+                };
+
                 if (btnOpenRecepcion && modalRecepcion) {
                     btnOpenRecepcion.addEventListener('click', () => openModal(modalRecepcion));
                 }
@@ -295,13 +331,113 @@
                     btnOpenCancelar.addEventListener('click', () => openModal(modalCancelar));
                 }
 
-                document.querySelectorAll('.btnCloseModal').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        if (modalRecepcion) modalRecepcion.classList.add('hidden');
-                        if (modalCancelar) modalCancelar.classList.add('hidden');
+                [modalRecepcion, modalCancelar].filter(Boolean).forEach((modal) => {
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) closeModal(modal);
+                    });
+                    modal.querySelectorAll('.btnCloseModal').forEach((btn) => {
+                        btn.addEventListener('click', () => closeModal(modal));
                     });
                 });
-            });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        closeModal(modalRecepcion);
+                        closeModal(modalCancelar);
+                    }
+                });
+            })();
+        </script>
+    @endif
+    @if ($compra->estaPendientePago())
+        <!-- Modal Registrar Pago a Proveedor -->
+        <div id="modalPagarProveedor" data-finora-modal-portal class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 opacity-0" role="dialog" aria-modal="true" aria-labelledby="modalPagarProveedorTitulo">
+            <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-cyan-50 text-[#008da2] flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[22px]">payments</span>
+                        </div>
+                        <div>
+                            <h3 id="modalPagarProveedorTitulo" class="font-heading font-extrabold text-base text-slate-900">Registrar pago a proveedor</h3>
+                            <p class="text-xs text-slate-400">Compra #{{ $compra->id }} · {{ $compra->proveedor->nombre }}</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btnCloseModal text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 space-y-1.5 text-xs">
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500">Total a pagar:</span>
+                        <strong class="font-heading font-black text-slate-900 text-sm">@money($compra->total)</strong>
+                    </div>
+                    @if ($compra->fecha_vencimiento_pago)
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500">Vencimiento:</span>
+                            <span class="font-bold text-slate-700">{{ $compra->fecha_vencimiento_pago->format('d/m/Y') }}</span>
+                        </div>
+                    @endif
+                </div>
+
+                <form action="{{ route('panel.compras.pagar', $compra) }}" method="POST" class="space-y-4">
+                    @csrf
+                    @method('PATCH')
+                    <div>
+                        <label for="metodo_pago_proveedor" class="block text-xs font-bold text-slate-700 mb-1.5">Origen del pago</label>
+                        <select id="metodo_pago_proveedor" name="metodo_pago" required class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-[#008da2]">
+                            <option value="EFECTIVO">Efectivo (Caja Moneda Nacional)</option>
+                            <option value="QR">QR (Bancos Moneda Nacional)</option>
+                            <option value="TRANSFERENCIA">Transferencia bancaria (Bancos)</option>
+                        </select>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Se registrará el egreso en Caja diaria y el asiento contable automático cancelando Cuentas por Pagar Proveedores.</p>
+                    <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                        <button type="button" class="btnCloseModal px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-5 py-2 bg-[#008da2] hover:bg-[#007c91] text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer">
+                            Confirmar pago
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                const btnOpen = document.getElementById('btnOpenPagarProveedorModal');
+                const modal = document.getElementById('modalPagarProveedor');
+                if (!btnOpen || !modal) return;
+
+                const openModal = () => {
+                    if (window.finoraOpenModal) {
+                        window.finoraOpenModal(modal);
+                    } else {
+                        if (modal.parentElement !== document.body) document.body.appendChild(modal);
+                        modal.classList.remove('hidden', 'opacity-0');
+                    }
+                };
+                const closeModal = () => {
+                    if (window.finoraCloseModal) {
+                        window.finoraCloseModal(modal);
+                    } else {
+                        modal.classList.add('hidden');
+                    }
+                };
+
+                btnOpen.addEventListener('click', openModal);
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal();
+                });
+                modal.querySelectorAll('.btnCloseModal').forEach((btn) => {
+                    btn.addEventListener('click', closeModal);
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') closeModal();
+                });
+            })();
         </script>
     @endif
     </main>

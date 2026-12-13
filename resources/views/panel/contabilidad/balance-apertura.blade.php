@@ -309,7 +309,7 @@
             </div>
     @endif
 
-    <div id="modalFirmaBalance" class="fixed inset-0 z-[10000] hidden items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalFirmaBalanceTitulo">
+    <div id="modalFirmaBalance" data-finora-modal-portal class="fixed inset-0 z-[10000] hidden items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm opacity-0" role="dialog" aria-modal="true" aria-labelledby="modalFirmaBalanceTitulo">
         <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-3 shadow-2xl sm:p-5">
             <div class="flex items-start justify-between gap-4">
                 <div>
@@ -614,7 +614,7 @@
             if (modal.parentElement !== document.body) {
                 document.body.appendChild(modal);
             }
-            modal.classList.remove('hidden');
+            modal.classList.remove('hidden', 'is-closing');
             requestAnimationFrame(() => {
                 modal.classList.remove('opacity-0');
                 modal.classList.add('opacity-100');
@@ -623,10 +623,13 @@
 
         function cerrarModalApertura() {
             const modal = document.getElementById('modalApertura');
-            if (!modal) return;
+            if (!modal || modal.classList.contains('hidden')) return;
             modal.classList.remove('opacity-100');
-            modal.classList.add('opacity-0');
-            setTimeout(() => modal.classList.add('hidden'), 200);
+            modal.classList.add('opacity-0', 'is-closing');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('is-closing');
+            }, 240);
         }
 
         function abrirModalFirmaBalance(tipo) {
@@ -641,15 +644,24 @@
             if (modal.parentElement !== document.body) {
                 document.body.appendChild(modal);
             }
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            modal.classList.remove('hidden', 'is-closing');
+            modal.classList.add('flex', 'opacity-0');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+            });
         }
 
         function cerrarModalFirmaBalance() {
             const modal = document.getElementById('modalFirmaBalance');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            firmaBalanceTipo = null;
+            if (!modal || modal.classList.contains('hidden')) return;
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0', 'is-closing');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex', 'is-closing');
+                firmaBalanceTipo = null;
+            }, 240);
         }
 
         function mostrarEstadoFirmaBalance(texto, error = false) {

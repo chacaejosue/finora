@@ -91,17 +91,6 @@
                     @endif
                 </div>
             </div>
-
-            <!-- Acceso directo a promociones de ciclo -->
-            <div class="flex items-center gap-3 shrink-0">
-                <a href="{{ route('ofertas') }}"
-                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-200/80 text-rose-700 hover:border-rose-300 font-bold text-xs sm:text-sm transition-all shadow-xs hover:scale-105 active:scale-95">
-                    <svg class="w-4 h-4 text-rose-500 fill-current" viewBox="0 0 24 24">
-                        <path d="M12.75 3.03a.75.75 0 00-.918-.588c-.99.23-1.954.675-2.82 1.32C6.708 5.485 5.25 8.196 5.25 11.25c0 1.94.636 3.733 1.714 5.178-.057-.34-.089-.69-.089-1.049a6.002 6.002 0 013.125-5.26 7.478 7.478 0 00-.73 2.651c.365-.77 1.01-1.38 1.81-1.722a4.5 4.5 0 011.66-.318c.245 0 .487.02.723.058a5.252 5.252 0 001.277-2.735c.18-.737.228-1.503.14-2.26a.75.75 0 00-.53-.615zm-.965 9.07c-.456.326-.827.76-1.077 1.26a3.75 3.75 0 00-.308 1.48c0 1.616.98 2.99 2.378 3.518a.75.75 0 00.978-.92c-.225-.632-.236-1.312-.03-1.95.207-.638.625-1.173 1.182-1.516a.75.75 0 00-.14-1.365 3.75 3.75 0 00-2.983.493z"/>
-                    </svg>
-                    <span>Ver ofertas de ciclo ({{ $totalOfertas }})</span>
-                </a>
-            </div>
         </div>
 
         <!-- Barra de filtros moderna tipo App/Luxury Store -->
@@ -387,15 +376,6 @@
                         </svg>
                         <span>Ver todo el catálogo</span>
                     </a>
-                    @if (! $soloOfertas)
-                        <a href="{{ route('ofertas') }}"
-                           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all cursor-pointer">
-                            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                                <path d="M12.75 3.03a.75.75 0 00-.918-.588c-.99.23-1.954.675-2.82 1.32C6.708 5.485 5.25 8.196 5.25 11.25c0 1.94.636 3.733 1.714 5.178-.057-.34-.089-.69-.089-1.049a6.002 6.002 0 013.125-5.26 7.478 7.478 0 00-.73 2.651c.365-.77 1.01-1.38 1.81-1.722a4.5 4.5 0 011.66-.318c.245 0 .487.02.723.058a5.252 5.252 0 001.277-2.735c.18-.737.228-1.503.14-2.26a.75.75 0 00-.53-.615zm-.965 9.07c-.456.326-.827.76-1.077 1.26a3.75 3.75 0 00-.308 1.48c0 1.616.98 2.99 2.378 3.518a.75.75 0 00.978-.92c-.225-.632-.236-1.312-.03-1.95.207-.638.625-1.173 1.182-1.516a.75.75 0 00-.14-1.365 3.75 3.75 0 00-2.983.493z"/>
-                            </svg>
-                            <span>Ver ofertas de ciclo</span>
-                        </a>
-                    @endif
                     @foreach ($categorias as $cat)
                         @php $altSlug = \Illuminate\Support\Str::slug($cat->nombre); @endphp
                         @if ($altSlug !== ($categoriaSeleccionada ? \Illuminate\Support\Str::slug($categoriaSeleccionada->nombre) : null))
@@ -422,6 +402,11 @@
                 </div>
             @endif
         </div>
+        <script>
+            window.finoraIsServerFiltered = {{ $isServerFiltered ? 'true' : 'false' }};
+            window.finoraCatalogoUrl = "{{ route('categorias') }}";
+            window.finoraOfertasUrl = "{{ route('ofertas') }}";
+        </script>
     </main>
 
     <!-- Pie de página simétrico moderno -->
@@ -450,9 +435,6 @@
 
     <script>
         window.finoraCatalogProducts = @json($catalogProductsJson);
-        window.finoraIsServerFiltered = {{ $isServerFiltered ? 'true' : 'false' }};
-        window.finoraCatalogoUrl = "{{ route('categorias') }}";
-        window.finoraOfertasUrl = "{{ route('ofertas') }}";
 
         document.addEventListener('DOMContentLoaded', () => {
             // Mostrar/ocultar botón volver arriba de forma suave

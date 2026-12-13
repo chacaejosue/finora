@@ -48,6 +48,28 @@
             <form action="{{ route('panel.usuarios.store') }}" method="POST" autocomplete="off" class="space-y-5">
                 @csrf
 
+                @if(isset($clientesSinAcceso) && $clientesSinAcceso->isNotEmpty())
+                    <div class="rounded-2xl bg-cyan-50/60 border border-cyan-100 p-4">
+                        <label for="cliente_existente_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Vincular cliente existente (opcional)</label>
+                        <select id="cliente_existente_id" name="cliente_existente_id"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-[#008da2] outline-none">
+                            <option value="">Crear usuario nuevo desde cero...</option>
+                            @foreach($clientesSinAcceso as $cli)
+                                <option value="{{ $cli->id }}"
+                                        data-nombre="{{ $cli->nombre }}"
+                                        data-apellido="{{ $cli->apellido }}"
+                                        data-email="{{ $cli->email }}"
+                                        data-telefono="{{ $cli->telefono }}"
+                                        data-genero="{{ $cli->genero }}"
+                                        @selected(old('cliente_existente_id') == $cli->id)>
+                                    {{ $cli->nombre }} {{ $cli->apellido }}{{ $cli->telefono ? ' · ' . $cli->telefono : '' }}{{ $cli->email ? ' (' . $cli->email . ')' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('cliente_existente_id') <span class="text-red-600 text-[11px] mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+                @endif
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="nombre" class="block text-xs font-bold text-finora-navy mb-1">Nombre *</label>
@@ -111,5 +133,31 @@
             </form>
         </div>
     </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const selectCliente = document.getElementById('cliente_existente_id');
+            if (!selectCliente) return;
+
+            selectCliente.addEventListener('change', () => {
+                const opt = selectCliente.options[selectCliente.selectedIndex];
+                if (!selectCliente.value || !opt) return;
+
+                const nombreEl = document.getElementById('nombre');
+                const apellidoEl = document.getElementById('apellido');
+                const emailEl = document.getElementById('email');
+                const telefonoEl = document.getElementById('telefono');
+                const generoEl = document.getElementById('genero');
+                const rolEl = document.getElementById('rol');
+
+                if (nombreEl) nombreEl.value = opt.dataset.nombre || '';
+                if (apellidoEl) apellidoEl.value = opt.dataset.apellido || '';
+                if (emailEl && opt.dataset.email) emailEl.value = opt.dataset.email;
+                if (telefonoEl) telefonoEl.value = opt.dataset.telefono || '';
+                if (generoEl && opt.dataset.genero) generoEl.value = opt.dataset.genero;
+                if (rolEl) rolEl.value = 'CLIENTE';
+            });
+        });
+    </script>
 </body>
 </html>

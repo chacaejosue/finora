@@ -95,6 +95,7 @@ Route::middleware('auth')->prefix('panel')->group(function () {
 
         // Compras / Abastecimiento
         Route::patch('compras/{compra}/estado', [CompraController::class, 'cambiarEstado'])->name('compras.estado');
+        Route::patch('compras/{compra}/pagar', [CompraController::class, 'pagar'])->name('compras.pagar');
         Route::resource('compras', CompraController::class)->except(['destroy', 'edit', 'update']);
 
         // Inventario (Consulta)

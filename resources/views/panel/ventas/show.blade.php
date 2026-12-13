@@ -365,8 +365,8 @@
 
     @if ($venta->estado === 'BORRADOR')
         <!-- Modal In-App de Confirmación con Resumen Previo (Doble Aprobación) -->
-        <div id="modalConfirmarVenta" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        <div id="modalConfirmarVenta" data-finora-modal-portal class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 opacity-0">
+            <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -444,7 +444,7 @@
         </div>
 
         <!-- Modal Descartar Borrador -->
-        <div id="modalDescartarBorrador" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div id="modalDescartarBorrador" data-finora-modal-portal class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 opacity-0">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
                 <div class="flex items-center gap-3 text-red-600">
                     <div class="w-10 h-10 rounded-2xl bg-red-50 flex items-center justify-center shrink-0">
@@ -473,7 +473,7 @@
 
     @if ($venta->estado === 'CONFIRMADA' && auth()->user()?->rol === 'CONSULTOR')
         <!-- Modal Anular Venta -->
-        <div id="modalAnularVenta" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div id="modalAnularVenta" data-finora-modal-portal class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 opacity-0">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
                 <div class="flex items-center gap-3 text-amber-600">
                     <div class="w-10 h-10 rounded-2xl bg-amber-50 flex items-center justify-center shrink-0">
@@ -501,7 +501,7 @@
     @endif
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        (function () {
             const btnOpenConfirm = document.getElementById('btnOpenConfirmModal');
             const modalConfirm = document.getElementById('modalConfirmarVenta');
             const btnOpenDelete = document.getElementById('btnOpenDeleteModal');
@@ -511,9 +511,22 @@
 
             const openModal = (modal) => {
                 if (!modal) return;
-                if (modal.parentElement !== document.body) document.body.appendChild(modal);
-                modal.classList.remove('hidden');
+                if (window.finoraOpenModal) {
+                    window.finoraOpenModal(modal);
+                } else {
+                    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+                    modal.classList.remove('hidden', 'opacity-0');
+                }
             };
+            const closeModal = (modal) => {
+                if (!modal) return;
+                if (window.finoraCloseModal) {
+                    window.finoraCloseModal(modal);
+                } else {
+                    modal.classList.add('hidden');
+                }
+            };
+
             if (btnOpenConfirm && modalConfirm) {
                 btnOpenConfirm.addEventListener('click', () => openModal(modalConfirm));
             }
@@ -524,14 +537,23 @@
                 btnOpenAnular.addEventListener('click', () => openModal(modalAnular));
             }
 
-            document.querySelectorAll('.btnCloseModal').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (modalConfirm) modalConfirm.classList.add('hidden');
-                    if (modalDelete) modalDelete.classList.add('hidden');
-                    if (modalAnular) modalAnular.classList.add('hidden');
+            [modalConfirm, modalDelete, modalAnular].filter(Boolean).forEach((modal) => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal(modal);
+                });
+                modal.querySelectorAll('.btnCloseModal').forEach((btn) => {
+                    btn.addEventListener('click', () => closeModal(modal));
                 });
             });
-        });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal(modalConfirm);
+                    closeModal(modalDelete);
+                    closeModal(modalAnular);
+                }
+            });
+        })();
     </script>
     </main>
 

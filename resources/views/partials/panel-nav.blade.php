@@ -354,7 +354,19 @@
                 drawer.setAttribute('aria-hidden', 'true');
                 openBtn?.setAttribute('aria-expanded', 'false');
                 document.body.style.overflow = '';
-            }, 300);
+            }, 240);
+        }
+
+        function closeMobileSubnav() {
+            const subnavMenu = document.getElementById('mobileSubnavMenu');
+            const subnavToggle = document.getElementById('mobileSubnavToggle');
+            if (!subnavMenu || subnavMenu.classList.contains('hidden') || subnavMenu.classList.contains('is-closing')) return;
+            subnavMenu.classList.add('is-closing');
+            subnavToggle?.setAttribute('aria-expanded', 'false');
+            setTimeout(() => {
+                subnavMenu.classList.add('hidden');
+                subnavMenu.classList.remove('is-closing');
+            }, 240);
         }
 
         document.addEventListener('click', (e) => {
@@ -397,20 +409,24 @@
             const subnavMenu = document.getElementById('mobileSubnavMenu');
             if (subnavToggle && subnavMenu) {
                 e.stopPropagation();
-                const isHidden = subnavMenu.classList.toggle('hidden');
-                subnavToggle.setAttribute('aria-expanded', String(!isHidden));
+                const isHidden = subnavMenu.classList.contains('hidden') || subnavMenu.classList.contains('is-closing');
+                if (isHidden) {
+                    subnavMenu.classList.remove('hidden', 'is-closing');
+                    subnavToggle.setAttribute('aria-expanded', 'true');
+                } else {
+                    closeMobileSubnav();
+                }
                 return;
             }
             if (subnavMenu && !subnavMenu.classList.contains('hidden') && !subnavMenu.contains(e.target)) {
-                subnavMenu.classList.add('hidden');
-                document.getElementById('mobileSubnavToggle')?.setAttribute('aria-expanded', 'false');
+                closeMobileSubnav();
             }
         });
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closePanelDrawer();
-                document.getElementById('mobileSubnavMenu')?.classList.add('hidden');
+                closeMobileSubnav();
             }
         });
 

@@ -13,7 +13,11 @@ class UsuarioController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Usuario::query();
+        $query = Usuario::query()
+            ->where(function ($q) {
+                $q->where('rol', '!=', 'CLIENTE')
+                    ->orWhereNotNull('password');
+            });
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -35,14 +39,38 @@ class UsuarioController extends Controller
 
     public function create()
     {
-        return view('panel.usuarios.create');
+        $clientesSinAcceso = Usuario::clientes()
+            ->whereNull('password')
+            ->orderBy('nombre')
+            ->get(['id', 'nombre', 'apellido', 'email', 'telefono', 'direccion', 'genero']);
+
+        return view('panel.usuarios.create', compact('clientesSinAcceso'));
     }
 
     public function store(UsuarioRequest $request)
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($validated) {
+        $clienteExistenteId = $validated['cliente_existente_id'] ?? null;
+
+        DB::transaction(function () use ($validated, $clienteExistenteId) {
+            if ($clienteExistenteId) {
+                $cliente = Usuario::clientes()->findOrFail($clienteExistenteId);
+                $cliente->update([
+                    'nombre' => $validated['nombre'],
+                    'apellido' => $validated['apellido'] ?? $cliente->apellido,
+                    'telefono' => $validated['telefono'] ?? $cliente->telefono,
+                    'email' => $validated['email'],
+                    'genero' => $validated['genero'] ?? $cliente->genero,
+                    'direccion' => $validated['direccion'] ?? $cliente->direccion,
+                    'password' => Hash::make($validated['password']),
+                    'rol' => 'CLIENTE',
+                    'activo' => $validated['activo'] ?? true,
+                ]);
+
+                return;
+            }
+
             Usuario::create([
                 'nombre' => $validated['nombre'],
                 'apellido' => $validated['apellido'] ?? null,
@@ -57,7 +85,7 @@ class UsuarioController extends Controller
         });
 
         return redirect()->route('panel.usuarios.index')
-            ->with('exito', 'Usuario creado exitosamente.');
+            ->with('exito', $clienteExistenteId ? 'Acceso habilitado para el cliente seleccionado.' : 'Usuario creado exitosamente.');
     }
 
     public function edit(Usuario $usuario)

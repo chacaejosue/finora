@@ -428,7 +428,7 @@
             modal.classList.add('opacity-0');
             card.classList.remove('scale-100', 'opacity-100');
             card.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => modal.classList.add('hidden'), 200);
+            setTimeout(() => modal.classList.add('hidden'), 240);
         }
 
         document.getElementById('modalDesactivarProducto')?.addEventListener('click', (e) => {

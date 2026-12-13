@@ -76,6 +76,9 @@
                 <div class="bg-white rounded-2xl border border-slate-200 p-4">
                     <div class="text-[11px] font-bold text-slate-400 uppercase">Fondo Apertura</div>
                     <div class="text-xl font-extrabold font-mono text-finora-navy mt-1">Bs {{ number_format($sesionActiva->monto_apertura, 2) }}</div>
+                    <div class="text-[10px] text-slate-500 mt-1">
+                        Abierta por <strong class="text-slate-700">{{ $sesionActiva->usuarioApertura?->nombre ?? 'Sistema' }}</strong> · {{ $sesionActiva->fecha_apertura?->format('d/m H:i') }}
+                    </div>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-4">
                     <div class="text-[11px] font-bold text-emerald-600 uppercase">Ingresos Efectivo</div>
@@ -150,6 +153,7 @@
                                 <th class="py-2.5 px-4">Origen</th>
                                 <th class="py-2.5 px-4">Método</th>
                                 <th class="py-2.5 px-4">Concepto</th>
+                                <th class="py-2.5 px-4">Registrado por</th>
                                 <th class="py-2.5 px-4 text-right">Monto (Bs)</th>
                             </tr>
                         </thead>
@@ -163,12 +167,13 @@
                                     <td class="py-2 px-4 font-mono text-[11px]">{{ $mov->origen }}</td>
                                     <td class="py-2 px-4 font-semibold">{{ $mov->metodo }}</td>
                                     <td class="py-2 px-4">{{ $mov->concepto }}</td>
+                                    <td class="py-2 px-4 text-slate-600">{{ $mov->usuario?->nombre ?? 'Sistema' }}</td>
                                     <td class="py-2 px-4 text-right font-mono font-bold {{ $mov->tipo === 'INGRESO' ? 'text-emerald-700' : 'text-rose-700' }}">
                                         {{ $mov->tipo === 'INGRESO' ? '+' : '-' }} {{ number_format($mov->monto, 2) }}
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="6" class="py-6 text-center text-slate-400">Aún no hay movimientos registrados en esta sesión.</td></tr>
+                                <tr><td colspan="7" class="py-6 text-center text-slate-400">Aún no hay movimientos registrados en esta sesión.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

@@ -142,6 +142,9 @@ class CompraController extends Controller
                 $compra->update([
                     'estado' => 'RECIBIDA',
                     'fecha_recepcion' => now(),
+                    'fecha_vencimiento_pago' => $compra->forma_pago === 'CREDITO'
+                        ? now('America/La_Paz')->addDays(21)->toDateString()
+                        : null,
                 ]);
 
                 foreach ($compra->detalles as $detalle) {
@@ -212,5 +215,45 @@ class CompraController extends Controller
 
         return redirect()->route('panel.compras.show', $compra)
             ->with('exito', "Estado de la compra actualizado a {$nuevoEstado}.");
+    }
+
+    public function pagar(Request $request, Compra $compra)
+    {
+        if (! $compra->estaPendientePago()) {
+            return redirect()->back()->withErrors(['error' => 'Esta compra no tiene un pago pendiente a proveedor.']);
+        }
+
+        $validated = $request->validate([
+            'metodo_pago' => ['required', 'in:EFECTIVO,QR,TRANSFERENCIA'],
+        ]);
+
+        $metodo = strtoupper($validated['metodo_pago']);
+
+        DB::transaction(function () use ($compra, $metodo, $request) {
+            $compra->loadMissing(['proveedor', 'detalles']);
+            $compra->update([
+                'pagada_en' => now('America/La_Paz'),
+                'metodo_pago_cancelacion' => $metodo,
+            ]);
+
+            app(\App\Services\CajaService::class)->registrarMovimientoOperativo(
+                'EGRESO',
+                'PAGO_PROVEEDOR',
+                $metodo,
+                (float) $compra->total,
+                "Pago factura proveedor Compra #{$compra->id} ({$compra->proveedor?->nombre})",
+                $compra,
+                $request->user()->id
+            );
+
+            app(\App\Services\ContabilidadService::class)->contabilizarPagoProveedor(
+                $compra,
+                $metodo,
+                $request->user()->id
+            );
+        });
+
+        return redirect()->route('panel.compras.show', $compra)
+            ->with('exito', "Pago de compra #{$compra->id} registrado correctamente ({$metodo}).");
     }
 }

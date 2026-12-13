@@ -15,11 +15,12 @@ class UsuarioRequest extends FormRequest
     public function rules(): array
     {
         $usuario = $this->route('usuario');
-        $usuarioId = $usuario ? $usuario->id : null;
+        $usuarioId = $usuario ? $usuario->id : ($this->filled('cliente_existente_id') ? (int) $this->input('cliente_existente_id') : null);
 
         $isCreate = $this->isMethod('post');
 
         return [
+            'cliente_existente_id' => ['nullable', 'integer', 'exists:usuarios,id'],
             'nombre' => ['required', 'string', 'max:100'],
             'apellido' => ['nullable', 'string', 'max:100'],
             'telefono' => ['nullable', 'string', 'max:30'],
