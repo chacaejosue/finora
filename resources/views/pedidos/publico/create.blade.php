@@ -61,20 +61,20 @@
             <div class="lg:col-span-7 space-y-6 finora-enter" data-delay="130">
                 <section class="rounded-3xl border border-slate-100/90 bg-white p-5 sm:p-7 shadow-card">
                     <!-- Header de Artículos -->
-                    <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-cyan-50 text-[#008da2] flex items-center justify-center">
+                    <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-8 h-8 rounded-xl bg-cyan-50 text-[#008da2] flex items-center justify-center shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                                 </svg>
                             </div>
-                            <h2 class="text-base sm:text-lg font-bold text-[#0e1b2e]">Artículos Seleccionados</h2>
+                            <h2 class="text-sm sm:text-lg font-bold text-[#0e1b2e] truncate">Artículos</h2>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <span id="cartCount" class="rounded-full bg-cyan-50 border border-cyan-100 px-3 py-1 text-xs font-bold text-cyan-800">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span id="cartCount" class="rounded-full bg-cyan-50 border border-cyan-100 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-cyan-800 whitespace-nowrap shrink-0">
                                 0 productos
                             </span>
-                            <button type="button" id="clearCartBtn" class="hidden text-xs text-slate-400 hover:text-rose-500 font-semibold px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer" title="Vaciar todos los artículos">
+                            <button type="button" id="clearCartBtn" class="hidden text-[11px] sm:text-xs text-slate-400 hover:text-rose-500 font-semibold px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer whitespace-nowrap shrink-0" title="Vaciar todos los artículos">
                                 Vaciar bolsa
                             </button>
                         </div>
@@ -109,8 +109,8 @@
                     </div>
                 </section>
 
-                <!-- Panel de Tranquilidad y Garantías (Trust Badges con Iconos SVG) -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <!-- Panel de Tranquilidad y Garantías (Trust Badges ocultos en móvil para ir directo al pedido) -->
+                <div class="hidden sm:grid sm:grid-cols-3 gap-3.5">
                     <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex items-center gap-3">
                         <div class="w-9 h-9 rounded-xl bg-cyan-50 text-[#008da2] flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -163,10 +163,10 @@
                             <span>Subtotal de selección</span>
                             <span id="orderSubtotal" class="font-bold text-slate-800">Bs 0.00</span>
                         </div>
-                        <div class="flex items-center justify-between text-xs text-slate-600">
-                            <span>Coordinación de despacho</span>
-                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="flex items-center justify-between gap-2 text-xs text-slate-600">
+                            <span class="truncate">Coordinación</span>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                                 </svg>
                                 <span>Directa por WhatsApp</span>
@@ -216,13 +216,13 @@
                             <span class="block text-xs font-bold text-slate-700 mb-1.5">Forma de pago preferida</span>
                             <input type="hidden" name="preferencia_pago" id="preferenciaPagoInput" value="{{ old('preferencia_pago', 'POR_CONFIRMAR') }}">
                             <div class="grid grid-cols-3 gap-2" id="pagoChips">
-                                <!-- Chip 1: Por WhatsApp -->
+                                <!-- Chip 1: Por confirmar -->
                                 <button type="button" data-pago="POR_CONFIRMAR"
                                         class="pago-chip py-2.5 px-2 rounded-2xl text-[11px] font-bold border transition-all flex flex-col items-center justify-center gap-1 cursor-pointer bg-cyan-50 border-[#008da2] text-[#008da2] shadow-xs">
-                                    <svg class="w-4 h-4 text-emerald-600 fill-current" viewBox="0 0 24 24">
-                                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.995.545 1.761.791 2.796.791 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.778-5.768-5.778zm0-2c4.28 0 7.768 3.488 7.768 7.778 0 4.281-3.487 7.766-7.768 7.766-1.328 0-2.597-.336-3.716-.941l-4.315 1.131 1.152-4.212c-.7-1.189-1.089-2.56-1.089-3.744 0-4.29 3.488-7.778 7.768-7.778z"/>
+                                    <svg class="w-4 h-4 text-[#008da2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                     </svg>
-                                    <span>Por WhatsApp</span>
+                                    <span class="whitespace-nowrap">Por confirmar</span>
                                 </button>
 
                                 <!-- Chip 2: Efectivo o QR -->
@@ -279,7 +279,7 @@
                                 <label class="block text-xs font-semibold text-slate-700">
                                     <span>Nota o indicación especial</span>
                                     <textarea name="observaciones" rows="2"
-                                              placeholder="Indicaciones para tu consultora (ej. envolver para regalo o llamar antes de entregar)..."
+                                              placeholder="Ej. llamar antes de entregar"
                                               class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-[#008da2]">{{ old('observaciones') }}</textarea>
                                 </label>
                             </div>

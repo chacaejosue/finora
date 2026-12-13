@@ -759,15 +759,50 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    document.querySelectorAll('form label').forEach(label => {
-        const field = label.querySelector('input:not([type="checkbox"]):not([type="radio"]), select, textarea');
-        if (field && !field.required && !label.textContent.toLowerCase().includes('opcional')) {
-            const optional = document.createElement('span');
-            optional.className = 'ml-1 font-normal text-slate-400';
-            optional.textContent = '(opcional)';
-            label.appendChild(optional);
-        }
-    });
+    const enhanceFormLabels = () => {
+        document.querySelectorAll('form').forEach(form => {
+            // Omitir barras de filtro / búsqueda (GET)
+            if ((form.getAttribute('method') || 'GET').toUpperCase() === 'GET') return;
+
+            form.querySelectorAll('label').forEach(label => {
+                if (label.dataset.finoraLabelEnhanced === '1') return;
+
+                let field = label.querySelector('input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea');
+                if (!field && label.htmlFor) {
+                    const target = document.getElementById(label.htmlFor);
+                    if (target && target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea')) {
+                        field = target;
+                    }
+                }
+                if (!field) return;
+
+                const txt = (label.textContent || '').trim();
+                const lower = txt.toLowerCase();
+                label.dataset.finoraLabelEnhanced = '1';
+
+                if (field.required) {
+                    if (!txt.includes('*')) {
+                        const req = document.createElement('span');
+                        req.className = 'text-rose-500 ml-0.5 font-bold';
+                        req.textContent = '*';
+                        const inputInside = label.querySelector('input, select, textarea');
+                        if (inputInside) label.insertBefore(req, inputInside);
+                        else label.appendChild(req);
+                    }
+                } else if (!lower.includes('opcional') && !txt.includes('*') && !lower.includes('regular:')) {
+                    const optional = document.createElement('span');
+                    optional.className = 'ml-1 font-normal text-slate-400';
+                    optional.textContent = '(opcional)';
+                    const inputInside = label.querySelector('input, select, textarea');
+                    if (inputInside) label.insertBefore(optional, inputInside);
+                    else label.appendChild(optional);
+                }
+            });
+        });
+    };
+
+    enhanceFormLabels();
+    window.addEventListener('finora:navigated', enhanceFormLabels);
 
     if ((window.location.pathname.startsWith('/panel') || window.location.pathname.startsWith('/mi-cuenta')) && document.querySelector('form[action$="/logout"]')) {
         let lastActivity = Date.now();

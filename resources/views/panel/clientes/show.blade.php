@@ -60,23 +60,23 @@
                     Registrado el {{ $cliente->created_at->format('d/m/Y H:i') }}
                 </p>
             </div>
-            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <div class="text-right">
-                    <span class="text-xs text-finora-subtle font-medium block">Deuda Pendiente</span>
-                    <span class="text-xl font-heading font-extrabold text-finora-navy">
-                        @money($totalDeuda)
-                    </span>
-                </div>
-                <a href="{{ route('panel.clientes.edit', $cliente) }}" class="px-3.5 py-2 bg-finora-navy text-white text-xs font-semibold rounded-xl hover:bg-finora-dark transition-colors inline-flex items-center gap-1">
-                    <span class="material-symbols-outlined text-sm">edit</span>
-                    Editar
-                </a>
+            <div class="bg-slate-50 px-5 py-3.5 rounded-xl border border-slate-200 text-right">
+                <span class="text-xs text-finora-subtle font-medium block">Deuda Pendiente</span>
+                <span class="text-xl font-heading font-extrabold text-finora-navy">
+                    @money($totalDeuda)
+                </span>
             </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-3">
-                <h3 class="font-heading font-bold text-sm text-finora-navy border-b border-slate-100 pb-2">Información de Contacto</h3>
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                    <h3 class="font-heading font-bold text-sm text-finora-navy">Información de Contacto</h3>
+                    <a href="{{ route('panel.clientes.edit', $cliente) }}" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-cyan-50 text-slate-600 hover:text-[#008da2] text-[11px] font-bold inline-flex items-center gap-1 transition-colors">
+                        <span class="material-symbols-outlined text-[14px]">edit</span>
+                        <span>Editar datos</span>
+                    </a>
+                </div>
                 <div>
                     <span class="text-xs text-finora-subtle block">Teléfono:</span>
                     <span class="text-xs font-bold text-finora-navy">{{ $cliente->persona->telefono ?? 'Sin teléfono' }}</span>
@@ -148,7 +148,7 @@
                             </table>
                         </div>
                     @else
-                        <p class="text-xs text-finora-subtle py-4 text-center">Este cliente aún no registra ventas.</p>
+                        <p class="text-xs text-finora-subtle py-4 text-center">Aún no hay ventas registradas para este cliente.</p>
                     @endif
                 </div>
             </div>
