@@ -71,7 +71,7 @@
                                 <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
                             </div>
                             <div>
-                                <span class="font-extrabold text-sm text-finora-navy dark:text-white block">Facturando Pedido #{{ $pedido->id }}</span>
+                                <span class="font-extrabold text-sm text-finora-navy dark:text-white block">Generando venta desde Pedido #{{ $pedido->id }}</span>
                                 <span class="text-slate-600 dark:text-slate-300">Cliente: <strong>{{ $pedido->cliente->persona->nombre }} {{ $pedido->cliente->persona->apellido }}</strong> &bull; {{ $pedido->detalles->sum('cantidad') }} ítems &bull; Total: <strong>Bs {{ number_format($pedido->total, 2, ',', '.') }}</strong></span>
                             </div>
                         </div>
@@ -183,10 +183,25 @@
                         @if ($pedido)
                             @foreach ($pedido->detalles as $idx => $det)
                                 <div class="item-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    @php
+                                        $reservadoPedido = (int) ($det->cantidad_reservada ?? 0);
+                                        $disponibleLibre = (int) $det->producto->stock_disponible;
+                                        $disponibleParaVenta = $disponibleLibre + $reservadoPedido;
+                                        $cubrePedido = $disponibleParaVenta >= (int) $det->cantidad;
+                                    @endphp
                                     <div class="sm:col-span-6">
                                         <input type="hidden" name="detalles[{{ $idx }}][producto_id]" value="{{ $det->producto_id }}">
-                                         <span class="block text-xs font-bold text-finora-navy">{{ $det->producto->codigo }} - {{ $det->producto->nombre }}</span>
-                                         <span class="mt-1 block text-xs font-semibold {{ $det->producto->stock_disponible >= $det->cantidad ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300' }}">Stock disponible: {{ $det->producto->stock_disponible }}</span>
+                                        <span class="block text-xs font-bold text-finora-navy">{{ $det->producto->codigo }} - {{ $det->producto->nombre }}</span>
+                                        @if ($reservadoPedido > 0)
+                                            <span class="mt-1 inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold {{ $cubrePedido ? 'text-finora-royal-dark dark:text-sky-300' : 'text-amber-700 dark:text-amber-300' }}">
+                                                <span>Reservado para este pedido: {{ $reservadoPedido }}</span>
+                                                @if ($disponibleLibre > 0)
+                                                    <span class="text-emerald-700 dark:text-emerald-300">&bull; Libre adicional: {{ $disponibleLibre }}</span>
+                                                @endif
+                                            </span>
+                                        @else
+                                            <span class="mt-1 block text-xs font-semibold {{ $cubrePedido ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300' }}">Stock disponible: {{ $disponibleLibre }}</span>
+                                        @endif
                                     </div>
                                     <div class="sm:col-span-3">
                                         <label class="block text-[10px] font-bold text-finora-subtle mb-1">Cantidad</label>
