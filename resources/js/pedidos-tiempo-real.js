@@ -4,6 +4,7 @@ function updatePedidosPendientesBadge(count) {
     document.querySelectorAll('[data-pedidos-pendientes-badge]').forEach((badge) => {
         badge.textContent = text;
         badge.classList.toggle('hidden', num <= 0);
+        badge.classList.toggle('inline-flex', num > 0);
     });
 }
 

@@ -9,7 +9,7 @@
         ])->count()
         : 0;
     $pedidosBadgeTexto = $pedidosPendientesNav > 99 ? '99+' : (string) $pedidosPendientesNav;
-    $pedidosBadgeClase = $pedidosPendientesNav > 0 ? '' : 'hidden';
+    $pedidosBadgeClase = $pedidosPendientesNav > 0 ? 'inline-flex' : 'hidden';
     $rutaInicioPanel = $esConsultor ? route('panel.index') : route('panel.colaborador');
     $esInicioPanel = request()->routeIs('panel', 'panel.index', 'panel.colaborador');
     $esModVentas = request()->routeIs('panel.ventas*', 'panel.pedidos*', 'panel.pagos*', 'panel.caja*');
@@ -88,7 +88,7 @@
                 <span class="material-symbols-outlined text-[18px] text-[#008da2]">menu</span>
                 <span>Módulos</span>
                 <span data-pedidos-pendientes-badge
-                      class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none"
+                      class="{{ $pedidosBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none"
                       title="Pedidos pendientes de atención">{{ $pedidosBadgeTexto }}</span>
             </button>
 
@@ -113,7 +113,7 @@
                                 </span>
                                 @if($sub['route'] === 'panel.pedidos.index')
                                     <span data-pedidos-pendientes-badge
-                                          class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                                          class="{{ $pedidosBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
                                 @endif
                             </a>
                         @endforeach
@@ -188,7 +188,7 @@
                         <span class="material-symbols-outlined text-[16px]">point_of_sale</span>
                         <span>Ventas</span>
                         <span data-pedidos-pendientes-badge
-                              class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full {{ $esModVentas ? 'bg-white text-rose-600' : 'bg-rose-500 text-white' }} text-[10px] font-extrabold leading-none"
+                              class="{{ $pedidosBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full {{ $esModVentas ? 'bg-white text-rose-600' : 'bg-rose-500 text-white' }} text-[10px] font-extrabold leading-none"
                               title="Pedidos pendientes de atención">{{ $pedidosBadgeTexto }}</span>
                         <span class="material-symbols-outlined text-[15px] opacity-80 transition-transform group-hover:rotate-180">expand_more</span>
                     </a>
@@ -203,7 +203,7 @@
                                     </span>
                                     @if($sub['route'] === 'panel.pedidos.index')
                                         <span data-pedidos-pendientes-badge
-                                              class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                                              class="{{ $pedidosBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
                                     @endif
                                 </a>
                             @endforeach
@@ -317,7 +317,7 @@
                         <span class="truncate">{{ $grupo['label'] }}</span>
                         @if($grupo['id'] === 'ventas')
                             <span data-pedidos-pendientes-badge
-                                  class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                                  class="{{ $pedidosBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
                         @endif
                     </span>
                     <span class="material-symbols-outlined text-[18px] text-slate-400 transition-transform duration-200 drawer-accordion-chevron {{ $grupo['active'] ? 'rotate-180 text-[#008da2]' : '' }}">expand_more</span>
@@ -332,7 +332,7 @@
                             </span>
                             @if($sub['route'] === 'panel.pedidos.index')
                                 <span data-pedidos-pendientes-badge
-                                      class="{{ $pedidosBadgeClase }} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
+                                      class="{{ $pedidosBadgeClase }} items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $pedidosBadgeTexto }}</span>
                             @endif
                         </a>
                     @endforeach
