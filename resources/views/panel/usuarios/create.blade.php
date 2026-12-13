@@ -50,10 +50,10 @@
 
                 @if(isset($clientesSinAcceso) && $clientesSinAcceso->isNotEmpty())
                     <div class="rounded-2xl bg-cyan-50/60 border border-cyan-100 p-4">
-                        <label for="cliente_existente_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Vincular cliente existente (opcional)</label>
+                        <label for="cliente_existente_id" class="block text-xs font-bold text-[#0e1b2e] mb-1.5">Cliente sin cuenta <span class="font-normal text-slate-500">(opcional)</span></label>
                         <select id="cliente_existente_id" name="cliente_existente_id"
                                 class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-finora-navy focus:ring-2 focus:ring-[#008da2] outline-none">
-                            <option value="">Crear usuario nuevo desde cero...</option>
+                            <option value="">Seleccionar cliente...</option>
                             @foreach($clientesSinAcceso as $cli)
                                 <option value="{{ $cli->id }}"
                                         data-nombre="{{ $cli->nombre }}"
