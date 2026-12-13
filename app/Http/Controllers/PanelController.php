@@ -130,15 +130,6 @@ class PanelController extends Controller
                     'icono' => 'account_balance',
                 ],
                 [
-                    'titulo' => 'Compra inicial',
-                    'descripcion' => 'Ingresa mercadería nueva y calcula el costo promedio.',
-                    'completado' => Compra::exists(),
-                    'url' => route('panel.compras.create'),
-                    'url_revisar' => route('panel.compras.index'),
-                    'cta' => 'Registrar Compra',
-                    'icono' => 'shopping_bag',
-                ],
-                [
                     'titulo' => 'Abrir caja',
                     'descripcion' => 'Habilita cobros en efectivo y control diario de ingresos.',
                     'completado' => SesionCaja::exists(),
