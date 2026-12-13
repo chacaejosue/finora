@@ -47,6 +47,8 @@ class CategoriaController extends Controller
      */
     public function edit(Categoria $categoria)
     {
+        $this->recordarRetorno('categorias', 'panel.categorias.index');
+
         return view('panel.categorias.edit', [
             'categoria' => $categoria,
         ]);
@@ -62,7 +64,7 @@ class CategoriaController extends Controller
 
         $categoria->update($datos);
 
-        return redirect()->route('panel.categorias.index')
+        return $this->redirigirRetorno('categorias', 'panel.categorias.index')
             ->with('exito', 'Categoría actualizada correctamente.');
     }
 

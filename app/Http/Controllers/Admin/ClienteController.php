@@ -79,6 +79,8 @@ class ClienteController extends Controller
 
     public function edit(Usuario $cliente)
     {
+        $this->recordarRetorno('clientes', 'panel.clientes.index');
+
         return view('panel.clientes.edit', compact('cliente'));
     }
 
@@ -98,7 +100,7 @@ class ClienteController extends Controller
             ]);
         });
 
-        return redirect()->route('panel.clientes.index')
+        return $this->redirigirRetorno('clientes', 'panel.clientes.index')
             ->with('exito', 'Cliente actualizado exitosamente.');
     }
 

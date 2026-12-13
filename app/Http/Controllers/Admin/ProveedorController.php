@@ -48,6 +48,8 @@ class ProveedorController extends Controller
      */
     public function edit(Proveedor $proveedor)
     {
+        $this->recordarRetorno('proveedores', 'panel.proveedores.index');
+
         return view('panel.proveedores.edit', [
             'proveedor' => $proveedor,
         ]);
@@ -63,7 +65,7 @@ class ProveedorController extends Controller
 
         $proveedor->update($datos);
 
-        return redirect()->route('panel.proveedores.index')
+        return $this->redirigirRetorno('proveedores', 'panel.proveedores.index')
             ->with('exito', 'Proveedor actualizado correctamente.');
     }
 
