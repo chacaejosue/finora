@@ -214,7 +214,7 @@ class CompraController extends Controller
         });
 
         return redirect()->route('panel.compras.show', $compra)
-            ->with('exito', "Estado de la compra actualizado a {$nuevoEstado}.");
+            ->with('exito', 'Estado de la compra actualizado a '.\App\Support\EstadoLabel::format($nuevoEstado).'.');
     }
 
     public function pagar(Request $request, Compra $compra)
