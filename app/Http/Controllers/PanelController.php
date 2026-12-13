@@ -52,10 +52,15 @@ class PanelController extends Controller
             ->get();
 
         $gananciaEstimadaMes = 0.0;
+        $detallesSinCosto = 0;
         foreach ($ventasMes as $v) {
             foreach ($v->detalles as $det) {
-                $costoUnit = (float) ($det->producto->costo_promedio > 0 ? $det->producto->costo_promedio : ($det->precio_unitario * 0.70));
-                $gananciaEstimadaMes += ($det->precio_unitario - $costoUnit) * $det->cantidad;
+                $costoUnit = (float) ($det->producto->costo_promedio ?? 0);
+                if ($costoUnit > 0) {
+                    $gananciaEstimadaMes += ($det->precio_unitario - $costoUnit) * $det->cantidad;
+                } else {
+                    $detallesSinCosto++;
+                }
             }
             $gananciaEstimadaMes -= (float) $v->descuento;
         }
@@ -164,6 +169,7 @@ class PanelController extends Controller
             'pedidosPendientes' => $pedidosPendientes,
             'cobrosPendientesMes' => $cobrosPendientesMes,
             'gananciaEstimadaMes' => $gananciaEstimadaMes,
+            'detallesSinCosto' => $detallesSinCosto,
             'cuotasVencidasCount' => $cuotasVencidasCount,
             'stockCriticoCount' => $stockCriticoCount,
             'ultimasVentas' => $ultimasVentas,

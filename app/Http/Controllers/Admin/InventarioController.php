@@ -44,6 +44,10 @@ class InventarioController extends Controller
             $query->whereHas('lotesInventario', fn ($q) => $q->where('codigo_lote', trim((string) $request->input('lote'))));
         }
 
+        if ($request->boolean('stock_critico')) {
+            $query->whereRaw('(SELECT COALESCE(SUM(cantidad), 0) FROM movimientos_inventario WHERE movimientos_inventario.producto_id = productos.id) <= 3');
+        }
+
         if ($request->input('vencimiento') === 'vencidos') {
             $query->whereHas('lotesInventario', fn ($q) => $q->whereNotNull('fecha_vencimiento')->whereDate('fecha_vencimiento', '<', now()->toDateString()));
         } elseif ($request->input('vencimiento') === 'proximos') {

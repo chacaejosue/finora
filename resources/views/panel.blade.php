@@ -179,7 +179,7 @@
             </a>
 
             <!-- Ganancia del Mes -->
-            <a href="{{ route('contabilidad.estados-financieros') }}"
+            <a href="{{ route('panel.reportes.index') }}"
                class="bg-white rounded-3xl p-5 border border-slate-100 hover:border-emerald-200/80 shadow-soft hover:shadow-md transition-all group flex flex-col justify-between gap-4">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
@@ -194,7 +194,7 @@
                     <div class="text-2xl sm:text-[26px] font-black text-emerald-600 font-heading tracking-tight">
                         @money($gananciaEstimadaMes ?? 0)
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-1">Margen neto confirmado</p>
+                    <p class="text-[11px] text-slate-400 mt-1">{{ ($detallesSinCosto ?? 0) > 0 ? 'Solo ítems con costo registrado' : 'Margen neto confirmado' }}</p>
                 </div>
             </a>
 
@@ -219,7 +219,7 @@
             </a>
 
             <!-- Stock Crítico -->
-            <a href="{{ route('panel.inventario.index') }}"
+            <a href="{{ route('panel.inventario.index', ['stock_critico' => 1]) }}"
                class="bg-white rounded-3xl p-5 border border-slate-100 hover:border-cyan-200/80 shadow-soft hover:shadow-md transition-all group flex flex-col justify-between gap-4">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">

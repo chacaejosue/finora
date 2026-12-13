@@ -70,6 +70,9 @@
         </div>
 
         <form method="GET" action="{{ route('panel.inventario.index') }}" class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-100 shadow-soft mb-6 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+            @if (request()->boolean('stock_critico'))
+                <input type="hidden" name="stock_critico" value="1">
+            @endif
             <div class="relative flex-1 min-w-0">
                 <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
                 <input type="text" id="search" name="search" value="{{ request('search') }}"
@@ -102,7 +105,7 @@
                         <span class="material-symbols-outlined text-[16px]">tune</span>
                         <span>Filtrar</span>
                     </button>
-                    @if (request()->hasAny(['search', 'ciclo', 'lote', 'vencimiento']))
+                    @if (request()->hasAny(['search', 'ciclo', 'lote', 'vencimiento', 'stock_critico']))
                         <a href="{{ route('panel.inventario.index') }}" class="p-2 bg-slate-100 text-slate-500 rounded-xl hover:bg-slate-200 hover:text-[#0e1b2e] transition-colors inline-flex items-center justify-center shrink-0" title="Limpiar filtros">
                             <span class="material-symbols-outlined text-[16px]">restart_alt</span>
                         </a>
@@ -110,6 +113,18 @@
                 </div>
             </div>
         </form>
+
+        @if (request()->boolean('stock_critico'))
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-xs">
+                <div class="flex items-center gap-2 text-amber-900 font-semibold">
+                    <span class="material-symbols-outlined text-[16px] text-amber-600">warning</span>
+                    <span>Mostrando solo productos con <strong>stock crítico (&le; 3 unidades)</strong>.</span>
+                </div>
+                <a href="{{ route('panel.inventario.index', request()->except('stock_critico')) }}" class="font-bold text-amber-800 hover:text-amber-950 underline whitespace-nowrap">
+                    Quitar filtro
+                </a>
+            </div>
+        @endif
 
         @if ($productos->isEmpty())
             <div class="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-soft">
