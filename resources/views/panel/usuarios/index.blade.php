@@ -121,7 +121,7 @@
 
                                 @if (auth()->id() !== $usr->id)
                                     <button type="button"
-                                            onclick="abrirModalEstadoUsuario(this)"
+                                            data-toggle-usuario-btn
                                             data-action="{{ route('panel.usuarios.toggle', $usr) }}"
                                             data-activo="{{ $usr->activo ? '1' : '0' }}"
                                             data-nombre="{{ $usr->persona->nombre }} {{ $usr->persona->apellido }}"
@@ -144,9 +144,24 @@
                             <span class="text-[11px] text-slate-400">
                                 {{ $usr->ultimo_acceso ? 'Acceso: ' . $usr->ultimo_acceso->format('d/m/Y') : 'Sin accesos' }}
                             </span>
-                            <a href="{{ route('panel.usuarios.edit', $usr) }}" class="p-1.5 text-slate-400 hover:text-[#008da2] hover:bg-cyan-50 rounded-full transition-colors" title="Editar usuario">
-                                <span class="material-symbols-outlined text-[18px]">edit</span>
-                            </a>
+                            <div class="flex items-center gap-1">
+                                <a href="{{ route('panel.usuarios.edit', $usr) }}" class="p-1.5 text-slate-400 hover:text-[#008da2] hover:bg-cyan-50 rounded-full transition-colors" title="Editar usuario" aria-label="Editar usuario">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                                </a>
+                                @if (auth()->id() !== $usr->id)
+                                    <button type="button"
+                                            data-toggle-usuario-btn
+                                            data-action="{{ route('panel.usuarios.toggle', $usr) }}"
+                                            data-activo="{{ $usr->activo ? '1' : '0' }}"
+                                            data-nombre="{{ $usr->persona->nombre }} {{ $usr->persona->apellido }}"
+                                            data-rol="{{ $usr->rol }}"
+                                            class="p-1.5 rounded-full transition-colors cursor-pointer {{ $usr->activo ? 'text-slate-400 hover:text-rose-600 hover:bg-rose-50' : 'text-emerald-600 hover:bg-emerald-50' }}"
+                                            title="{{ $usr->activo ? 'Desactivar cuenta' : 'Reactivar cuenta' }}"
+                                            aria-label="{{ $usr->activo ? 'Desactivar cuenta' : 'Reactivar cuenta' }}">
+                                        <span class="material-symbols-outlined text-[18px]">power_settings_new</span>
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     </article>
                 @endforeach
@@ -183,7 +198,7 @@
                                     <td class="py-3 px-4 text-center">
                                         @if (auth()->id() !== $usr->id)
                                             <button type="button"
-                                                    onclick="abrirModalEstadoUsuario(this)"
+                                                    data-toggle-usuario-btn
                                                     data-action="{{ route('panel.usuarios.toggle', $usr) }}"
                                                     data-activo="{{ $usr->activo ? '1' : '0' }}"
                                                     data-nombre="{{ $usr->persona->nombre }} {{ $usr->persona->apellido }}"
@@ -197,9 +212,24 @@
                                         @endif
                                     </td>
                                     <td class="py-3 px-4 text-right">
-                                        <a href="{{ route('panel.usuarios.edit', $usr) }}" class="p-1.5 text-slate-600 hover:text-finora-blue hover:bg-blue-50 rounded-lg transition-colors inline-flex items-center" title="Editar usuario">
-                                            <span class="material-symbols-outlined text-base">edit</span>
-                                        </a>
+                                        <div class="inline-flex items-center gap-1">
+                                            <a href="{{ route('panel.usuarios.edit', $usr) }}" class="p-1.5 text-slate-600 hover:text-[#008da2] hover:bg-cyan-50 rounded-lg transition-colors inline-flex items-center" title="Editar usuario" aria-label="Editar usuario">
+                                                <span class="material-symbols-outlined text-base">edit</span>
+                                            </a>
+                                            @if (auth()->id() !== $usr->id)
+                                                <button type="button"
+                                                        data-toggle-usuario-btn
+                                                        data-action="{{ route('panel.usuarios.toggle', $usr) }}"
+                                                        data-activo="{{ $usr->activo ? '1' : '0' }}"
+                                                        data-nombre="{{ $usr->persona->nombre }} {{ $usr->persona->apellido }}"
+                                                        data-rol="{{ $usr->rol }}"
+                                                        class="p-1.5 rounded-lg transition-colors inline-flex items-center cursor-pointer {{ $usr->activo ? 'text-slate-500 hover:text-rose-600 hover:bg-rose-50' : 'text-emerald-600 hover:bg-emerald-50' }}"
+                                                        title="{{ $usr->activo ? 'Desactivar cuenta' : 'Reactivar cuenta' }}"
+                                                        aria-label="{{ $usr->activo ? 'Desactivar cuenta' : 'Reactivar cuenta' }}">
+                                                    <span class="material-symbols-outlined text-base">power_settings_new</span>
+                                                </button>
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -214,103 +244,36 @@
                 </div>
             @endif
         @endif
+        <!-- Modal Confirmar Activar / Desactivar Usuario (dentro de main para soportar navegación SPA) -->
+        <div id="modalEstadoUsuario" data-finora-modal-portal class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="estadoUsuarioTitulo">
+            <div class="modal-card bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5 transform scale-95 opacity-0 transition-all duration-200">
+                <div class="flex items-start gap-3.5">
+                    <div id="estadoUsuarioIconWrap" class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">manage_accounts</span>
+                    </div>
+                    <div class="space-y-1 flex-1 min-w-0">
+                        <h3 id="estadoUsuarioTitulo" class="font-heading text-base font-extrabold text-[#0e1b2e]">¿Desactivar usuario?</h3>
+                        <p id="estadoUsuarioMensaje" class="text-xs text-slate-500 leading-relaxed"></p>
+                    </div>
+                    <button type="button" data-close-modal-usuario class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer" aria-label="Cerrar">
+                        <span class="material-symbols-outlined text-lg">close</span>
+                    </button>
+                </div>
+
+                <form id="formEstadoUsuario" method="POST" class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    @csrf
+                    @method('PATCH')
+                    <button type="button" data-close-modal-usuario class="px-4 py-2 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button id="estadoUsuarioSubmit" type="submit" class="px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-rose-600 hover:bg-rose-700">
+                        Sí, desactivar
+                    </button>
+                </form>
+            </div>
+        </div>
     </main>
 
     @include('partials.panel-footer')
-
-    <!-- Modal Confirmar Activar / Desactivar Usuario -->
-    <div id="modalEstadoUsuario" data-finora-modal-portal class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="estadoUsuarioTitulo">
-        <div class="modal-card bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5 transform scale-95 opacity-0 transition-all duration-200">
-            <div class="flex items-start gap-3.5">
-                <div id="estadoUsuarioIconWrap" class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[22px]">manage_accounts</span>
-                </div>
-                <div class="space-y-1 flex-1 min-w-0">
-                    <h3 id="estadoUsuarioTitulo" class="font-heading text-base font-extrabold text-[#0e1b2e]">¿Desactivar usuario?</h3>
-                    <p id="estadoUsuarioMensaje" class="text-xs text-slate-500 leading-relaxed"></p>
-                </div>
-                <button type="button" onclick="cerrarModalEstadoUsuario()" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer" aria-label="Cerrar">
-                    <span class="material-symbols-outlined text-lg">close</span>
-                </button>
-            </div>
-
-            <form id="formEstadoUsuario" method="POST" class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-                @csrf
-                @method('PATCH')
-                <button type="button" onclick="cerrarModalEstadoUsuario()" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
-                    Cancelar
-                </button>
-                <button id="estadoUsuarioSubmit" type="submit" class="px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-rose-600 hover:bg-rose-700">
-                    Sí, desactivar
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        function abrirModalEstadoUsuario(btn) {
-            const modal = document.getElementById('modalEstadoUsuario');
-            const card = modal?.querySelector('.modal-card');
-            const form = document.getElementById('formEstadoUsuario');
-            const titulo = document.getElementById('estadoUsuarioTitulo');
-            const msg = document.getElementById('estadoUsuarioMensaje');
-            const iconWrap = document.getElementById('estadoUsuarioIconWrap');
-            const submitBtn = document.getElementById('estadoUsuarioSubmit');
-            if (!modal || !card || !form || !msg) return;
-
-            if (modal.parentElement !== document.body) {
-                document.body.appendChild(modal);
-            }
-
-            const estaActivo = btn.dataset.activo !== '0';
-            const nombre = btn.dataset.nombre || 'este usuario';
-            const rol = btn.dataset.rol ? ` (${btn.dataset.rol})` : '';
-            form.action = btn.dataset.action;
-
-            if (estaActivo) {
-                if (titulo) titulo.textContent = '¿Desactivar usuario?';
-                msg.textContent = `Vas a desactivar a "${nombre}"${rol}. No podrá iniciar sesión hasta que lo reactives, pero se conservará su historial.`;
-                if (iconWrap) iconWrap.className = 'w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0';
-                if (submitBtn) {
-                    submitBtn.textContent = 'Sí, desactivar';
-                    submitBtn.className = 'px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-rose-600 hover:bg-rose-700';
-                }
-            } else {
-                if (titulo) titulo.textContent = '¿Activar usuario?';
-                msg.textContent = `Vas a reactivar a "${nombre}"${rol}. Podrá volver a iniciar sesión con sus credenciales.`;
-                if (iconWrap) iconWrap.className = 'w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0';
-                if (submitBtn) {
-                    submitBtn.textContent = 'Sí, activar';
-                    submitBtn.className = 'px-5 py-2 rounded-full text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-emerald-600 hover:bg-emerald-700';
-                }
-            }
-
-            modal.classList.remove('hidden');
-            requestAnimationFrame(() => {
-                modal.classList.remove('opacity-0');
-                modal.classList.add('opacity-100');
-                card.classList.remove('scale-95', 'opacity-0');
-                card.classList.add('scale-100', 'opacity-100');
-            });
-        }
-
-        function cerrarModalEstadoUsuario() {
-            const modal = document.getElementById('modalEstadoUsuario');
-            const card = modal?.querySelector('.modal-card');
-            if (!modal || !card) return;
-            modal.classList.remove('opacity-100');
-            modal.classList.add('opacity-0');
-            card.classList.remove('scale-100', 'opacity-100');
-            card.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => modal.classList.add('hidden'), 240);
-        }
-
-        document.getElementById('modalEstadoUsuario')?.addEventListener('click', (e) => {
-            if (e.target.id === 'modalEstadoUsuario') cerrarModalEstadoUsuario();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') cerrarModalEstadoUsuario();
-        });
-    </script>
 </body>
 </html>
