@@ -71,7 +71,7 @@ El sistema implementa un control de acceso basado en roles con middlewares dedic
 | :--- | :--- | :--- |
 | **Consultor (`CONSULTOR`)** | `rol.consultor` | **Propietario / Asesor principal del emprendimiento.** Posee acceso global: panel de control ejecutivo, reportes financieros y comerciales con exportación, módulo contable de partida doble, auditoría del sistema y administración exclusiva de usuarios. |
 | **Colaborador (`COLABORADOR`)** | `rol.operativo` | **Asistente operativo.** Acceso al panel operativo para la gestión diaria: catálogo de productos, categorías, proveedores, clientes, recepción de compras/abastecimiento, control de inventario (kardex y ajustes), pedidos (reserva y entrega), ventas y registro de pagos. No accede a reportes financieros confidenciales ni a la administración de usuarios. |
-| **Cliente (`CLIENTE`)** | `rol.cliente` | **Comprador final.** Acceso a la landing page pública, catálogo interactivo con conversión de moneda, sistema de me gusta (corazones), bolsa de compras para solicitar pedidos y portal privado (*Mi Cuenta*) para consultar su historial de pedidos y saldo de créditos. |
+| **Cliente (`CLIENTE`)** | `rol.cliente` | **Comprador final.** Acceso a la landing page pública, catálogo interactivo, sistema de me gusta (corazones), bolsa de compras para solicitar pedidos y portal privado (*Mi Cuenta*) para consultar su historial de pedidos y saldo de créditos. |
 
 ---
 
@@ -81,7 +81,7 @@ El sistema implementa un control de acceso basado en roles con middlewares dedic
 * **Landing Interactiva y Catálogo Moderno:** Navegación por categorías con pastillas de filtro simétricas (`h-9`), buscador dinámico reactivo en tiempo real y acceso directo a ofertas de ciclo.
 * **Sistema Comunitario de Me Gusta (Corazones):** Interacción reactiva donde los clientes votan sus productos favoritos con persistencia en base de datos y localStorage. Los productos más votados se destacan automáticamente en la portada (*Lo más gustado de Natura*), complementados al azar con el catálogo disponible.
 * **Experiencia Mobile-First Optimizada:** Carrusel táctil deslizante (*swipeable*) en celular para artículos destacados, jerarquía visual directa (texto hero, CTAs, fotografía y franja de confianza), sección sintética de suscripción a la revista Natura y pie de página ultracompacto para evitar deslizamientos largos.
-* **Bolsa de Compras Rediseñada (`/carrito`):** Interfaz luxury de 2 columnas con formulario de entrega directo y minimalista, cálculo multimoneda (Bs y USD), eliminación total de emojis y sustitución por iconos SVG limpios.
+* **Bolsa de Compras Rediseñada (`/carrito`):** Interfaz luxury de 2 columnas con formulario de entrega directo y minimalista, cálculo en bolivianos (Bs), eliminación total de emojis y sustitución por iconos SVG limpios.
 * **Acceso Ergonómico en Móviles:** Navbar superior libre de redundancias y barra flotante táctil inferior con acceso directo a *Inicio*, *Catálogo*, *Mi Pedido* (con contador interactivo) y *WhatsApp*.
 * **Portal de Autoservicio (`/mi-cuenta`):** Consulta histórica de pedidos, comprobantes, estado de despacho y seguimiento de cuotas/créditos pendientes.
 
@@ -120,10 +120,10 @@ El esquema de base de datos se encuentra completamente consolidado en sus migrac
 | Módulo | Tablas | Descripción y Propósito |
 | :--- | :--- | :--- |
 | **Catálogo & Productos** | `categorias`, `productos` | Categorías de productos, catálogo general con `marca_linea`, precios de venta, costos, ofertas de ciclo y contador comunitario de `likes`. |
-| **Ventas & Pedidos** | `pedidos`, `detalle_pedidos`, `ventas`, `detalle_ventas` | Pedidos públicos con datos de entrega/delivery, emisión de ventas al contado y crédito, detalle de ítems y métodos de pago. |
-| **Créditos & Cobranzas** | `cuotas`, `pagos` | Fechas de vencimiento y saldos de créditos otorgados, con registro de cobros y pagos parciales. |
-| **Abastecimiento & Stock** | `proveedores`, `compras`, `detalle_compras`, `lotes_inventario`, `movimientos_inventario` | Proveedores registrados, compras con recepción manual, trazabilidad por lotes/ciclo Natura y kárdex histórico de inventario. |
-| **Caja & Contabilidad** | `sesiones_caja`, `movimientos_caja`, `cuentas_contables`, `asientos`, `detalles_asiento`, `configuracion_contable`, `configuracion_empresa`, `periodos_contables` | Arqueos y sesiones de caja, plan contable de 5 niveles, asientos por partida doble (Ley 843), períodos contables y firmas transparentes. |
+| **Ventas & Pedidos** | `pedidos`, `detalle_pedidos`, `ventas`, `detalle_ventas` | Pedidos públicos con datos de entrega/delivery, emisión de ventas al contado y crédito (`numero_cuotas`, `frecuencia_cuotas`), detalle de ítems y métodos de pago. |
+| **Créditos & Cobranzas** | `cuotas`, `pagos` | Fechas de vencimiento y saldos de créditos otorgados, con registro de cobros y amortización de pagos en cascada. |
+| **Abastecimiento & Stock** | `proveedores`, `compras`, `detalle_compras`, `lotes_inventario`, `movimientos_inventario` | Proveedores registrados, compras al contado/crédito con recepción manual y vencimiento de pago, trazabilidad por lotes/ciclo y kárdex histórico (CPP). |
+| **Caja & Contabilidad** | `sesiones_caja`, `movimientos_caja`, `cuentas_contables`, `asientos`, `detalles_asiento`, `configuracion_contable`, `configuracion_empresa`, `periodos_contables` | Arqueos y sesiones de caja (con modales de confirmación y observaciones), plan contable de 5 niveles, asientos por partida doble (Ley 843), períodos contables, WhatsApp configurable y firmas transparentes. |
 | **Seguridad & Acceso** | `usuarios`, `cache`, `cache_locks`, `sessions` | Cuentas de usuario con roles (`CONSULTOR`, `COLABORADOR`, `CLIENTE`), gestión de sesiones seguras y caché del sistema. |
 
 ---
@@ -146,38 +146,44 @@ El esquema de base de datos se encuentra completamente consolidado en sus migrac
 │
 ├── Panel Operativo (rol.operativo: CONSULTOR y COLABORADOR)
 │   ├── GET   /panel/colaborador  -> Dashboard operativo
-│   ├── CRUD  /panel/productos    -> Catálogo, edición y toggle de estado
-│   ├── CRUD  /panel/categorias   -> Categorías de productos
-│   ├── CRUD  /panel/proveedores  -> Directorio de proveedores
-│   ├── CRUD  /panel/clientes     -> Clientes, historial y habilitación de accesos
-│   ├── CRUD  /panel/compras      -> Abastecimiento, recepción manual y detalle
+│   ├── CRUD  /panel/productos    -> Consulta, creación y edición de productos
+│   ├── CRUD  /panel/clientes     -> Clientes e historial
+│   ├── CRUD  /panel/compras      -> Abastecimiento, recepción manual y pago
 │   ├── GET   /panel/inventario   -> Monitor de stock y lotes por ciclo
-│   │   ├── GET  /movimientos     -> Kardex histórico
-│   │   └── POST /ajuste          -> Ajustes de stock
-│   ├── CRUD  /panel/pedidos      -> Gestión, reserva y entrega de pedidos
-│   ├── CRUD  /panel/ventas       -> Ventas al contado y crédito
-│   ├── CRUD  /panel/pagos        -> Registro de cobranzas y cuotas
-│   └── GET   /panel/caja         -> Apertura, movimientos y cierre de caja
+│   │   └── GET  /movimientos     -> Kárdex histórico (CPP)
+│   ├── CRUD  /panel/pedidos      -> Gestión, reserva atómica y entrega de pedidos
+│   ├── CRUD  /panel/ventas       -> Ventas al contado y crédito (borrador, confirmar y comprobante)
+│   ├── CRUD  /panel/pagos        -> Registro de cobranzas y amortización en cascada
+│   └── GET   /panel/caja         -> Consulta de sesión activa y movimientos de caja
 │
 └── Panel Exclusivo Consultor (rol.consultor)
     ├── GET   /panel              -> Dashboard ejecutivo y analítica
-    ├── GET   /panel/reportes     -> Reportes comerciales y financieros
-    │   └── GET  /exportar        -> Exportación de datos
-    ├── GET   /contabilidad/*     -> Diario, Mayor, Plan de Cuentas, Períodos y Empresa
-    └── CRUD  /panel/usuarios     -> Administración de accesos del sistema
+    ├── CRUD  /panel/proveedores  -> Directorio de proveedores
+    ├── CRUD  /panel/categorias   -> Categorías de productos
+    ├── PATCH /panel/productos/{id}/toggle -> Activar/desactivar producto
+    ├── POST  /panel/clientes/{id}/acceso  -> Habilitar acceso web al portal /mi-cuenta
+    ├── POST  /panel/inventario/ajuste     -> Ajustes manuales de stock
+    ├── PATCH /panel/ventas/{id}/anular    -> Anulación con reverso contable y de stock
+    ├── POST  /panel/caja/abrir            -> Apertura de caja diaria
+    ├── POST  /panel/caja/movimiento       -> Registro manual de ingreso/egreso
+    ├── POST  /panel/caja/{id}/cerrar      -> Cierre y arqueo con asiento automático (TRS)
+    ├── GET   /panel/reportes              -> Reportes comerciales y financieros
+    │   └── GET  /exportar                 -> Exportación CSV en flujo continuo
+    ├── GET   /contabilidad/*              -> Diario, Mayor, Plan de Cuentas, Períodos, Kárdex CPP y Empresa/Firmas
+    └── CRUD  /panel/usuarios              -> Administración de accesos del sistema
 ```
 
 ---
 
-## Cuentas de Demostración
+## Primer Acceso (Sin Credenciales Fijas)
 
-El seeder inicial genera usuarios listos para pruebas en cada uno de los roles:
+El seeder principal (`DatabaseSeeder`) carga únicamente el **plan de cuentas contable** (`ContabilidadBoliviaSeeder`), sin credenciales demo *hardcodeadas*. Para crear la primera cuenta administradora (`CONSULTOR`), ejecuta:
 
-| Rol | Correo electrónico | Contraseña predeterminada | Panel al que accede |
-| :--- | :--- | :--- | :--- |
-| **Consultor** | `consultora.demo@finora.test` | `FinoraDemo2026!` | `/panel` (Acceso total) |
-| **Colaborador** | `colaborador.demo@finora.test` | `FinoraDemo2026!` | `/panel/colaborador` (Operativo) |
-| **Cliente** | `ana.cliente@finora.test` | `FinoraDemo2026!` | `/mi-cuenta` (Portal Cliente) |
+```bash
+php artisan finora:crear-consultor
+```
+
+El comando valida que el correo sea único y solicita de forma interactiva una contraseña segura (mínimo 12 caracteres). Desde `/panel/usuarios` y `/panel/clientes` el Consultor puede luego crear colaboradores y habilitar accesos web para clientes (`/mi-cuenta`).
 
 ---
 
@@ -209,12 +215,17 @@ finora/
 │   │   │   └── ReporteController.php
 │   │   ├── Middleware/         # Control por roles (Consultor, Operativo, Cliente)
 │   │   └── Requests/           # Validaciones de formularios (FormRequests)
-│   └── Models/                 # Modelos Eloquent y relaciones relacionales
+│   ├── Models/                 # 22 modelos Eloquent de dominio y sus relaciones
+│   ├── Observers/              # Compra, Venta, Pago y MovimientoInventario observers
+│   └── Services/               # CajaService, ContabilidadService y ServicioImagenProducto
 ├── config/
-│   └── finora.php              # Configuración de moneda y cuentas demo
+│   └── finora.php              # Configuración general del sistema
 ├── database/
-│   ├── migrations/             # Esquema consolidado de la base de datos (26 migraciones)
-│   └── seeders/                # Datos de prueba para catálogo y usuarios
+│   ├── migrations/             # Esquema consolidado de la base de datos (29 migraciones)
+│   └── seeders/                # Plan de cuentas contable (ContabilidadBoliviaSeeder)
+├── docs/
+│   ├── documento/salida/       # Documento final APA 7 (.docx)
+│   └── manuales/salida/        # Manuales de Cliente, Administrador y Técnico (.docx)
 ├── resources/
 │   ├── views/                  # Vistas Blade (landing, catálogo, cliente y panel)
 │   └── css/                    # Estilos con Tailwind CSS v4
@@ -319,7 +330,7 @@ composer run dev
 
 ## Pruebas y Calidad de Código
 
-El proyecto cuenta con **19 archivos de prueba** (18 suites funcionales y 1 unitaria) que verifican el flujo comercial, inventario, lotes, caja y contabilidad (**91 pruebas y 375 aserciones**), junto con formateo estandarizado mediante **Laravel Pint**:
+El proyecto cuenta con **19 archivos de prueba** (18 suites funcionales y 1 unitaria) que verifican el flujo comercial, inventario, lotes, caja y contabilidad (**93 pruebas y 392 aserciones**), junto con formateo estandarizado mediante **Laravel Pint**:
 
 ```bash
 # Ejecutar toda la suite de pruebas
