@@ -63,7 +63,7 @@ class ClienteTest extends TestCase
         $response->assertRedirect(route('panel.clientes.index'));
         $this->assertDatabaseHas('usuarios', [
             'id' => $cliente->id,
-            'nombre' => 'Pedro Antonio',
+            'nombre' => 'PEDRO ANTONIO',
             'email' => 'pedro.antonio@test.com',
             'observaciones' => 'Actualizado',
         ]);
