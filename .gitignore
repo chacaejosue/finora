@@ -34,4 +34,7 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /docs/apuntes.md
-/docs/documento/
+/docs/documento/*
+!/docs/documento/salida/
+/docs/manuales/*
+!/docs/manuales/salida/

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-class AuthAndPanelTest extends TestCase
+class AutenticacionYPanelTest extends TestCase
 {
     use RefreshDatabase;
 

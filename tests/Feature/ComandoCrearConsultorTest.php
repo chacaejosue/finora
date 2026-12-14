@@ -6,7 +6,7 @@ use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class CrearConsultorCommandTest extends TestCase
+class ComandoCrearConsultorTest extends TestCase
 {
     use RefreshDatabase;
 

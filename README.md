@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/MySQL-8.0%2B-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL 8.0+">
   <img src="https://img.shields.io/badge/TailwindCSS-4.0-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
   <img src="https://img.shields.io/badge/Metodología-Scrum-6DB33F?style=for-the-badge" alt="Scrum">
-  <img src="https://img.shields.io/badge/PHPUnit-91%20Tests-0EA5E9?style=for-the-badge" alt="PHPUnit 91 Tests">
+  <img src="https://img.shields.io/badge/PHPUnit-93%20Tests-0EA5E9?style=for-the-badge" alt="PHPUnit 93 Tests">
   <img src="https://img.shields.io/badge/Licencia-Propietaria-1E293B?style=for-the-badge" alt="Licencia Propietaria">
   <img src="https://img.shields.io/badge/Estado-Operativo%20%2F%20En%20evoluci%C3%B3n-10B981?style=for-the-badge" alt="Operativo">
 </p>
