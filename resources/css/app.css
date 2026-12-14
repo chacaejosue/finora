@@ -1704,10 +1704,43 @@ html.dark .border-rose-300 {
     border-color: #365270 !important;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
     .finora-theme-toggle {
+        right: 1rem;
+        bottom: 1.25rem;
         width: 2.75rem;
         height: 2.75rem;
+    }
+
+    .finora-theme-toggle.finora-theme-above-back-to-top {
+        bottom: 4.85rem;
+    }
+
+    body.has-mobile-bottom-nav .finora-theme-toggle {
+        bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    body.has-mobile-bottom-nav .finora-theme-toggle.finora-theme-above-back-to-top {
+        bottom: calc(8.45rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    #floating-buttons {
+        right: 1rem !important;
+        bottom: 1.25rem !important;
+    }
+
+    body.has-mobile-bottom-nav #floating-buttons,
+    body.has-mobile-bottom-nav #backToTopLanding,
+    body.has-mobile-bottom-nav #backToTopCatalog {
+        right: 1rem !important;
+        bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    #floating-buttons > button,
+    #backToTopLanding,
+    #backToTopCatalog {
+        width: 2.75rem !important;
+        height: 2.75rem !important;
     }
 
     .hero-gradient-text {
