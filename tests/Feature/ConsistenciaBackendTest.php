@@ -14,7 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-class BackendConsistencyTest extends TestCase
+class ConsistenciaBackendTest extends TestCase
 {
     use RefreshDatabase;
 

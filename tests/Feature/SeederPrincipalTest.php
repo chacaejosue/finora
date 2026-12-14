@@ -8,7 +8,7 @@ use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class DatabaseSeederTest extends TestCase
+class SeederPrincipalTest extends TestCase
 {
     use RefreshDatabase;
 

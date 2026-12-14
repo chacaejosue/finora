@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Support\Facades\Config;
 use Tests\TestCase;
 
-class EnsureDatabaseExistsCommandTest extends TestCase
+class ComandoVerificarBaseDatosTest extends TestCase
 {
     /**
      * Verifica que el comando retorne éxito en entorno con SQLite :memory:.
