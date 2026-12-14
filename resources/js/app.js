@@ -14,7 +14,32 @@ if (!document.querySelector('meta[name="view-transition"]')) {
 // =========================================================================
 const prefetchCache = new Map();
 const nativePrefetchedUrls = new Set();
+const PREFETCH_TTL_MS = 15000;
 let currentNavAbortController = null;
+
+function isDynamicNoCachePath(pathname) {
+    return (
+        pathname.startsWith('/panel') ||
+        pathname.startsWith('/contabilidad') ||
+        pathname.startsWith('/mi-cuenta') ||
+        pathname.startsWith('/carrito') ||
+        pathname.startsWith('/login')
+    );
+}
+
+function getFreshPrefetch(urlString) {
+    const entry = prefetchCache.get(urlString);
+    if (!entry) return null;
+    if (Date.now() - entry.ts > PREFETCH_TTL_MS) {
+        prefetchCache.delete(urlString);
+        return null;
+    }
+    return entry.html;
+}
+
+function clearPrefetchCache() {
+    prefetchCache.clear();
+}
 
 function prefetchRoute(href) {
     if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
@@ -22,18 +47,20 @@ function prefetchRoute(href) {
         const targetUrl = new URL(href, window.location.origin);
         if (targetUrl.origin !== window.location.origin) return;
         if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
+        // Nunca precargar ni cachear vistas dinámicas/transaccionales (evita datos viejos)
+        if (isDynamicNoCachePath(targetUrl.pathname)) return;
 
         const urlString = targetUrl.href;
 
-        // 1. Precarga en memoria (prefetchCache) para intercambio SPA instantáneo en toda la aplicación
-        if (!prefetchCache.has(urlString)) {
+        // 1. Precarga en memoria (prefetchCache) con TTL corto solo para catálogo público
+        if (!getFreshPrefetch(urlString)) {
             fetch(urlString, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
             .then(res => res.ok ? res.text() : null)
             .then(html => {
                 if (html) {
-                    prefetchCache.set(urlString, html);
+                    prefetchCache.set(urlString, { html, ts: Date.now() });
                     if (prefetchCache.size > 40) {
                         const oldest = prefetchCache.keys().next().value;
                         prefetchCache.delete(oldest);
@@ -216,12 +243,17 @@ async function executeSpaNavigation(targetUrl, replaceHistory = false) {
             return;
         }
 
-        let html = prefetchCache.get(targetUrl.href);
+        const shouldBypassCache = isDynamicNoCachePath(targetUrl.pathname);
+        let html = shouldBypassCache ? null : getFreshPrefetch(targetUrl.href);
 
         if (!html) {
             const response = await fetch(targetUrl.href, {
                 signal,
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                cache: shouldBypassCache ? 'no-store' : 'default',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    ...(shouldBypassCache ? { 'Cache-Control': 'no-cache' } : {}),
+                }
             });
 
             if (!response.ok) {
@@ -230,7 +262,9 @@ async function executeSpaNavigation(targetUrl, replaceHistory = false) {
             }
 
             html = await response.text();
-            prefetchCache.set(targetUrl.href, html);
+            if (!shouldBypassCache) {
+                prefetchCache.set(targetUrl.href, { html, ts: Date.now() });
+            }
         }
 
         const parser = new DOMParser();
@@ -796,8 +830,158 @@ document.addEventListener('DOMContentLoaded', () => {
             const dropdown = document.getElementById('userProfileDropdown');
             const btn = document.getElementById('userProfileBtn');
             closeDropdownSoft(dropdown, btn);
+            const modalCaja = document.getElementById('modalConfirmarCaja');
+            if (modalCaja && !modalCaja.classList.contains('hidden')) {
+                window.cerrarModalCaja?.();
+            }
+            const modalObs = document.getElementById('modalObservacionesCaja');
+            if (modalObs && !modalObs.classList.contains('hidden')) {
+                window.cerrarModalObsCaja?.();
+            }
         }
     });
+
+    // Controladores globales del módulo Caja (compatibles con navegación SPA)
+    if (!window.__finoraCajaGlobalInit) {
+        window.__finoraCajaGlobalInit = true;
+        let pendingCajaForm = null;
+
+        const fmtCajaBs = (val) => 'Bs ' + Number(val || 0).toFixed(2);
+        const escCajaHtml = (str) => String(str).replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        }[c]));
+
+        const showCajaModal = (modalId) => {
+            const modal = document.getElementById(modalId);
+            const card = modal?.querySelector('.modal-card');
+            if (!modal || !card) return;
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            });
+        };
+
+        const hideCajaModal = (modalId) => {
+            const modal = document.getElementById(modalId);
+            const card = modal?.querySelector('.modal-card');
+            if (!modal || !card) return;
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 240);
+        };
+
+        window.cerrarModalCaja = () => {
+            pendingCajaForm = null;
+            hideCajaModal('modalConfirmarCaja');
+        };
+
+        window.cerrarModalObsCaja = () => {
+            hideCajaModal('modalObservacionesCaja');
+        };
+
+        window.confirmarAperturaCaja = () => {
+            const form = document.getElementById('formAbrirCaja');
+            if (!form || !form.reportValidity()) return;
+
+            const monto = parseFloat(form.querySelector('[name="monto_apertura"]').value || '0');
+            const obs = (form.querySelector('[name="observacion_apertura"]').value || '').trim();
+
+            document.getElementById('confirmCajaIconWrap').className = 'w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0';
+            document.getElementById('confirmCajaIcon').textContent = 'lock_open';
+            document.getElementById('confirmCajaTitulo').textContent = '¿Abrir nueva sesión de caja?';
+            document.getElementById('confirmCajaMensaje').textContent = 'Verifica que el fondo inicial coincida con el efectivo real antes de abrir la caja. Esta acción no genera asiento contable.';
+            document.getElementById('confirmCajaResumen').innerHTML =
+                `<div class="flex justify-between"><span class="text-slate-500 font-semibold">Fondo de apertura:</span><span class="font-mono font-extrabold text-finora-navy">${fmtCajaBs(monto)}</span></div>` +
+                (obs ? `<div class="flex justify-between gap-4"><span class="text-slate-500 font-semibold shrink-0">Observación:</span><span class="text-slate-700 text-right">${escCajaHtml(obs)}</span></div>` : '');
+
+            const submitBtn = document.getElementById('confirmCajaSubmitBtn');
+            submitBtn.className = 'px-5 py-2 rounded-xl text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-emerald-600 hover:bg-emerald-700';
+            submitBtn.textContent = 'Sí, abrir caja';
+
+            pendingCajaForm = form;
+            showCajaModal('modalConfirmarCaja');
+        };
+
+        window.confirmarCierreCaja = () => {
+            const form = document.getElementById('formCerrarCaja');
+            if (!form || !form.reportValidity()) return;
+
+            const esperado = parseFloat(form.dataset.esperado || '0');
+            const real = parseFloat(form.querySelector('[name="monto_real_efectivo"]').value || '0');
+            const diff = Math.round((real - esperado) * 100) / 100;
+            const hayDiff = Math.abs(diff) >= 0.01;
+
+            document.getElementById('confirmCajaIconWrap').className = hayDiff
+                ? 'w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0'
+                : 'w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0';
+            document.getElementById('confirmCajaIcon').textContent = hayDiff ? 'warning' : 'lock';
+            document.getElementById('confirmCajaTitulo').textContent = '¿Cerrar caja y registrar arqueo?';
+            document.getElementById('confirmCajaMensaje').textContent = hayDiff
+                ? (diff < 0
+                    ? `Se detectó un FALTANTE de ${fmtCajaBs(Math.abs(diff))}. Al confirmar se generará automáticamente un asiento contable de ajuste (TRS).`
+                    : `Se detectó un SOBRANTE de ${fmtCajaBs(diff)}. Al confirmar se generará automáticamente un asiento contable de ajuste (TRS).`)
+                : 'El arqueo está cuadrado (diferencia Bs 0.00). No se generará ningún asiento contable de ajuste.';
+
+            const diffColor = diff < 0 ? 'text-rose-600' : (diff > 0 ? 'text-emerald-600' : 'text-slate-700');
+            document.getElementById('confirmCajaResumen').innerHTML =
+                `<div class="flex justify-between"><span class="text-slate-500 font-semibold">Esperado en efectivo:</span><span class="font-mono font-bold text-slate-700">${fmtCajaBs(esperado)}</span></div>` +
+                `<div class="flex justify-between"><span class="text-slate-500 font-semibold">Real contado:</span><span class="font-mono font-extrabold text-finora-navy">${fmtCajaBs(real)}</span></div>` +
+                `<div class="flex justify-between pt-1.5 border-t border-slate-200"><span class="text-slate-600 font-bold">Diferencia:</span><span class="font-mono font-extrabold ${diffColor}">${diff > 0 ? '+' : ''}${fmtCajaBs(diff)}</span></div>`;
+
+            const submitBtn = document.getElementById('confirmCajaSubmitBtn');
+            submitBtn.className = 'px-5 py-2 rounded-xl text-white font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer bg-rose-600 hover:bg-rose-700';
+            submitBtn.textContent = hayDiff ? 'Sí, cerrar y contabilizar' : 'Sí, cerrar caja';
+
+            pendingCajaForm = form;
+            showCajaModal('modalConfirmarCaja');
+        };
+
+        window.verObservacionesCaja = (btn) => {
+            const modal = document.getElementById('modalObservacionesCaja');
+            if (!modal || !btn) return;
+            document.getElementById('obsCajaTitulo').textContent = `Observaciones · Caja #${btn.dataset.id}`;
+            document.getElementById('obsAperturaInfo').textContent = btn.dataset.aperturaInfo || '';
+            document.getElementById('obsCierreInfo').textContent = btn.dataset.cierreInfo || '';
+
+            const txtApertura = (btn.dataset.apertura || '').trim();
+            const txtCierre = (btn.dataset.cierre || '').trim();
+            const elAp = document.getElementById('obsAperturaTexto');
+            const elCi = document.getElementById('obsCierreTexto');
+            elAp.textContent = txtApertura || 'Sin observación registrada.';
+            elAp.className = txtApertura ? 'text-slate-700 leading-relaxed' : 'text-slate-400 italic';
+            elCi.textContent = txtCierre || 'Sin observación registrada.';
+            elCi.className = txtCierre ? 'text-slate-700 leading-relaxed' : 'text-slate-400 italic';
+
+            showCajaModal('modalObservacionesCaja');
+        };
+
+        // Delegación global: funciona siempre tras navegación SPA sin recargar
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('#confirmCajaSubmitBtn')) {
+                if (pendingCajaForm) {
+                    const formToSubmit = pendingCajaForm;
+                    pendingCajaForm = null;
+                    formToSubmit.submit();
+                }
+                return;
+            }
+            if (e.target.id === 'modalConfirmarCaja') {
+                window.cerrarModalCaja();
+                return;
+            }
+            if (e.target.id === 'modalObservacionesCaja') {
+                window.cerrarModalObsCaja();
+            }
+        });
+    }
 
     if (!floatingButtons && window.location.pathname.startsWith('/panel')) {
         floatingButtons = document.createElement('div');
@@ -820,7 +1004,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Posición única flotante en todo el sistema (encima de la flecha "ir arriba" cuando aparece)
     document.body.appendChild(themeToggle);
 
+    const updateMobileBottomNavState = () => {
+        const hasBottomNav = Boolean(document.querySelector('nav.fixed.bottom-0'));
+        document.body.classList.toggle('has-mobile-bottom-nav', hasBottomNav);
+    };
+
     const updateThemeTogglePosition = () => {
+        updateMobileBottomNavState();
+
         const backToTopCandidates = [
             document.getElementById('floating-buttons'),
             document.getElementById('backToTopLanding'),
@@ -828,12 +1019,20 @@ document.addEventListener('DOMContentLoaded', () => {
         ].filter(Boolean);
 
         const anyBackToTopVisible = backToTopCandidates.some((el) => {
+            if (el.classList.contains('opacity-100') && !el.classList.contains('pointer-events-none')) {
+                return true;
+            }
             const style = window.getComputedStyle(el);
-            return el.classList.contains('opacity-100') || (style.display !== 'none' && parseFloat(style.opacity) > 0.2);
+            return style.display !== 'none'
+                && style.visibility !== 'hidden'
+                && style.pointerEvents !== 'none'
+                && parseFloat(style.opacity) > 0.25;
         });
 
         themeToggle.classList.toggle('finora-theme-above-back-to-top', anyBackToTopVisible);
     };
+
+    updateMobileBottomNavState();
 
     if (floatingButtons && window.location.pathname.startsWith('/panel')) {
         const updateFloatingButtons = () => {
@@ -861,6 +1060,13 @@ document.addEventListener('DOMContentLoaded', () => {
         button.setAttribute('aria-expanded', 'false');
     });
 
+    document.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (form instanceof HTMLFormElement && (form.method || 'get').toLowerCase() !== 'get') {
+            clearPrefetchCache();
+        }
+    });
+
     document.querySelectorAll('form').forEach(form => {
         form.addEventListener('submit', () => {
             if (form.dataset.preventSubmitFeedback === 'true') return;
@@ -878,7 +1084,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const enhanceFormLabels = () => {
-        document.querySelectorAll('form').forEach(form => {
+        document.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (form instanceof HTMLFormElement && (form.method || 'get').toLowerCase() !== 'get') {
+            clearPrefetchCache();
+        }
+    });
+
+    document.querySelectorAll('form').forEach(form => {
             // Omitir barras de filtro / búsqueda (GET)
             if ((form.getAttribute('method') || 'GET').toUpperCase() === 'GET') return;
 
