@@ -157,6 +157,10 @@
                                         <span class="font-semibold text-[#008da2]">100% ({{ $totalReservado }}/{{ $totalItems }})</span>
                                     @elseif ($totalReservado > 0)
                                         <span class="font-semibold text-amber-700">Parcial ({{ $totalReservado }}/{{ $totalItems }})</span>
+                                    @elseif ($ped->estado === 'PENDIENTE')
+                                        <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-600 dark:text-slate-300 text-[10px] font-bold">
+                                            Por reservar ({{ $totalReservado }}/{{ $totalItems }})
+                                        </span>
                                     @else
                                         <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold">
                                             Sin stock ({{ $totalReservado }}/{{ $totalItems }})
@@ -243,6 +247,10 @@
                                         @elseif ($totalReservado > 0)
                                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-800 dark:bg-amber-950/70 dark:border-amber-700 dark:text-amber-200">
                                                 <span class="material-symbols-outlined text-xs">hourglass_top</span> Parcial ({{ $totalReservado }}/{{ $totalItems }})
+                                            </span>
+                                        @elseif ($ped->estado === 'PENDIENTE')
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 border border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-600 dark:text-slate-300">
+                                                <span class="material-symbols-outlined text-xs">schedule</span> Por reservar (0/{{ $totalItems }})
                                             </span>
                                         @else
                                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/70 dark:border-red-700 dark:text-red-200">
